@@ -2,6 +2,11 @@
 
 Plataforma auto-hospedada para la gestión profesional de **Canales en Vivo**, **Canales Lineales 24/7 (Playout Continuo)**, **Películas y Series VOD**, **Importación Nativa desde Base de Datos XUI.one**, **Blindaje Stream Shield Proxy (TS + HLS)**, **Líneas M3U / Xtream API / MAG Stalker / Enigma2**, **Módulo de Resellers con Créditos**, **Salida UDP/CATV para moduladores WK2500 (modelos de 32, 64 y 125 canales)** y **Portal Cliente WebTV HTML5**.
 
+📖 **[Guía de instalación y de usuarios (`docs/INSTALACION_Y_USUARIOS.md`)](docs/INSTALACION_Y_USUARIOS.md)** —
+qué hace falta en el servidor, los comandos exactos, **dónde se entra** y **con qué usuario y contraseña**
+(`admin` / `admin123` la primera vez, y cómo cambiarla), cómo se crea cada administrador, cada reseller y cada
+línea de cliente, y cómo se conecta cada aparato.
+
 📖 **[Manual Completo del Panel, Guía de Uso y Tecnología (`docs/DOCUMENTACION_SISTEMA.md`)](docs/DOCUMENTACION_SISTEMA.md)**
 
 🎬 **Jellyfin → VOD con «Create Symlink»**: el panel importa tu catálogo de Jellyfin (películas, otros VOD y series con episodios) y, como XUI.one, **crea enlaces simbólicos** a los archivos que ya tienes en el disco: no copia, no mueve y no recodifica nada. Botón *Jellyfin* en **VOD y Series**; en terminal: `tvlister-admin jellyfin`. Guía: **[`docs/JELLYFIN_VOD.md`](docs/JELLYFIN_VOD.md)**.
