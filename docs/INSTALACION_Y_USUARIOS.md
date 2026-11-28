@@ -105,6 +105,7 @@ Hay **dos tipos de credenciales** y conviene no mezclarlas:
 | Credencial | Para qué sirve | Dónde se usa | Dónde se crea |
 | :--- | :--- | :--- | :--- |
 | **Usuario del panel** (`admin` / otro admin / reseller) | Entrar a la administración | `http://IP` → pantalla de login | El `admin` ya existe; los demás, en el panel |
+| **Código de acceso** (opcional) | Puerta previa al login, estilo XUI.one | `http://IP/?access=codigo` | Sólo por terminal (`tvlister-admin access-code`) |
 | **Línea de cliente** (`usuario` + `clave`) | Que los aparatos vean la tele | Apps IPTV, MAG, Enigma2, WebTV | Panel → **Líneas, MAG & Enigma2** |
 
 ### 3.1 El Super Admin que viene de fábrica
@@ -121,7 +122,7 @@ Hay **dos tipos de credenciales** y conviene no mezclarlas:
 # 1) Desde SSH (la recomendada, funciona aunque te hayas quedado fuera)
 sudo tvlister-admin reset-admin 'MiClaveLarga2026'
 
-# 2) Desde el panel: Admin del Sistema → Administradores → clave nueva
+# 2) Desde el panel: Admin del Sistema → Cambiar Contraseña de Administrador
 ```
 
 El panel te avisa mientras siga en `admin123`: en **Dashboard** sale el aviso y `tvlister-admin doctor` lo marca
