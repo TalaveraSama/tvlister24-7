@@ -1,0 +1,21 @@
+name: Administrative panel and module retirement
+on:
+  push:
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  panel:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - run: npm ci --no-audit --no-fund
+      - run: npm run build
+      - run: node --check server/index.js && node --check server/db.js && node --check server/tune.js
+      - run: bash -n scripts/tvlister-admin.sh
+      - run: node --test tests/navigation.test.mjs tests/retired-wk2500-db.test.mjs tests/rust-pacer.test.mjs tests/table-paging.test.mjs tests/workspace-ui.test.mjs tests/all-admin-pages.test.mjs tests/modal-behavior.test.mjs
+      - run: node scripts/test_catv_udp_pacer.mjs

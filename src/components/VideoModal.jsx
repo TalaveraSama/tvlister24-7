@@ -1,3 +1,4 @@
+import AdminOverlay from './AdminOverlay.jsx';
 import React, { useEffect, useRef, useState } from 'react';
 import Hls from 'hls.js';
 import { buildHlsConfig } from '../lib/hlsConfig.js';
@@ -230,9 +231,9 @@ export default function VideoModal({ item, onClose }) {
   if (!item) return null;
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 backdrop-blur-sm p-4">
-      <div className="w-full max-w-4xl rounded-2xl bg-[#0e1525] border border-slate-800 shadow-2xl overflow-hidden">
-        <div className="flex items-center justify-between px-5 py-3.5 bg-[#131c31] border-b border-slate-800">
+    <AdminOverlay onClose={onClose} className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 backdrop-blur-sm p-4">
+      <div className="w-full max-w-4xl rounded-lg bg-[#0e1525] border border-slate-800 shadow-2xl overflow-hidden">
+        <div className="flex items-center justify-between px-5 py-3.5 bg-[#141e2c] border-b border-slate-800">
           <div className="flex items-center gap-3 min-w-0">
             <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-rose-500/20 text-rose-400 border border-rose-500/30">
               <Radio className="w-3.5 h-3.5 animate-pulse" />
@@ -240,14 +241,14 @@ export default function VideoModal({ item, onClose }) {
             </span>
             <h3 className="font-semibold text-slate-100 truncate">{item.title}</h3>
             {resolution && (
-              <span className="px-2 py-0.5 rounded text-xs font-mono bg-indigo-500/20 text-indigo-300 border border-indigo-500/30">
+              <span className="px-2 py-0.5 rounded text-xs font-mono bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">
                 {resolution}
               </span>
             )}
           </div>
           <div className="flex items-center gap-2">
             {item.kind === 'channel247' && (
-              <button
+              <button aria-label="Sincronizar con el reloj en vivo 24/7"
                 onClick={refresh247State}
                 className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium bg-slate-800 hover:bg-slate-700 text-slate-200 transition"
                 title="Sincronizar con el reloj en vivo 24/7"
@@ -256,7 +257,7 @@ export default function VideoModal({ item, onClose }) {
                 Sincronizar En Vivo
               </button>
             )}
-            <button
+            <button aria-label="Reconectar señal"
               onClick={() => setRetryTick((t) => t + 1)}
               className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-medium bg-slate-800 hover:bg-slate-700 text-slate-200 transition"
               title="Reconectar señal"
@@ -307,7 +308,7 @@ export default function VideoModal({ item, onClose }) {
               <div className="mt-1 flex flex-wrap items-center justify-center gap-2">
                 <button
                   onClick={() => setRetryTick((t) => t + 1)}
-                  className="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold"
+                  className="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-lg bg-emerald-700 hover:bg-emerald-600 text-white text-xs font-semibold"
                 >
                   <RefreshCw className="w-3.5 h-3.5" />
                   Reintentar Ahora
@@ -316,7 +317,7 @@ export default function VideoModal({ item, onClose }) {
                   <button
                     onClick={runDiagnosis}
                     disabled={diagBusy}
-                    className="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 disabled:opacity-50 text-slate-100 text-xs font-semibold border border-slate-700"
+                    className="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 disabled:opacity-50 text-slate-100 text-xs font-semibold border border-slate-700"
                   >
                     {diagBusy ? <RefreshCw className="w-3.5 h-3.5 animate-spin" /> : <Radio className="w-3.5 h-3.5" />}
                     {diagBusy ? 'Diagnosticando…' : 'Diagnosticar origen'}
@@ -325,7 +326,7 @@ export default function VideoModal({ item, onClose }) {
               </div>
 
               {diagnosis && !diagnosis.error ? (
-                <div className="mt-3 w-full max-w-xl rounded-xl border border-slate-700 bg-slate-900/80 p-3 text-left">
+                <div className="mt-3 w-full max-w-xl rounded-lg border border-slate-700 bg-slate-900/80 p-3 text-left">
                   <div className="text-[11px] font-bold uppercase tracking-wide text-slate-400">Diagnóstico</div>
                   <div className="mt-1 text-xs font-semibold text-slate-100">{diagnosis.verdict?.title}</div>
                   <p className="mt-1 text-[11px] leading-snug text-slate-300">{diagnosis.verdict?.text}</p>
@@ -359,11 +360,11 @@ export default function VideoModal({ item, onClose }) {
 
         <div className="px-5 py-3 bg-[#0b101d] border-t border-slate-800/80 flex flex-wrap items-center justify-between gap-3 text-xs text-slate-400">
           <div className="flex items-center gap-2 min-w-0">
-            <Tv className="w-4 h-4 text-indigo-400 shrink-0" />
+            <Tv className="w-4 h-4 text-emerald-400 shrink-0" />
             {item.kind === 'channel247' && live247State?.currentItem ? (
               <span className="truncate">
                 <strong className="text-slate-200">Ahora al aire:</strong> {live247State.currentItem.title} •{' '}
-                <span className="text-indigo-300">
+                <span className="text-emerald-300">
                   Siguiente: {live247State.nextItem?.title || 'Loop continuo'}
                 </span>
               </span>
@@ -387,6 +388,6 @@ export default function VideoModal({ item, onClose }) {
           </button>
         </div>
       </div>
-    </div>
+    </AdminOverlay>
   );
 }

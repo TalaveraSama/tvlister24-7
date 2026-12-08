@@ -1,3 +1,4 @@
+import { PageHeading } from '../components/AdminWorkspace.jsx';
 import React, { useEffect, useState } from 'react';
 import {
   Zap,
@@ -443,21 +444,13 @@ export default function IngestProtocolsPage() {
   const httpProto = typeof window !== 'undefined' ? window.location.protocol.replace(':', '') : 'http';
 
   return (
-    <div className="space-y-6">
+    <div className="xui-workspace space-y-6">
       {/* Header */}
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
-        <div>
-          <h1 className="text-2xl font-bold text-white flex items-center gap-2.5">
-            <Zap className="w-6 h-6 text-cyan-400" />
-            Ingesta RTMP/SRT/RTSP, Flussonic M4F & Protocolo MNF
-          </h1>
-          <p className="text-sm text-slate-400 mt-1">
-            Hub profesional de contribución en vivo, compatibilidad nativa Flussonic Media Server, multi-puerto dinámico y transporte ultraligero MNF v1.
-          </p>
-        </div>
+      <div className="xui-page-heading flex flex-wrap items-start justify-between gap-4">
+        <PageHeading eyebrow="Infraestructura / Transporte" title="Ingesta y protocolos" description="Gestiona contribuciones RTMP, SRT y RTSP, integraciones Flussonic y transporte MNF." />
         <button
           onClick={loadAll}
-          className="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-medium flex items-center gap-2 self-start"
+          className="px-3.5 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-medium flex items-center gap-2 self-start"
         >
           <RefreshCw className="w-3.5 h-3.5" /> Actualizar Estado
         </button>
@@ -465,7 +458,7 @@ export default function IngestProtocolsPage() {
 
       {toast && (
         <div
-          className={`px-4 py-3 rounded-xl border text-sm font-medium ${
+          className={`px-4 py-3 rounded-lg border text-sm font-medium ${
             toast.type === 'err'
               ? 'bg-rose-500/10 border-rose-500/30 text-rose-300'
               : 'bg-emerald-500/10 border-emerald-500/30 text-emerald-300'
@@ -476,7 +469,7 @@ export default function IngestProtocolsPage() {
       )}
 
       {/* Navigation Pills */}
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-2.5 bg-[#0d1322] p-2 rounded-2xl border border-slate-800/80">
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-2.5 bg-[#0d1322] p-2 rounded-lg border border-slate-800/80">
         {[
           { id: 'mnf', label: 'Protocolo MNF v1 (Más Liviano que TS)', icon: Zap, badge: 'NUEVO' },
           { id: 'ingest', label: 'Servidor RTMP / SRT / RTSP', icon: Radio, badge: ingestStatus?.running ? 'ACTIVO' : null },
@@ -489,9 +482,9 @@ export default function IngestProtocolsPage() {
             <button
               key={t.id}
               onClick={() => setSubTab(t.id)}
-              className={`flex items-center justify-between px-3.5 py-2.5 rounded-xl text-xs font-semibold transition-all ${
+              className={`flex items-center justify-between px-3.5 py-2.5 rounded-lg text-xs font-semibold transition-all ${
                 active
-                  ? 'bg-indigo-600 text-white shadow-lg shadow-indigo-600/25'
+                  ? 'bg-emerald-600 text-white shadow-lg shadow-emerald-600/25'
                   : 'text-slate-400 hover:text-white hover:bg-slate-800/60'
               }`}
             >
@@ -518,7 +511,7 @@ export default function IngestProtocolsPage() {
         <div className="space-y-6">
           {/* Architecture Overview */}
           <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
-            <div className="bg-[#0d1322] border border-cyan-500/30 rounded-2xl p-5">
+            <div className="bg-[#0d1322] border border-cyan-500/30 rounded-lg p-5">
               <div className="text-xs font-bold uppercase tracking-wider text-cyan-400 mb-1">
                 ¿Qué inventamos? — MNF v1
               </div>
@@ -530,7 +523,7 @@ export default function IngestProtocolsPage() {
               </p>
             </div>
 
-            <div className="bg-[#0d1322] border border-slate-800 rounded-2xl p-5">
+            <div className="bg-[#0d1322] border border-slate-800 rounded-lg p-5">
               <div className="text-xs font-bold uppercase tracking-wider text-emerald-400 mb-1">
                 Zapping Instantáneo (&lt;35ms)
               </div>
@@ -540,7 +533,7 @@ export default function IngestProtocolsPage() {
               </p>
             </div>
 
-            <div className="bg-[#0d1322] border border-slate-800 rounded-2xl p-5">
+            <div className="bg-[#0d1322] border border-slate-800 rounded-lg p-5">
               <div className="text-xs font-bold uppercase tracking-wider text-violet-400 mb-1">
                 Trunking Híbrido Sin Pérdida
               </div>
@@ -552,7 +545,7 @@ export default function IngestProtocolsPage() {
           </div>
 
           {/* Live Benchmark Card */}
-          <div className="bg-[#0d1322] border border-slate-800 rounded-2xl p-5 space-y-5">
+          <div className="bg-[#0d1322] border border-slate-800 rounded-lg p-5 space-y-5">
             <div className="flex flex-col md:flex-row md:items-center justify-between gap-3">
               <div>
                 <h2 className="text-base font-bold text-white flex items-center gap-2">
@@ -566,7 +559,7 @@ export default function IngestProtocolsPage() {
               <button
                 onClick={() => runBenchmark(false)}
                 disabled={benchRunning}
-                className="px-4 py-2 rounded-xl bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-bold text-xs flex items-center gap-2 disabled:opacity-50"
+                className="px-4 py-2 rounded-lg bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-bold text-xs flex items-center gap-2 disabled:opacity-50"
               >
                 <Play className="w-3.5 h-3.5" />
                 {benchRunning ? 'Midiendo paquetes...' : 'Ejecutar Benchmark Ahora'}
@@ -578,12 +571,12 @@ export default function IngestProtocolsPage() {
                 <label className="block text-[11px] text-slate-400 mb-1">
                   URL de Stream MPEG-TS en Vivo (opcional — vacío usa generador Broadcast CBR H.264+AAC)
                 </label>
-                <input
+                <input aria-label="Ej: http://proveedor:8080/live/user/pass/101.ts (o déjalo vacío)"
                   type="text"
                   value={benchConfig.streamUrl}
                   onChange={(e) => setBenchConfig({ ...benchConfig, streamUrl: e.target.value })}
                   placeholder="Ej: http://proveedor:8080/live/user/pass/101.ts (o déjalo vacío)"
-                  className="w-full px-3 py-2 rounded-xl bg-[#090d16] border border-slate-800 text-xs text-white"
+                  className="w-full px-3 py-2 rounded-lg bg-[#090d16] border border-slate-800 text-xs text-white"
                 />
               </div>
               <div>
@@ -592,7 +585,7 @@ export default function IngestProtocolsPage() {
                   type="number"
                   value={benchConfig.videoBitrateKbps}
                   onChange={(e) => setBenchConfig({ ...benchConfig, videoBitrateKbps: Number(e.target.value) })}
-                  className="w-full px-3 py-2 rounded-xl bg-[#090d16] border border-slate-800 text-xs text-white"
+                  className="w-full px-3 py-2 rounded-lg bg-[#090d16] border border-slate-800 text-xs text-white"
                 />
               </div>
               <div>
@@ -603,29 +596,29 @@ export default function IngestProtocolsPage() {
                   max="35"
                   value={benchConfig.nullStuffingPct}
                   onChange={(e) => setBenchConfig({ ...benchConfig, nullStuffingPct: Number(e.target.value) })}
-                  className="w-full px-3 py-2 rounded-xl bg-[#090d16] border border-slate-800 text-xs text-white"
+                  className="w-full px-3 py-2 rounded-lg bg-[#090d16] border border-slate-800 text-xs text-white"
                 />
               </div>
             </div>
 
             {benchResult && (
               <div className="grid grid-cols-2 md:grid-cols-5 gap-3 pt-2">
-                <div className="bg-[#090d16] border border-slate-800/90 rounded-xl p-3.5">
+                <div className="bg-[#090d16] border border-slate-800/90 rounded-lg p-3.5">
                   <div className="text-[11px] text-slate-400">Tráfico MPEG-TS (.ts)</div>
                   <div className="text-lg font-bold text-rose-400 mt-0.5">{formatBytes(benchResult.tsTotalBytes)}</div>
                   <div className="text-[11px] text-slate-500">Overhead: {benchResult.tsFramingOverheadPct}%</div>
                 </div>
-                <div className="bg-[#090d16] border border-cyan-500/40 rounded-xl p-3.5">
+                <div className="bg-[#090d16] border border-cyan-500/40 rounded-lg p-3.5">
                   <div className="text-[11px] text-cyan-300">Tráfico MNF v1 (.mnf)</div>
                   <div className="text-lg font-bold text-cyan-400 mt-0.5">{formatBytes(benchResult.mnfTotalBytes)}</div>
                   <div className="text-[11px] text-emerald-400">Overhead: {benchResult.mnfFramingOverheadPct}%</div>
                 </div>
-                <div className="bg-[#090d16] border border-emerald-500/40 rounded-xl p-3.5">
+                <div className="bg-[#090d16] border border-emerald-500/40 rounded-lg p-3.5">
                   <div className="text-[11px] text-emerald-300">Ahorro Neto de Banda</div>
                   <div className="text-lg font-bold text-emerald-400 mt-0.5">-{benchResult.bandwidthSavedPct}%</div>
                   <div className="text-[11px] text-slate-400">{formatBytes(benchResult.savedBytes)} eliminados</div>
                 </div>
-                <div className="bg-[#090d16] border border-slate-800/90 rounded-xl p-3.5">
+                <div className="bg-[#090d16] border border-slate-800/90 rounded-lg p-3.5">
                   <div className="text-[11px] text-slate-400">Basura TS Filtrada</div>
                   <div className="text-lg font-bold text-white mt-0.5">
                     {benchResult.nullPacketsRemoved + benchResult.psiPacketsRemoved} pkts
@@ -634,7 +627,7 @@ export default function IngestProtocolsPage() {
                     {benchResult.nullPacketsRemoved} Null + {benchResult.psiPacketsRemoved} PSI
                   </div>
                 </div>
-                <div className="bg-[#090d16] border border-violet-500/40 rounded-xl p-3.5">
+                <div className="bg-[#090d16] border border-violet-500/40 rounded-lg p-3.5">
                   <div className="text-[11px] text-violet-300">Tiempo de Zapping</div>
                   <div className="text-lg font-bold text-violet-400 mt-0.5">{benchResult.estimatedZappingMnfMs} ms</div>
                   <div className="text-[11px] text-slate-500">vs ~{benchResult.estimatedZappingTsMs} ms en .ts</div>
@@ -644,7 +637,7 @@ export default function IngestProtocolsPage() {
           </div>
 
           {/* MNF Endpoints Reference */}
-          <div className="bg-[#0d1322] border border-slate-800 rounded-2xl p-5 space-y-3">
+          <div className="bg-[#0d1322] border border-slate-800 rounded-lg p-5 space-y-3">
             <h3 className="text-sm font-bold text-white">Endpoints Activos del Protocolo MNF v1 en tu Servidor</h3>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs">
               {[
@@ -669,12 +662,12 @@ export default function IngestProtocolsPage() {
                   url: `${httpProto}://${baseHost}/get.php?username=<usuario>&password=<clave>&type=m3u_plus&output=mnf`,
                 },
               ].map((item) => (
-                <div key={item.key} className="bg-[#090d16] border border-slate-800 rounded-xl p-3 flex items-center justify-between gap-2">
+                <div key={item.key} className="bg-[#090d16] border border-slate-800 rounded-lg p-3 flex items-center justify-between gap-2">
                   <div className="min-w-0">
                     <div className="text-[11px] text-slate-400 font-medium">{item.title}</div>
                     <code className="text-cyan-300 text-[11px] block truncate mt-0.5">{item.url}</code>
                   </div>
-                  <button
+                  <button aria-label="Copiar plantilla"
                     onClick={() => copyText(item.key, item.url)}
                     className="p-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 shrink-0"
                     title="Copiar plantilla"
@@ -691,7 +684,7 @@ export default function IngestProtocolsPage() {
       {/* ==================== TAB 2: RTMP / SRT / RTSP INGEST SERVER ==================== */}
       {subTab === 'ingest' && (
         <div className="space-y-6">
-          <div className="bg-[#0d1322] border border-slate-800 rounded-2xl p-5 space-y-4">
+          <div className="bg-[#0d1322] border border-slate-800 rounded-lg p-5 space-y-4">
             <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
               <div>
                 <div className="flex items-center gap-2.5 flex-wrap">
@@ -750,7 +743,7 @@ export default function IngestProtocolsPage() {
                   <button
                     onClick={handleInstallMediaMtx}
                     disabled={installingEngine}
-                    className="px-4 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-xs flex items-center gap-2 disabled:opacity-50"
+                    className="px-4 py-2.5 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-xs flex items-center gap-2 disabled:opacity-50"
                   >
                     <DownloadCloud className="w-4 h-4" />
                     {installingEngine ? 'Descargando MediaMTX v1.21.3...' : 'Activar e Instalar Motor RTMP/SRT/RTSP (1-Click)'}
@@ -759,14 +752,14 @@ export default function IngestProtocolsPage() {
                   <>
                     <button
                       onClick={() => handleIngestControl('restart')}
-                      className="px-3.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-semibold text-xs flex items-center gap-1.5"
+                      className="px-3.5 py-2 rounded-lg bg-emerald-700 hover:bg-emerald-600 text-white font-semibold text-xs flex items-center gap-1.5"
                     >
                       <Play className="w-3.5 h-3.5" /> Aplicar Puertos / Reiniciar
                     </button>
                     {ingestStatus?.running && (
                       <button
                         onClick={() => handleIngestControl('stop')}
-                        className="px-3.5 py-2 rounded-xl bg-rose-500/20 hover:bg-rose-500/30 text-rose-300 font-semibold text-xs flex items-center gap-1.5"
+                        className="px-3.5 py-2 rounded-lg bg-rose-500/20 hover:bg-rose-500/30 text-rose-300 font-semibold text-xs flex items-center gap-1.5"
                       >
                         <Square className="w-3.5 h-3.5" /> Detener
                       </button>
@@ -783,7 +776,7 @@ export default function IngestProtocolsPage() {
                   type="number"
                   value={portForm.rtmpPort}
                   onChange={(e) => setPortForm({ ...portForm, rtmpPort: Number(e.target.value) })}
-                  className="w-full px-3 py-2 rounded-xl bg-[#090d16] border border-slate-800 text-xs text-white"
+                  className="w-full px-3 py-2 rounded-lg bg-[#090d16] border border-slate-800 text-xs text-white"
                 />
               </div>
               <div>
@@ -792,7 +785,7 @@ export default function IngestProtocolsPage() {
                   type="number"
                   value={portForm.srtPort}
                   onChange={(e) => setPortForm({ ...portForm, srtPort: Number(e.target.value) })}
-                  className="w-full px-3 py-2 rounded-xl bg-[#090d16] border border-slate-800 text-xs text-white"
+                  className="w-full px-3 py-2 rounded-lg bg-[#090d16] border border-slate-800 text-xs text-white"
                 />
               </div>
               <div>
@@ -801,7 +794,7 @@ export default function IngestProtocolsPage() {
                   type="number"
                   value={portForm.rtspPort}
                   onChange={(e) => setPortForm({ ...portForm, rtspPort: Number(e.target.value) })}
-                  className="w-full px-3 py-2 rounded-xl bg-[#090d16] border border-slate-800 text-xs text-white"
+                  className="w-full px-3 py-2 rounded-lg bg-[#090d16] border border-slate-800 text-xs text-white"
                 />
               </div>
               <div>
@@ -809,7 +802,7 @@ export default function IngestProtocolsPage() {
                 <select
                   value={portForm.hlsVariant}
                   onChange={(e) => setPortForm({ ...portForm, hlsVariant: e.target.value })}
-                  className="w-full px-3 py-2 rounded-xl bg-[#090d16] border border-slate-800 text-xs text-white"
+                  className="w-full px-3 py-2 rounded-lg bg-[#090d16] border border-slate-800 text-xs text-white"
                 >
                   <option value="fmp4">CMAF fMP4 (Estilo M4F Ultraligero)</option>
                   <option value="mpegts">MPEG-TS Clásico</option>
@@ -819,47 +812,47 @@ export default function IngestProtocolsPage() {
           </div>
 
           {/* Create Stream Key Form */}
-          <form onSubmit={handleCreateEndpoint} className="bg-[#0d1322] border border-slate-800 rounded-2xl p-5 space-y-4">
+          <form onSubmit={handleCreateEndpoint} className="bg-[#0d1322] border border-slate-800 rounded-lg p-5 space-y-4">
             <h3 className="text-sm font-bold text-white flex items-center gap-2">
-              <Plus className="w-4 h-4 text-indigo-400" />
+              <Plus className="w-4 h-4 text-emerald-400" />
               Crear Nueva Clave de Transmisión (Stream Key)
             </h3>
             <div className="grid grid-cols-1 md:grid-cols-4 gap-3">
               <div>
                 <label className="block text-[11px] text-slate-400 mb-1">Nombre del Canal / Evento *</label>
-                <input
+                <input aria-label="Ej: Evento Deportivo PPV 1"
                   type="text"
                   required
                   value={endpointForm.name}
                   onChange={(e) => setEndpointForm({ ...endpointForm, name: e.target.value })}
                   placeholder="Ej: Evento Deportivo PPV 1"
-                  className="w-full px-3 py-2 rounded-xl bg-[#090d16] border border-slate-800 text-xs text-white"
+                  className="w-full px-3 py-2 rounded-lg bg-[#090d16] border border-slate-800 text-xs text-white"
                 />
               </div>
               <div>
                 <label className="block text-[11px] text-slate-400 mb-1">Stream Key (vacío = autogenerar)</label>
-                <input
+                <input aria-label="Ej: ppv_evento_01"
                   type="text"
                   value={endpointForm.streamKey}
                   onChange={(e) => setEndpointForm({ ...endpointForm, streamKey: e.target.value })}
                   placeholder="Ej: ppv_evento_01"
-                  className="w-full px-3 py-2 rounded-xl bg-[#090d16] border border-slate-800 text-xs text-white"
+                  className="w-full px-3 py-2 rounded-lg bg-[#090d16] border border-slate-800 text-xs text-white"
                 />
               </div>
               <div>
                 <label className="block text-[11px] text-slate-400 mb-1">Passphrase / Token (opcional)</label>
-                <input
+                <input aria-label="Opcional para proteger publicación"
                   type="text"
                   value={endpointForm.passphrase}
                   onChange={(e) => setEndpointForm({ ...endpointForm, passphrase: e.target.value })}
                   placeholder="Opcional para proteger publicación"
-                  className="w-full px-3 py-2 rounded-xl bg-[#090d16] border border-slate-800 text-xs text-white"
+                  className="w-full px-3 py-2 rounded-lg bg-[#090d16] border border-slate-800 text-xs text-white"
                 />
               </div>
               <div className="flex items-end">
                 <button
                   type="submit"
-                  className="w-full py-2 px-4 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-bold text-xs flex items-center justify-center gap-2"
+                  className="w-full py-2 px-4 rounded-lg bg-emerald-700 hover:bg-emerald-600 text-white font-bold text-xs flex items-center justify-center gap-2"
                 >
                   <Plus className="w-4 h-4" /> Crear Punto de Ingesta
                 </button>
@@ -868,7 +861,7 @@ export default function IngestProtocolsPage() {
           </form>
 
           {/* Active Endpoints Table */}
-          <div className="bg-[#0d1322] border border-slate-800 rounded-2xl p-5 space-y-3">
+          <div className="bg-[#0d1322] border border-slate-800 rounded-lg p-5 space-y-3">
             <h3 className="text-sm font-bold text-white">
               Puntos de Ingesta Configurados ({ingestStatus?.endpoints?.length || 0})
             </h3>
@@ -879,7 +872,7 @@ export default function IngestProtocolsPage() {
             ) : (
               <div className="space-y-3">
                 {ingestStatus.endpoints.map((ep) => (
-                  <div key={ep.id} className="bg-[#090d16] border border-slate-800 rounded-xl p-4 space-y-3">
+                  <div key={ep.id} className="bg-[#090d16] border border-slate-800 rounded-lg p-4 space-y-3">
                     <div className="flex items-center justify-between gap-2">
                       <div className="flex items-center gap-2.5">
                         <span
@@ -892,12 +885,12 @@ export default function IngestProtocolsPage() {
                           Key: {ep.stream_key}
                         </span>
                         {ep.linked_stream_id && (
-                          <span className="px-2 py-0.5 rounded bg-indigo-500/15 text-indigo-300 text-[11px]">
+                          <span className="px-2 py-0.5 rounded bg-emerald-500/15 text-emerald-300 text-[11px]">
                             Canal ID #{ep.linked_stream_id}
                           </span>
                         )}
                       </div>
-                      <button
+                      <button aria-label="Eliminar ingesta y canal vinculado"
                         onClick={() => handleDeleteEndpoint(ep.id)}
                         className="p-1.5 rounded-lg text-slate-400 hover:text-rose-400 hover:bg-rose-500/10"
                         title="Eliminar ingesta y canal vinculado"
@@ -937,11 +930,11 @@ export default function IngestProtocolsPage() {
       {/* ==================== TAB 3: FLUSSONIC IMPORTER & M4F ==================== */}
       {subTab === 'flussonic' && (
         <div className="space-y-6">
-          <div className="bg-[#0d1322] border border-slate-800 rounded-2xl p-5 space-y-4">
+          <div className="bg-[#0d1322] border border-slate-800 rounded-lg p-5 space-y-4">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
               <div>
                 <h2 className="text-base font-bold text-white flex items-center gap-2">
-                  <ArrowRightLeft className="w-5 h-5 text-indigo-400" />
+                  <ArrowRightLeft className="w-5 h-5 text-emerald-400" />
                   Importador Nativo Flussonic Media Server & Protocolo M4F
                 </h2>
                 <p className="text-xs text-slate-400 mt-0.5">
@@ -951,16 +944,16 @@ export default function IngestProtocolsPage() {
               <div className="flex gap-2">
                 <button
                   onClick={() => setFlussoMode('api')}
-                  className={`px-3 py-1.5 rounded-xl text-xs font-semibold ${
-                    flussoMode === 'api' ? 'bg-indigo-600 text-white' : 'bg-slate-800 text-slate-400'
+                  className={`px-3 py-1.5 rounded-lg text-xs font-semibold ${
+                    flussoMode === 'api' ? 'bg-emerald-600 text-white' : 'bg-slate-800 text-slate-400'
                   }`}
                 >
                   Conectar por API / URL
                 </button>
                 <button
                   onClick={() => setFlussoMode('conf')}
-                  className={`px-3 py-1.5 rounded-xl text-xs font-semibold flex items-center gap-1.5 ${
-                    flussoMode === 'conf' ? 'bg-indigo-600 text-white' : 'bg-slate-800 text-slate-400'
+                  className={`px-3 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-1.5 ${
+                    flussoMode === 'conf' ? 'bg-emerald-600 text-white' : 'bg-slate-800 text-slate-400'
                   }`}
                 >
                   <FileCode2 className="w-3.5 h-3.5" /> Pegar flussonic.conf
@@ -972,32 +965,32 @@ export default function IngestProtocolsPage() {
               <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
                 <div>
                   <label className="block text-[11px] text-slate-400 mb-1">URL Servidor Flussonic *</label>
-                  <input
+                  <input aria-label="http://ip-flussonic:8080"
                     type="text"
                     value={flussoForm.serverUrl}
                     onChange={(e) => setFlussoForm({ ...flussoForm, serverUrl: e.target.value })}
                     placeholder="http://ip-flussonic:8080"
-                    className="w-full px-3 py-2 rounded-xl bg-[#090d16] border border-slate-800 text-xs text-white"
+                    className="w-full px-3 py-2 rounded-lg bg-[#090d16] border border-slate-800 text-xs text-white"
                   />
                 </div>
                 <div>
                   <label className="block text-[11px] text-slate-400 mb-1">Usuario Admin Flussonic</label>
-                  <input
+                  <input aria-label="admin"
                     type="text"
                     value={flussoForm.username}
                     onChange={(e) => setFlussoForm({ ...flussoForm, username: e.target.value })}
                     placeholder="admin"
-                    className="w-full px-3 py-2 rounded-xl bg-[#090d16] border border-slate-800 text-xs text-white"
+                    className="w-full px-3 py-2 rounded-lg bg-[#090d16] border border-slate-800 text-xs text-white"
                   />
                 </div>
                 <div>
                   <label className="block text-[11px] text-slate-400 mb-1">Contraseña / API Key</label>
-                  <input
+                  <input aria-label="••••••••"
                     type="password"
                     value={flussoForm.password}
                     onChange={(e) => setFlussoForm({ ...flussoForm, password: e.target.value })}
                     placeholder="••••••••"
-                    className="w-full px-3 py-2 rounded-xl bg-[#090d16] border border-slate-800 text-xs text-white"
+                    className="w-full px-3 py-2 rounded-lg bg-[#090d16] border border-slate-800 text-xs text-white"
                   />
                 </div>
               </div>
@@ -1007,12 +1000,12 @@ export default function IngestProtocolsPage() {
                   <label className="block text-[11px] text-slate-400 mb-1">
                     Servidor Flussonic Destino (opcional — si lo indicas, TVLister armará URLs m4f:// hacia ese servidor; si lo dejas vacío, importará los inputs originales)
                   </label>
-                  <input
+                  <input aria-label="Opcional: http://ip-flussonic:8080"
                     type="text"
                     value={flussoForm.pullBaseUrl}
                     onChange={(e) => setFlussoForm({ ...flussoForm, pullBaseUrl: e.target.value })}
                     placeholder="Opcional: http://ip-flussonic:8080"
-                    className="w-full px-3 py-2 rounded-xl bg-[#090d16] border border-slate-800 text-xs text-white"
+                    className="w-full px-3 py-2 rounded-lg bg-[#090d16] border border-slate-800 text-xs text-white"
                   />
                 </div>
                 <div>
@@ -1021,7 +1014,7 @@ export default function IngestProtocolsPage() {
                     rows={7}
                     value={flussoForm.confText}
                     onChange={(e) => setFlussoForm({ ...flussoForm, confText: e.target.value })}
-                    className="w-full px-3 py-2.5 rounded-xl bg-[#090d16] border border-slate-800 text-xs font-mono text-cyan-200"
+                    className="w-full px-3 py-2.5 rounded-lg bg-[#090d16] border border-slate-800 text-xs font-mono text-cyan-200"
                   />
                 </div>
               </div>
@@ -1033,7 +1026,7 @@ export default function IngestProtocolsPage() {
                 <select
                   value={flussoForm.transport}
                   onChange={(e) => setFlussoForm({ ...flussoForm, transport: e.target.value })}
-                  className="w-full px-3 py-2 rounded-xl bg-[#090d16] border border-slate-800 text-xs text-white"
+                  className="w-full px-3 py-2 rounded-lg bg-[#090d16] border border-slate-800 text-xs text-white"
                 >
                   <option value="m4f_scheme">m4f:// Nativo (CMAF fMP4 + Failover HLS/TS)</option>
                   <option value="m4f">CMAF Fragmented MP4 (/index.fmp4.m3u8)</option>
@@ -1043,19 +1036,19 @@ export default function IngestProtocolsPage() {
               </div>
               <div>
                 <label className="block text-[11px] text-slate-400 mb-1">Token de Stream Flussonic (opcional)</label>
-                <input
+                <input aria-label="Ej: token fijo de peering"
                   type="text"
                   value={flussoForm.streamToken}
                   onChange={(e) => setFlussoForm({ ...flussoForm, streamToken: e.target.value })}
                   placeholder="Ej: token fijo de peering"
-                  className="w-full px-3 py-2 rounded-xl bg-[#090d16] border border-slate-800 text-xs text-white"
+                  className="w-full px-3 py-2 rounded-lg bg-[#090d16] border border-slate-800 text-xs text-white"
                 />
               </div>
               <div className="flex gap-2">
                 <button
                   onClick={handleFlussoPreview}
                   disabled={flussoLoading}
-                  className="flex-1 py-2 px-4 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-bold text-xs"
+                  className="flex-1 py-2 px-4 rounded-lg bg-emerald-700 hover:bg-emerald-600 text-white font-bold text-xs"
                 >
                   {flussoLoading ? 'Analizando...' : 'Analizar Streams'}
                 </button>
@@ -1063,7 +1056,7 @@ export default function IngestProtocolsPage() {
                   <button
                     onClick={handleFlussoCommit}
                     disabled={flussoLoading}
-                    className="flex-1 py-2 px-4 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-xs"
+                    className="flex-1 py-2 px-4 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-xs"
                   >
                     Importar ({flussoPreview.streams.length})
                   </button>
@@ -1072,8 +1065,8 @@ export default function IngestProtocolsPage() {
             </div>
 
             {flussoPreview?.streams?.length > 0 && (
-              <div className="border border-slate-800 rounded-xl overflow-hidden mt-3">
-                <table className="w-full text-left text-xs">
+              <div className="border border-slate-800 rounded-lg overflow-hidden mt-3">
+                <table className="xui-data-table w-full text-left text-xs">
                   <thead className="bg-[#090d16] text-slate-400">
                     <tr>
                       <th className="px-3 py-2">Canal</th>
@@ -1098,7 +1091,7 @@ export default function IngestProtocolsPage() {
           </div>
 
           {/* Native M4F URL Resolver Tester */}
-          <div className="bg-[#0d1322] border border-slate-800 rounded-2xl p-5 space-y-3">
+          <div className="bg-[#0d1322] border border-slate-800 rounded-lg p-5 space-y-3">
             <h3 className="text-sm font-bold text-white flex items-center gap-2">
               <ShieldCheck className="w-4 h-4 text-emerald-400" />
               Traductor Nativo de Esquemas Flussonic (m4f://, m4fs://, tshttp://, hls://)
@@ -1111,11 +1104,11 @@ export default function IngestProtocolsPage() {
                 type="text"
                 value={m4fTestUrl}
                 onChange={(e) => setM4fTestUrl(e.target.value)}
-                className="flex-1 px-3 py-2 rounded-xl bg-[#090d16] border border-slate-800 text-xs font-mono text-white"
+                className="flex-1 px-3 py-2 rounded-lg bg-[#090d16] border border-slate-800 text-xs font-mono text-white"
               />
               <button
                 onClick={handleResolveM4f}
-                className="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-semibold text-white"
+                className="px-4 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-semibold text-white"
               >
                 Probar Resolución
               </button>
@@ -1136,7 +1129,7 @@ export default function IngestProtocolsPage() {
       {/* ==================== TAB 4: MULTI-PORT HTTP/HTTPS MANAGER ==================== */}
       {subTab === 'ports' && (
         <div className="space-y-6">
-          <div className="bg-[#0d1322] border border-slate-800 rounded-2xl p-5 space-y-4">
+          <div className="bg-[#0d1322] border border-slate-800 rounded-lg p-5 space-y-4">
             <div>
               <h2 className="text-base font-bold text-white flex items-center gap-2">
                 <Network className="w-5 h-5 text-cyan-400" />
@@ -1154,10 +1147,10 @@ export default function IngestProtocolsPage() {
             </div>
 
             {/* Dominios públicos */}
-            <div className="rounded-xl border border-indigo-500/30 bg-indigo-500/5 p-4 space-y-3">
+            <div className="rounded-lg border border-emerald-500/30 bg-emerald-500/5 p-4 space-y-3">
               <div className="flex flex-wrap items-start justify-between gap-3">
                 <div className="flex items-start gap-2">
-                  <ShieldCheck className="w-4 h-4 text-indigo-300 mt-0.5" />
+                  <ShieldCheck className="w-4 h-4 text-emerald-300 mt-0.5" />
                   <div>
                     <div className="text-sm font-bold text-white">Dominios públicos: panel y video</div>
                     <p className="text-[11px] text-slate-400 mt-0.5">
@@ -1179,7 +1172,7 @@ export default function IngestProtocolsPage() {
                   <button
                     onClick={saveDomains}
                     disabled={domainBusy || !domainForm.panelDomain || !domainForm.streamDomain}
-                    className="px-3 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold flex items-center gap-1.5 disabled:opacity-40"
+                    className="px-3 py-1.5 rounded-lg bg-emerald-700 hover:bg-emerald-600 text-white text-xs font-bold flex items-center gap-1.5 disabled:opacity-40"
                   >
                     <Check className="w-3.5 h-3.5" /> Guardar y abrir 80/443
                   </button>
@@ -1191,7 +1184,7 @@ export default function IngestProtocolsPage() {
                   <label className="block text-[10px] text-amber-300/90 font-semibold mb-1">
                     PANEL (por Cloudflare · naranja)
                   </label>
-                  <input
+                  <input aria-label="tvadmin.alphadigitalnic.xyz"
                     value={domainForm.panelDomain}
                     onChange={(e) => setDomainForm({ ...domainForm, panelDomain: e.target.value })}
                     placeholder="tvadmin.alphadigitalnic.xyz"
@@ -1202,7 +1195,7 @@ export default function IngestProtocolsPage() {
                   <label className="block text-[10px] text-emerald-300/90 font-semibold mb-1">
                     VIDEO (directo · nube gris)
                   </label>
-                  <input
+                  <input aria-label="live-stream.alphadigitalnic.xyz"
                     value={domainForm.streamDomain}
                     onChange={(e) => setDomainForm({ ...domainForm, streamDomain: e.target.value })}
                     placeholder="live-stream.alphadigitalnic.xyz"
@@ -1213,7 +1206,7 @@ export default function IngestProtocolsPage() {
                   <label className="block text-[10px] text-cyan-300/90 font-semibold mb-1">
                     COMPATIBILIDAD — apps Xtream/XUI de terceros (directo · nube gris)
                   </label>
-                  <input
+                  <input aria-label="livex-stream.alphadigitalnic.xyz"
                     value={domainForm.compatDomain}
                     onChange={(e) => setDomainForm({ ...domainForm, compatDomain: e.target.value })}
                     placeholder="livex-stream.alphadigitalnic.xyz"
@@ -1297,7 +1290,7 @@ export default function IngestProtocolsPage() {
 
             {/* Certificado TLS */}
             <div
-              className={`rounded-xl border p-4 space-y-3 ${
+              className={`rounded-lg border p-4 space-y-3 ${
                 tlsInfo?.available ? 'bg-emerald-500/5 border-emerald-500/30' : 'bg-amber-500/5 border-amber-500/30'
               }`}
             >
@@ -1342,7 +1335,7 @@ export default function IngestProtocolsPage() {
                   >
                     <RefreshCw className={`w-3.5 h-3.5 ${tlsBusy ? 'animate-spin' : ''}`} /> Volver a detectar
                   </button>
-                  <button
+                  <button aria-label="Reabre los puertos TLS con el certificado actual (tras renovarlo)"
                     onClick={rebindPorts}
                     disabled={portBusy || !tlsInfo?.available}
                     className="px-3 py-1.5 rounded-lg bg-cyan-600/25 hover:bg-cyan-600 text-cyan-200 hover:text-white text-xs font-semibold flex items-center gap-1.5 disabled:opacity-40"
@@ -1354,13 +1347,13 @@ export default function IngestProtocolsPage() {
               </div>
 
               <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
-                <input
+                <input aria-label="/etc/letsencrypt/live/midominio.com/fullchain.pem"
                   value={tlsForm.certPath}
                   onChange={(e) => setTlsForm({ ...tlsForm, certPath: e.target.value })}
                   placeholder="/etc/letsencrypt/live/midominio.com/fullchain.pem"
                   className="px-3 py-2 rounded-lg bg-[#090d16] border border-slate-800 text-[11px] font-mono text-white"
                 />
-                <input
+                <input aria-label="/etc/letsencrypt/live/midominio.com/privkey.pem"
                   value={tlsForm.keyPath}
                   onChange={(e) => setTlsForm({ ...tlsForm, keyPath: e.target.value })}
                   placeholder="/etc/letsencrypt/live/midominio.com/privkey.pem"
@@ -1401,7 +1394,7 @@ export default function IngestProtocolsPage() {
                 <button
                   onClick={saveTlsPaths}
                   disabled={tlsBusy || !tlsForm.certPath || !tlsForm.keyPath}
-                  className="px-3 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold flex items-center gap-1.5 disabled:opacity-40"
+                  className="px-3 py-1.5 rounded-lg bg-emerald-700 hover:bg-emerald-600 text-white text-xs font-bold flex items-center gap-1.5 disabled:opacity-40"
                 >
                   <KeyRound className="w-3.5 h-3.5" /> Guardar rutas y aplicar
                 </button>
@@ -1415,19 +1408,19 @@ export default function IngestProtocolsPage() {
             {/* Add Port Input & Presets */}
             <div className="flex flex-col md:flex-row gap-3">
               <div className="flex gap-2 flex-1">
-                <input
+                <input aria-label="Puerto TCP (ej. 443)"
                   type="number"
                   min="80"
                   max="65535"
                   value={newPortInput}
                   onChange={(e) => setNewPortInput(e.target.value)}
                   placeholder="Puerto TCP (ej. 443)"
-                  className="flex-1 px-3.5 py-2 rounded-xl bg-[#090d16] border border-slate-800 text-xs text-white"
+                  className="flex-1 px-3.5 py-2 rounded-lg bg-[#090d16] border border-slate-800 text-xs text-white"
                 />
                 <select
                   value={newPortScheme}
                   onChange={(e) => setNewPortScheme(e.target.value)}
-                  className="px-2.5 py-2 rounded-xl bg-[#090d16] border border-slate-800 text-xs text-white"
+                  className="px-2.5 py-2 rounded-lg bg-[#090d16] border border-slate-800 text-xs text-white"
                   title="Protocolo del puerto"
                 >
                   <option value="https">Sólo HTTPS (TLS)</option>
@@ -1437,22 +1430,22 @@ export default function IngestProtocolsPage() {
                 <button
                   onClick={() => handleAddPort()}
                   disabled={portBusy || !newPortInput}
-                  className="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-bold text-xs flex items-center gap-1.5 disabled:opacity-50"
+                  className="px-4 py-2 rounded-lg bg-emerald-700 hover:bg-emerald-600 text-white font-bold text-xs flex items-center gap-1.5 disabled:opacity-50"
                 >
                   <Plus className="w-4 h-4" /> Abrir Puerto
                 </button>
               </div>
               <div className="flex flex-wrap items-center gap-1.5">
                 <span className="text-[11px] text-slate-500 mr-1">Estándar / ISP:</span>
-                <button
+                <button aria-label="HTTPS en el puerto estándar (requiere certificado)"
                   onClick={() => handleAddPort(443, 'https')}
                   disabled={portBusy}
-                  className="px-2.5 py-1.5 rounded-lg bg-emerald-600/25 hover:bg-emerald-600 text-emerald-200 hover:text-white text-xs font-mono font-bold"
+                  className="px-2.5 py-1.5 rounded-lg bg-emerald-600/25 hover:bg-emerald-700 text-emerald-200 hover:text-white text-xs font-mono font-bold"
                   title="HTTPS en el puerto estándar (requiere certificado)"
                 >
                   :443 HTTPS
                 </button>
-                <button
+                <button aria-label="HTTPS en el 80 y el HTTP plano redirige a HTTPS"
                   onClick={() => handleAddPort(80, 'both')}
                   disabled={portBusy}
                   className="px-2.5 py-1.5 rounded-lg bg-cyan-600/25 hover:bg-cyan-600 text-cyan-200 hover:text-white text-xs font-mono font-bold"
@@ -1475,9 +1468,9 @@ export default function IngestProtocolsPage() {
 
             {/* Active Ports Grid */}
             <div className="grid grid-cols-1 md:grid-cols-3 gap-3 pt-2">
-              <div className="bg-[#090d16] border border-indigo-500/40 rounded-xl p-4 flex items-center justify-between">
+              <div className="bg-[#090d16] border border-emerald-500/40 rounded-lg p-4 flex items-center justify-between">
                 <div>
-                  <div className="text-[11px] text-indigo-300 font-semibold">PUERTO PRINCIPAL</div>
+                  <div className="text-[11px] text-emerald-300 font-semibold">PUERTO PRINCIPAL</div>
                   <div className="text-xl font-bold text-white font-mono mt-0.5">:{portsData.primaryPort}</div>
                   <div className="text-[11px] text-emerald-400 mt-0.5">
                     0.0.0.0:{portsData.primaryPort} (Activo)
@@ -1488,13 +1481,13 @@ export default function IngestProtocolsPage() {
                       : 'HTTP directo del panel'}
                   </div>
                 </div>
-                <Server className="w-6 h-6 text-indigo-400" />
+                <Server className="w-6 h-6 text-emerald-400" />
               </div>
 
               {(portsData.extraPorts || []).map((p) => (
                 <div
                   key={p.port}
-                  className={`bg-[#090d16] border rounded-xl p-4 flex items-center justify-between ${
+                  className={`bg-[#090d16] border rounded-lg p-4 flex items-center justify-between ${
                     p.status === 'listening' ? 'border-emerald-500/30' : 'border-rose-500/40'
                   }`}
                 >
@@ -1528,7 +1521,7 @@ export default function IngestProtocolsPage() {
                       </div>
                     )}
                   </div>
-                  <button
+                  <button aria-label="Cerrar puerto"
                     onClick={() => handleRemovePort(p.port)}
                     className="p-2 rounded-lg text-slate-400 hover:text-rose-400 hover:bg-rose-500/10 shrink-0"
                     title="Cerrar puerto"
@@ -1539,7 +1532,7 @@ export default function IngestProtocolsPage() {
               ))}
             </div>
 
-            <div className="bg-[#090d16] border border-slate-800 rounded-xl p-3.5 text-xs text-slate-400 space-y-1.5">
+            <div className="bg-[#090d16] border border-slate-800 rounded-lg p-3.5 text-xs text-slate-400 space-y-1.5">
               <p>
                 <strong className="text-slate-200">Cómo se atiende cada puerto:</strong> «Sólo HTTPS»
                 cifra todo. «HTTPS + HTTP» mira el primer byte de la conexión y atiende TLS o HTTP en

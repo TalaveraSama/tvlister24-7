@@ -1,3 +1,5 @@
+import AdminOverlay from '../components/AdminOverlay.jsx';
+import { PageHeading } from '../components/AdminWorkspace.jsx';
 import React, { useEffect, useRef, useState } from 'react';
 import {
   Tv2,
@@ -685,22 +687,13 @@ export default function Channels247Page({ onPreview }) {
   };
 
   return (
-    <div className="space-y-6">
-      <div className="rounded-2xl bg-gradient-to-r from-indigo-600/20 via-violet-600/15 to-cyan-600/15 border border-indigo-500/30 p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div>
-          <h2 className="text-base font-bold text-white flex items-center gap-2">
-            <Tv2 className="w-5 h-5 text-indigo-400" />
-            Estudio de Canales Personalizados 24/7 (Playout Dinámico)
-          </h2>
-          <p className="text-xs text-slate-300 mt-1 max-w-2xl">
-            Crea canales lineales 24/7 combinando tu catálogo VOD y flujos externos con cambios de parrilla en caliente,
-            marca de agua en pantalla (Watermark) y generación automática de guía EPG XMLTV.
-          </p>
-        </div>
+    <div className="xui-workspace space-y-6">
+      <div className="xui-page-heading flex flex-wrap items-start justify-between gap-4">
+        <PageHeading eyebrow="Contenido / Playout" title="Canales 24/7" description="Crea canales lineales con tu catálogo y fuentes externas. Configura parrilla, identidad y guía EPG." />
 
         <button
           onClick={openCreate}
-          className="shrink-0 inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold shadow-lg shadow-indigo-600/25 transition"
+          className="shrink-0 inline-flex items-center gap-2 px-4 py-2.5 rounded-lg bg-emerald-700 hover:bg-emerald-600 text-white text-xs font-semibold shadow-lg shadow-emerald-600/25 transition"
         >
           <Plus className="w-4 h-4" />
           Crear Canal 24/7
@@ -714,12 +707,12 @@ export default function Channels247Page({ onPreview }) {
           return (
             <div
               key={ch.id}
-              className="rounded-2xl bg-[#0e1526] border border-slate-800/80 p-5 flex flex-col justify-between gap-4 shadow-lg"
+              className="rounded-lg bg-[#101824] border border-slate-800/80 p-5 flex flex-col justify-between gap-4 shadow-lg"
             >
               <div>
                 <div className="flex items-start justify-between gap-3 mb-3">
                   <div className="flex items-center gap-3 min-w-0">
-                    <div className="w-12 h-12 rounded-xl bg-slate-800 border border-slate-700 overflow-hidden flex items-center justify-center shrink-0">
+                    <div className="w-12 h-12 rounded-lg bg-slate-800 border border-slate-700 overflow-hidden flex items-center justify-center shrink-0">
                       {ch.logo_url ? (
                         <img src={ch.logo_url} alt={ch.name} className="w-full h-full object-cover" />
                       ) : (
@@ -776,7 +769,7 @@ export default function Channels247Page({ onPreview }) {
                         )}
                         {ch.source_kind === 'youtube' && ch.liveSource?.via === 'api' && (
                           <span
-                            className="px-2 py-0.5 rounded-full text-[10px] font-bold border bg-indigo-500/15 text-indigo-200 border-indigo-500/40"
+                            className="px-2 py-0.5 rounded-full text-[10px] font-bold border bg-emerald-500/15 text-emerald-200 border-emerald-500/40"
                             title="La lista se leyó con la YouTube Data API v3 (la de la clave): oficial, sin anti-robots y sin cookies."
                           >
                             ↯ LEÍDA POR LA API
@@ -838,7 +831,7 @@ export default function Channels247Page({ onPreview }) {
 
                 {/* Live Now Playing Box */}
                 {ch.source_kind === 'youtube' ? (
-                  <div className="p-3.5 rounded-xl bg-[#090e1a] border border-slate-800/90 space-y-2">
+                  <div className="p-3.5 rounded-lg bg-[#0b121e] border border-slate-800/90 space-y-2">
                     <div className="flex items-center justify-between text-xs">
                       <span className="text-slate-400 font-medium flex items-center gap-1.5">
                         <Youtube className="w-3.5 h-3.5 text-red-400" />
@@ -959,13 +952,13 @@ export default function Channels247Page({ onPreview }) {
                                 max={30}
                                 value={cardLimit}
                                 onChange={(e) => setCardLimit(Math.max(1, Math.min(30, Number(e.target.value) || 10)))}
-                                className="w-14 px-1.5 py-0.5 rounded-lg bg-[#0e1526] border border-slate-700 text-white"
+                                className="w-14 px-1.5 py-0.5 rounded-lg bg-[#101824] border border-slate-700 text-white"
                               />
                             </label>
                             <select
                               value={String(ytStatus?.videos?.height || 1080)}
                               onChange={(e) => handleSetHeight(Number(e.target.value))}
-                              className="px-1.5 py-0.5 rounded-lg bg-[#0e1526] border border-slate-700 text-white text-[11px]"
+                              className="px-1.5 py-0.5 rounded-lg bg-[#101824] border border-slate-700 text-white text-[11px]"
                               title="Cuanto más baja la calidad, menos disco: 720p ocupa la mitad que 1080p."
                             >
                               <option value="1080">1080p</option>
@@ -995,7 +988,7 @@ export default function Channels247Page({ onPreview }) {
                           </div>
                         )}
                         <div className="flex flex-wrap items-center gap-2 text-[11px]">
-                          <button
+                          <button aria-label="Borra los vídeos descargados que ya no emite ningún canal. Nunca toca los que están al aire."
                             type="button"
                             onClick={() => handleFreeSpace(true)}
                             disabled={diskBusy}
@@ -1019,17 +1012,17 @@ export default function Channels247Page({ onPreview }) {
                     )}
                   </div>
                 ) : (
-                  <div className="p-3.5 rounded-xl bg-[#090e1a] border border-slate-800/90 space-y-2">
+                  <div className="p-3.5 rounded-lg bg-[#0b121e] border border-slate-800/90 space-y-2">
                     <div className="flex items-center justify-between text-xs">
                       <span className="text-slate-400 font-medium">Emitiendo ahora mismo:</span>
-                      <span className="font-mono text-indigo-300 text-[11px]">{st.progressPct || 0}%</span>
+                      <span className="font-mono text-emerald-300 text-[11px]">{st.progressPct || 0}%</span>
                     </div>
                     <div className="text-xs font-semibold text-white truncate">
                       {st.currentItem ? `▶ ${st.currentItem.title}` : 'Parrilla vacía'}
                     </div>
                     <div className="w-full h-2 rounded-full bg-slate-800 overflow-hidden">
                       <div
-                        className="h-full bg-gradient-to-r from-indigo-500 via-violet-500 to-cyan-400"
+                        className="h-full bg-gradient-to-r from-emerald-500 via-violet-500 to-cyan-400"
                         style={{ width: `${st.progressPct || 0}%` }}
                       />
                     </div>
@@ -1058,7 +1051,7 @@ export default function Channels247Page({ onPreview }) {
                         url: st.currentItem?.url
                       })
                     }
-                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold transition"
+                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-emerald-700 hover:bg-emerald-600 text-white text-xs font-semibold transition"
                   >
                     <Play className="w-3.5 h-3.5" />
                     Sintonizar
@@ -1073,7 +1066,7 @@ export default function Channels247Page({ onPreview }) {
                   </button>
 
                   {ch.source_kind === 'youtube' && (
-                    <button
+                    <button aria-label="Volver a resolver el directo de YouTube ahora"
                       onClick={() => handleRefreshLive(ch.id)}
                       disabled={liveBusy === `refresh:${ch.id}`}
                       className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs transition disabled:opacity-50"
@@ -1084,7 +1077,7 @@ export default function Channels247Page({ onPreview }) {
                     </button>
                   )}
 
-                  <button
+                  <button aria-label="Ver motor FFmpeg 24/7"
                     onClick={() => setFfmpegModal(ch)}
                     className="p-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 transition"
                     title="Ver motor FFmpeg 24/7"
@@ -1095,7 +1088,7 @@ export default function Channels247Page({ onPreview }) {
 
                 <div className="flex items-center gap-1.5">
                   {ch.status === 'running' ? (
-                    <button
+                    <button aria-label="Detener"
                       onClick={() => handleAction(ch.id, 'stop')}
                       className="p-1.5 rounded-lg bg-amber-500/15 hover:bg-amber-500/30 text-amber-300"
                       title="Detener"
@@ -1103,16 +1096,16 @@ export default function Channels247Page({ onPreview }) {
                       <Square className="w-3.5 h-3.5" />
                     </button>
                   ) : (
-                    <button
+                    <button aria-label="Iniciar"
                       onClick={() => handleAction(ch.id, 'start')}
-                      className="p-1.5 rounded-lg bg-emerald-500/15 hover:bg-emerald-500/30 text-emerald-300"
+                      className="p-1.5 rounded-lg bg-emerald-500/15 hover:bg-emerald-600/30 text-emerald-300"
                       title="Iniciar"
                     >
                       <RotateCw className="w-3.5 h-3.5" />
                     </button>
                   )}
 
-                  <button
+                  <button aria-label="Editar programación"
                     onClick={() => openEdit(ch)}
                     className="p-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200"
                     title="Editar programación"
@@ -1120,7 +1113,7 @@ export default function Channels247Page({ onPreview }) {
                     <Edit3 className="w-3.5 h-3.5" />
                   </button>
 
-                  <button
+                  <button aria-label="Eliminar"
                     onClick={() => handleDelete(ch.id)}
                     className="p-1.5 rounded-lg bg-rose-500/15 hover:bg-rose-500/30 text-rose-300"
                     title="Eliminar"
@@ -1136,9 +1129,9 @@ export default function Channels247Page({ onPreview }) {
 
       {/* Create / Edit 24/7 Channel Modal */}
       {modalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-4">
-          <div className="w-full max-w-3xl rounded-2xl bg-[#0e1526] border border-slate-800 shadow-2xl overflow-hidden">
-            <div className="px-5 py-4 bg-[#131c31] border-b border-slate-800 flex items-center justify-between">
+        <AdminOverlay onClose={() => setModalOpen(false)} className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-4">
+          <div className="w-full max-w-3xl rounded-lg bg-[#101824] border border-slate-800 shadow-2xl overflow-hidden">
+            <div className="px-5 py-4 bg-[#141e2c] border-b border-slate-800 flex items-center justify-between">
               <h3 className="font-semibold text-white text-sm">
                 {editingId ? 'Editar Programación Canal 24/7' : 'Nuevo Canal Dinámico 24/7'}
               </h3>
@@ -1151,12 +1144,12 @@ export default function Channels247Page({ onPreview }) {
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
                 <div>
                   <label className="block text-slate-300 mb-1 font-medium">Nombre del Canal 24/7 *</label>
-                  <input
+                  <input aria-label="Ej. Cine Acción 24/7"
                     type="text"
                     required
                     value={form.name}
                     onChange={(e) => setForm({ ...form, name: e.target.value })}
-                    className="w-full px-3 py-2 rounded-xl bg-[#090e1a] border border-slate-700 text-white"
+                    className="w-full px-3 py-2 rounded-lg bg-[#0b121e] border border-slate-700 text-white"
                     placeholder="Ej. Cine Acción 24/7"
                   />
                 </div>
@@ -1165,7 +1158,7 @@ export default function Channels247Page({ onPreview }) {
                   <select
                     value={form.category_id}
                     onChange={(e) => setForm({ ...form, category_id: Number(e.target.value) })}
-                    className="w-full px-3 py-2 rounded-xl bg-[#090e1a] border border-slate-700 text-white"
+                    className="w-full px-3 py-2 rounded-lg bg-[#0b121e] border border-slate-700 text-white"
                   >
                     {categories.map((c) => (
                       <option key={c.id} value={c.id}>
@@ -1176,11 +1169,11 @@ export default function Channels247Page({ onPreview }) {
                 </div>
                 <div>
                   <label className="block text-slate-300 mb-1 font-medium">Marca de Agua (Watermark OSD)</label>
-                  <input
+                  <input aria-label="Ej. CINE 24/7 HD"
                     type="text"
                     value={form.watermark_text}
                     onChange={(e) => setForm({ ...form, watermark_text: e.target.value })}
-                    className="w-full px-3 py-2 rounded-xl bg-[#090e1a] border border-slate-700 text-white"
+                    className="w-full px-3 py-2 rounded-lg bg-[#0b121e] border border-slate-700 text-white"
                     placeholder="Ej. CINE 24/7 HD"
                   />
                 </div>
@@ -1192,7 +1185,7 @@ export default function Channels247Page({ onPreview }) {
                   <select
                     value={form.engine_mode || 'virtual'}
                     onChange={(e) => setForm({ ...form, engine_mode: e.target.value })}
-                    className="w-full px-3 py-2 rounded-xl bg-[#090e1a] border border-slate-700 text-white"
+                    className="w-full px-3 py-2 rounded-lg bg-[#0b121e] border border-slate-700 text-white"
                   >
                     <option value="virtual">Reloj Virtual (0% CPU)</option>
                     <option value="ffmpeg">FFmpeg HLS Continuo (Auto-Start)</option>
@@ -1204,7 +1197,7 @@ export default function Channels247Page({ onPreview }) {
                     type="text"
                     value={form.epg_channel_id}
                     onChange={(e) => setForm({ ...form, epg_channel_id: e.target.value })}
-                    className="w-full px-3 py-2 rounded-xl bg-[#090e1a] border border-slate-700 text-white font-mono"
+                    className="w-full px-3 py-2 rounded-lg bg-[#0b121e] border border-slate-700 text-white font-mono"
                   />
                 </div>
                 <div>
@@ -1212,7 +1205,7 @@ export default function Channels247Page({ onPreview }) {
                   <select
                     value={form.transcode_profile_id}
                     onChange={(e) => setForm({ ...form, transcode_profile_id: Number(e.target.value) })}
-                    className="w-full px-3 py-2 rounded-xl bg-[#090e1a] border border-slate-700 text-white"
+                    className="w-full px-3 py-2 rounded-lg bg-[#0b121e] border border-slate-700 text-white"
                   >
                     {profiles.map((p) => (
                       <option key={p.id} value={p.id}>
@@ -1223,18 +1216,18 @@ export default function Channels247Page({ onPreview }) {
                 </div>
                 <div>
                   <label className="block text-slate-300 mb-1 font-medium">Logo URL</label>
-                  <input
+                  <input aria-label="https://..."
                     type="text"
                     value={form.logo_url}
                     onChange={(e) => setForm({ ...form, logo_url: e.target.value })}
-                    className="w-full px-3 py-2 rounded-xl bg-[#090e1a] border border-slate-700 text-white font-mono"
+                    className="w-full px-3 py-2 rounded-lg bg-[#0b121e] border border-slate-700 text-white font-mono"
                     placeholder="https://..."
                   />
                 </div>
               </div>
 
               {/* Tipo de fuente del canal */}
-              <div className="p-4 rounded-xl bg-[#090e1a] border border-slate-800 space-y-3">
+              <div className="p-4 rounded-lg bg-[#0b121e] border border-slate-800 space-y-3">
                 <div className="font-semibold text-white flex items-center gap-2">
                   <Radio className="w-4 h-4 text-cyan-400" />
                   ¿De dónde sale la señal de este canal?
@@ -1243,9 +1236,9 @@ export default function Channels247Page({ onPreview }) {
                   <button
                     type="button"
                     onClick={() => setForm({ ...form, source_kind: 'playlist' })}
-                    className={`text-left px-3 py-2.5 rounded-xl border transition ${
+                    className={`text-left px-3 py-2.5 rounded-lg border transition ${
                       form.source_kind !== 'youtube'
-                        ? 'bg-indigo-600/20 border-indigo-500/60 text-white'
+                        ? 'bg-emerald-600/20 border-emerald-500/60 text-white'
                         : 'bg-[#0e1526] border-slate-700 text-slate-300 hover:border-slate-500'
                     }`}
                   >
@@ -1262,7 +1255,7 @@ export default function Channels247Page({ onPreview }) {
                       setForm({ ...form, source_kind: 'youtube', engine_mode: 'ffmpeg' });
                       if (!ytStatus) loadYtStatus();
                     }}
-                    className={`text-left px-3 py-2.5 rounded-xl border transition ${
+                    className={`text-left px-3 py-2.5 rounded-lg border transition ${
                       form.source_kind === 'youtube'
                         ? 'bg-red-600/20 border-red-500/60 text-white'
                         : 'bg-[#0e1526] border-slate-700 text-slate-300 hover:border-slate-500'
@@ -1280,7 +1273,7 @@ export default function Channels247Page({ onPreview }) {
 
               {/* Señal en vivo de YouTube */}
               {form.source_kind === 'youtube' && (
-                <div className="p-4 rounded-xl bg-[#090e1a] border border-red-500/30 space-y-3">
+                <div className="p-4 rounded-lg bg-[#0b121e] border border-red-500/30 space-y-3">
                   <div className="font-semibold text-red-300 flex items-center gap-2">
                     <Youtube className="w-4 h-4" />
                     Enlace de YouTube
@@ -1292,7 +1285,7 @@ export default function Channels247Page({ onPreview }) {
                     (playlist?list=…) que emite sus vídeos en orden y vuelve a empezar.
                   </div>
                   <div className="flex flex-col sm:flex-row gap-2">
-                    <input
+                    <input aria-label="…/@canal/live · …/watch?v=… · …/playlist?list=…"
                       type="text"
                       value={form.live_source_url}
                       onChange={(e) => {
@@ -1300,13 +1293,13 @@ export default function Channels247Page({ onPreview }) {
                         setFmtDiag(null);
                       }}
                       placeholder="…/@canal/live · …/watch?v=… · …/playlist?list=…"
-                      className="flex-1 px-3 py-2 rounded-xl bg-[#0e1526] border border-slate-700 text-white font-mono"
+                      className="flex-1 px-3 py-2 rounded-lg bg-[#101824] border border-slate-700 text-white font-mono"
                     />
                     <button
                       type="button"
                       onClick={handleProbe}
                       disabled={probe?.busy}
-                      className="inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl bg-red-600 hover:bg-red-500 text-white font-semibold disabled:opacity-50"
+                      className="inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg bg-red-600 hover:bg-red-500 text-white font-semibold disabled:opacity-50"
                     >
                       {probe?.busy ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Play className="w-3.5 h-3.5" />}
                       {probe?.installing
@@ -1387,7 +1380,7 @@ export default function Channels247Page({ onPreview }) {
 
                   {probe && !probe.busy && (
                     <div
-                      className={`rounded-xl px-3 py-2 text-[11px] border ${
+                      className={`rounded-lg px-3 py-2 text-[11px] border ${
                         probe.ready || probe.live
                           ? 'bg-emerald-500/10 border-emerald-500/40 text-emerald-200'
                           : 'bg-amber-500/10 border-amber-500/40 text-amber-200'
@@ -1521,7 +1514,7 @@ export default function Channels247Page({ onPreview }) {
                                   max={30}
                                   value={prepareLimit}
                                   onChange={(e) => setPrepareLimit(Math.max(1, Math.min(30, Number(e.target.value) || 10)))}
-                                  className="w-14 px-1.5 py-0.5 rounded-lg bg-[#0e1526] border border-slate-700 text-white"
+                                  className="w-14 px-1.5 py-0.5 rounded-lg bg-[#101824] border border-slate-700 text-white"
                                 />
                               </label>
                               <span className="text-emerald-100/80">
@@ -1695,7 +1688,7 @@ export default function Channels247Page({ onPreview }) {
                   {/* Cookies: la única salida limpia al «no eres un robot» de YouTube */}
                   <details
                     open={Boolean(probe?.needs_cookies)}
-                    className="rounded-xl bg-[#0e1526] border border-slate-800 px-3 py-2"
+                    className="rounded-lg bg-[#101824] border border-slate-800 px-3 py-2"
                   >
                     <summary className="cursor-pointer text-[11px] text-slate-400">
                       ¿YouTube dice «Sign in to confirm you’re not a bot»? Usa cookies
@@ -1734,7 +1727,7 @@ export default function Channels247Page({ onPreview }) {
                           type="button"
                           onClick={() => cookiesFileRef.current?.click()}
                           disabled={cookiesBusy}
-                          className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-amber-600 hover:bg-amber-500 text-white font-bold disabled:opacity-50"
+                          className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg bg-amber-600 hover:bg-amber-500 text-white font-bold disabled:opacity-50"
                         >
                           {cookiesBusy ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Download className="w-3.5 h-3.5" />}
                           {cookiesBusy ? 'Comprobando…' : 'Subir cookies (.txt)'}
@@ -1751,7 +1744,7 @@ export default function Channels247Page({ onPreview }) {
                                 setCookiesMsg({ ok: false, text: err.message });
                               }
                             }}
-                            className="inline-flex items-center gap-1 px-2.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 text-slate-200 font-semibold"
+                            className="inline-flex items-center gap-1 px-2.5 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-600 text-slate-200 font-semibold"
                           >
                             <Trash2 className="w-3 h-3" /> Quitar
                           </button>
@@ -1761,7 +1754,7 @@ export default function Channels247Page({ onPreview }) {
                             type="button"
                             onClick={handleTestCookies}
                             disabled={cookiesBusy}
-                            className="inline-flex items-center gap-1 px-2.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 text-slate-200 font-semibold disabled:opacity-50"
+                            className="inline-flex items-center gap-1 px-2.5 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-600 text-slate-200 font-semibold disabled:opacity-50"
                           >
                             {cookiesBusy ? <Loader2 className="w-3 h-3 animate-spin" /> : <RefreshCw className="w-3 h-3" />}
                             Probar cookies
@@ -1833,17 +1826,17 @@ export default function Channels247Page({ onPreview }) {
                           Ya tengo el archivo en el servidor: indicar ruta
                         </summary>
                         <div className="mt-2 flex flex-col sm:flex-row gap-2">
-                          <input
+                          <input aria-label="/opt/tvlister24-7/.runtime/youtube-cookies.txt"
                             type="text"
                             value={cookiesPath}
                             onChange={(e) => setCookiesPath(e.target.value)}
                             placeholder="/opt/tvlister24-7/.runtime/youtube-cookies.txt"
-                            className="flex-1 px-3 py-2 rounded-xl bg-[#090e1a] border border-slate-700 text-white font-mono text-[11px]"
+                            className="flex-1 px-3 py-2 rounded-lg bg-[#0b121e] border border-slate-700 text-white font-mono text-[11px]"
                           />
                           <button
                             type="button"
                             onClick={handleSaveCookies}
-                            className="inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl bg-slate-700 hover:bg-slate-600 text-white font-semibold"
+                            className="inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg bg-slate-700 hover:bg-slate-600 text-white font-semibold"
                           >
                             Guardar ruta
                           </button>
@@ -1866,7 +1859,7 @@ export default function Channels247Page({ onPreview }) {
                           yt-dlp o la página del vídeo. */}
                       <div className="mt-3 pt-3 border-t border-slate-800 space-y-2">
                         <div className="font-semibold text-slate-200 flex items-center gap-1.5">
-                          <KeyRound className="w-3.5 h-3.5 text-indigo-300" />
+                          <KeyRound className="w-3.5 h-3.5 text-emerald-300" />
                           Leer las listas por la Data API (opcional)
                           {ytStatus?.data_api?.set ? (
                             <span className="text-emerald-400 font-semibold">· puesta</span>
@@ -1881,13 +1874,13 @@ export default function Channels247Page({ onPreview }) {
                             value={apiKey}
                             onChange={(e) => setApiKey(e.target.value)}
                             placeholder={ytStatus?.data_api?.set ? `Clave guardada (…${ytStatus.data_api.tail || ''})` : 'Clave de la API (empieza por AIza…)'}
-                            className="flex-1 px-3 py-2 rounded-xl bg-[#090e1a] border border-slate-700 text-white font-mono text-[11px]"
+                            className="flex-1 px-3 py-2 rounded-lg bg-[#0b121e] border border-slate-700 text-white font-mono text-[11px]"
                           />
                           <button
                             type="button"
                             onClick={() => handleSaveApiKey()}
                             disabled={apiKeyBusy || !String(apiKey || '').trim()}
-                            className="inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-semibold disabled:opacity-50"
+                            className="inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg bg-emerald-700 hover:bg-emerald-600 text-white font-semibold disabled:opacity-50"
                           >
                             {apiKeyBusy ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <KeyRound className="w-3 h-3" />}
                             Guardar clave
@@ -1897,7 +1890,7 @@ export default function Channels247Page({ onPreview }) {
                               type="button"
                               onClick={() => handleSaveApiKey('')}
                               disabled={apiKeyBusy}
-                              className="inline-flex items-center justify-center gap-1 px-2.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 text-slate-200 font-semibold disabled:opacity-50"
+                              className="inline-flex items-center justify-center gap-1 px-2.5 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-600 text-slate-200 font-semibold disabled:opacity-50"
                             >
                               <Trash2 className="w-3 h-3" /> Quitar
                             </button>
@@ -1923,11 +1916,11 @@ export default function Channels247Page({ onPreview }) {
 
               {/* Add from VOD Library */}
               <div
-                className={`p-4 rounded-xl bg-[#090e1a] border border-slate-800 space-y-3 ${
+                className={`p-4 rounded-lg bg-[#0b121e] border border-slate-800 space-y-3 ${
                   form.source_kind === 'youtube' ? 'hidden' : ''
                 }`}
               >
-                <div className="font-semibold text-indigo-300 flex items-center gap-2">
+                <div className="font-semibold text-emerald-300 flex items-center gap-2">
                   <Film className="w-4 h-4" />
                   1. Agregar Película desde Biblioteca VOD
                 </div>
@@ -1937,7 +1930,7 @@ export default function Channels247Page({ onPreview }) {
                       key={v.id}
                       type="button"
                       onClick={() => addVodToPlaylist(v.id)}
-                      className="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-indigo-600/30 border border-slate-700 hover:border-indigo-500/50 text-slate-200 transition"
+                      className="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-emerald-600/30 border border-slate-700 hover:border-emerald-500/50 text-slate-200 transition"
                     >
                       + {v.title} ({Math.round(v.duration_sec / 60)}m)
                     </button>
@@ -1947,31 +1940,31 @@ export default function Channels247Page({ onPreview }) {
                 <div className="pt-2 border-t border-slate-800/80">
                   <div className="text-slate-400 mb-2 font-medium">O agregar URL MP4 / HLS externa directa:</div>
                   <div className="grid grid-cols-1 sm:grid-cols-12 gap-2">
-                    <input
+                    <input aria-label="Título del programa"
                       type="text"
                       value={customTitle}
                       onChange={(e) => setCustomTitle(e.target.value)}
                       placeholder="Título del programa"
-                      className="sm:col-span-4 px-3 py-1.5 rounded-lg bg-[#0e1526] border border-slate-700 text-white"
+                      className="sm:col-span-4 px-3 py-1.5 rounded-lg bg-[#101824] border border-slate-700 text-white"
                     />
-                    <input
+                    <input aria-label="https://.../video.mp4"
                       type="text"
                       value={customUrl}
                       onChange={(e) => setCustomUrl(e.target.value)}
                       placeholder="https://.../video.mp4"
-                      className="sm:col-span-5 px-3 py-1.5 rounded-lg bg-[#0e1526] border border-slate-700 text-white font-mono"
+                      className="sm:col-span-5 px-3 py-1.5 rounded-lg bg-[#101824] border border-slate-700 text-white font-mono"
                     />
-                    <input
+                    <input aria-label="Segs"
                       type="number"
                       value={customDur}
                       onChange={(e) => setCustomDur(Number(e.target.value))}
                       placeholder="Segs"
-                      className="sm:col-span-2 px-2 py-1.5 rounded-lg bg-[#0e1526] border border-slate-700 text-white"
+                      className="sm:col-span-2 px-2 py-1.5 rounded-lg bg-[#101824] border border-slate-700 text-white"
                     />
                     <button
                       type="button"
                       onClick={addCustomClip}
-                      className="sm:col-span-1 px-2 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white font-bold"
+                      className="sm:col-span-1 px-2 py-1.5 rounded-lg bg-emerald-700 hover:bg-emerald-600 text-white font-bold"
                     >
                       +
                     </button>
@@ -1995,10 +1988,10 @@ export default function Channels247Page({ onPreview }) {
                   {form.playlist.map((clip, idx) => (
                     <div
                       key={clip.id || idx}
-                      className="px-3 py-2 rounded-xl bg-[#090e1a] border border-slate-800 flex items-center justify-between gap-2"
+                      className="px-3 py-2 rounded-lg bg-[#0b121e] border border-slate-800 flex items-center justify-between gap-2"
                     >
                       <div className="min-w-0">
-                        <span className="font-mono text-indigo-400 mr-2">#{idx + 1}</span>
+                        <span className="font-mono text-emerald-400 mr-2">#{idx + 1}</span>
                         <span className="font-medium text-white">{clip.title}</span>
                         <span className="text-slate-500 ml-2">({Math.round(clip.duration_sec / 60)} min)</span>
                       </div>
@@ -2034,27 +2027,27 @@ export default function Channels247Page({ onPreview }) {
                 <button
                   type="button"
                   onClick={() => setModalOpen(false)}
-                  className="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300"
+                  className="px-4 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300"
                 >
                   Cancelar
                 </button>
                 <button
                   type="submit"
-                  className="px-5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-semibold"
+                  className="px-5 py-2 rounded-lg bg-emerald-700 hover:bg-emerald-600 text-white font-semibold"
                 >
                   {form.source_kind === 'youtube' ? 'Guardar Canal en Vivo 24/7' : 'Guardar Parrilla 24/7'}
                 </button>
               </div>
             </form>
           </div>
-        </div>
+        </AdminOverlay>
       )}
 
       {/* EPG Schedule Modal */}
       {epgModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4">
-          <div className="w-full max-w-xl rounded-2xl bg-[#0e1526] border border-slate-800 overflow-hidden">
-            <div className="px-5 py-4 bg-[#131c31] border-b border-slate-800 flex items-center justify-between">
+        <AdminOverlay onClose={() => setEpgModal(null)} className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4">
+          <div className="w-full max-w-xl rounded-lg bg-[#101824] border border-slate-800 overflow-hidden">
+            <div className="px-5 py-4 bg-[#141e2c] border-b border-slate-800 flex items-center justify-between">
               <h3 className="text-sm font-semibold text-white">
                 Guía EPG Generada Automáticamente — {epgModal.name}
               </h3>
@@ -2066,9 +2059,9 @@ export default function Channels247Page({ onPreview }) {
               {(epgModal.liveState?.schedule || []).map((slot) => (
                 <div
                   key={slot.slot}
-                  className={`p-3 rounded-xl border flex items-center justify-between ${
+                  className={`p-3 rounded-lg border flex items-center justify-between ${
                     slot.is_current
-                      ? 'bg-indigo-600/20 border-indigo-500/40 text-white'
+                      ? 'bg-emerald-600/20 border-emerald-500/40 text-white'
                       : 'bg-[#090e1a] border-slate-800 text-slate-300'
                   }`}
                 >
@@ -2087,13 +2080,13 @@ export default function Channels247Page({ onPreview }) {
               ))}
             </div>
           </div>
-        </div>
+        </AdminOverlay>
       )}
 
       {/* FFmpeg 24/7 Playout Command Modal */}
       {ffmpegModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4">
-          <div className="w-full max-w-2xl rounded-2xl bg-[#0e1526] border border-slate-800 p-5 space-y-4">
+        <AdminOverlay onClose={() => setFfmpegModal(null)} className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4">
+          <div className="w-full max-w-2xl rounded-lg bg-[#101824] border border-slate-800 p-5 space-y-4">
             <div className="flex items-center justify-between">
               <h3 className="text-sm font-semibold text-white">
                 Motor Playout FFmpeg 24/7 — {ffmpegModal.name}
@@ -2102,7 +2095,7 @@ export default function Channels247Page({ onPreview }) {
                 <X className="w-5 h-5" />
               </button>
             </div>
-            <pre className="p-4 rounded-xl bg-[#070b13] border border-slate-800 text-xs font-mono text-emerald-300 whitespace-pre-wrap break-all">
+            <pre className="p-4 rounded-lg bg-[#070b13] border border-slate-800 text-xs font-mono text-emerald-300 whitespace-pre-wrap break-all">
               {ffmpegModal.ffmpegCommand}
             </pre>
             <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
@@ -2114,13 +2107,13 @@ export default function Channels247Page({ onPreview }) {
                   await handleAction(ffmpegModal.id, 'start_ffmpeg');
                   setFfmpegModal(null);
                 }}
-                className="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-semibold"
+                className="px-4 py-2 rounded-lg bg-emerald-700 hover:bg-emerald-600 text-white font-semibold"
               >
                 Iniciar Worker FFmpeg 24/7 en Servidor
               </button>
             </div>
           </div>
-        </div>
+        </AdminOverlay>
       )}
     </div>
   );

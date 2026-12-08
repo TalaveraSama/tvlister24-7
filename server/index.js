@@ -215,7 +215,6 @@ import { classifyPlayerAgent, resolveIpGeoSync } from './geoIspResolver.js';
 import { stalkerRouter } from './stalkerPortal.js';
 import { headendRouter } from './headendManager.js';
 import { flussonic2312Router } from './flussonic2312Manager.js';
-import { wk2500Router, resumeEnabledWk2500Channels, stopAllWk2500Workers } from './wk2500Manager.js';
 import { syncEpgSourceById, startEpgAutoSyncScheduler } from './epgSync.js';
 import { WebSocketServer } from 'ws';
 import { accessCodeMiddleware, accessCodesRouter } from './accessCodes.js';
@@ -489,7 +488,10 @@ app.get('/api/lb/install.sh', (req, res) => {
 
 app.use(headendRouter);
 app.use(flussonic2312Router);
-app.use(wk2500Router);
+// Retired module: do not let old API calls fall through to the SPA.
+app.use('/api/wk2500', (_req, res) => {
+  res.status(410).json({ error: 'El módulo WK2500 fue retirado.', code: 'MODULE_RETIRED' });
+});
 
 // ==================== AUTH ROUTES ====================
 app.post('/api/auth/login', (req, res) => {
@@ -1781,32 +1783,9 @@ app.post('/api/streams/bulk-replace-host', requireAuth, requireAdmin, (req, res)
     for (const e of extras) columnUpdates.push({ table: 'streams', id: row.id, column: e.col, value: e.after });
   }
 
-  // Otras tablas que guardan una URL de origen con la misma IP (WK2500 y troncales MNF)
+  // Otras tablas que guardan una URL de origen con la misma IP (troncales MNF)
   const extraTables = [];
   if (includeExtra) {
-    try {
-      for (const row of db.prepare('SELECT catv_ch, custom_name, custom_source_url FROM wk2500_channels').all()) {
-        const next = rewriteStreamUrlHost(row.custom_source_url, opts);
-        if (next) {
-          extraTables.push({
-            table: 'wk2500_channels',
-            id: row.catv_ch,
-            name: row.custom_name,
-            before: row.custom_source_url,
-            after: next
-          });
-          columnUpdates.push({
-            table: 'wk2500_channels',
-            id: row.catv_ch,
-            column: 'custom_source_url',
-            value: next,
-            keyColumn: 'catv_ch'
-          });
-        }
-      }
-    } catch {
-      // tabla no disponible en versiones antiguas
-    }
     try {
       for (const row of db.prepare('SELECT id, name, origin_url FROM mnf_trunks').all()) {
         const next = rewriteStreamUrlHost(row.origin_url, opts);
@@ -4718,7 +4697,6 @@ app.post('/api/system/maintenance', requireAuth, requireAdmin, (req, res) => {
   }
   if (action === 'purge_demo_data' || action === 'clean_panel') {
     stopAllWorkers();
-    stopAllWk2500Workers();
     try {
       resetPanelCatalog({
         wipeCategories: req.body?.wipeCategories !== false,
@@ -6031,7 +6009,6 @@ async function startServer() {
 
   const gracefulShutdown = () => {
     stopAllWorkers();
-    stopAllWk2500Workers();
     stopIngestServer();
     try {
       db.exec('PRAGMA wal_checkpoint(PASSIVE);');
@@ -6060,7 +6037,6 @@ async function startServer() {
     // Se consulta la última versión de yt-dlp de fondo: para cuando el operador
     // abra la pantalla, el aviso de «hay una versión nueva» ya está listo.
     warmYtDlpReleaseInfo();
-    resumeEnabledWk2500Channels();
     startVodFolderAutoSyncScheduler();
     startAutoFailoverMonitor({ switchSource: switchStreamSourceRow });
     startResolutionAutoPilotDaemon((sid, dbMode, nextStatus) => {

@@ -1,3 +1,4 @@
+import AdminOverlay from './AdminOverlay.jsx';
 import React from 'react';
 import {
   AlertTriangle,
@@ -67,7 +68,7 @@ function StepCard({ step }) {
     slate: 'border-slate-600/50 bg-slate-600/15 text-slate-400'
   }[tone];
   return (
-    <div className="rounded-xl border border-slate-800 bg-[#090e1a] p-3">
+    <div className="rounded-lg border border-slate-800 bg-[#0b121e] p-3">
       <div className="flex items-start justify-between gap-2">
         <div className="flex items-center gap-2 min-w-0">
           <Icon className={`h-4 w-4 shrink-0 ${iconTone}`} />
@@ -161,9 +162,9 @@ export default function SourceDiagnosticModal({ stream, report, busy, onRun, onC
   };
 
   return (
-    <div className="fixed inset-0 z-[60] flex items-start justify-center overflow-y-auto bg-black/80 p-4 sm:items-center">
-      <div className="w-full max-w-2xl overflow-hidden rounded-2xl border border-slate-800 bg-[#0e1526] shadow-2xl">
-        <div className="flex items-center justify-between gap-2 border-b border-slate-800 bg-[#131c31] px-4 py-3">
+    <AdminOverlay onClose={onClose} className="fixed inset-0 z-[60] flex items-start justify-center overflow-y-auto bg-black/80 p-4 sm:items-center">
+      <div className="w-full max-w-2xl overflow-hidden rounded-lg border border-slate-800 bg-[#101824] shadow-2xl">
+        <div className="flex items-center justify-between gap-2 border-b border-slate-800 bg-[#141e2c] px-4 py-3">
           <div className="min-w-0">
             <div className="text-[10px] font-bold uppercase tracking-[0.16em] text-slate-500">
               Diagnóstico de reproducción
@@ -187,7 +188,7 @@ export default function SourceDiagnosticModal({ stream, report, busy, onRun, onC
             >
               <Copy className="h-3.5 w-3.5" /> Copiar
             </button>
-            <button
+            <button aria-label="Cerrar"
               type="button"
               onClick={onClose}
               className="rounded-lg p-1.5 text-slate-400 hover:bg-slate-800 hover:text-white"
@@ -212,13 +213,13 @@ export default function SourceDiagnosticModal({ stream, report, busy, onRun, onC
           ) : null}
 
           {report?.error ? (
-            <div className="rounded-xl border border-rose-500/40 bg-rose-500/10 p-3 text-[12px] text-rose-200">
+            <div className="rounded-lg border border-rose-500/40 bg-rose-500/10 p-3 text-[12px] text-rose-200">
               {report.error}
             </div>
           ) : null}
 
           {verdict ? (
-            <div className={`rounded-xl border p-3 ${style.box}`}>
+            <div className={`rounded-lg border p-3 ${style.box}`}>
               <div className={`flex items-center gap-2 text-[13px] font-bold ${style.text}`}>
                 <VerdictIcon className={`h-4 w-4 ${style.dot}`} />
                 {verdict.title}
@@ -253,6 +254,6 @@ export default function SourceDiagnosticModal({ stream, report, busy, onRun, onC
           ) : null}
         </div>
       </div>
-    </div>
+    </AdminOverlay>
   );
 }

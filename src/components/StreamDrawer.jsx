@@ -199,12 +199,12 @@ export default function StreamDrawer({
 
       {tab === 'resumen' && (
         <div className="space-y-3">
-          <div className="flex items-start gap-3 rounded-xl border border-slate-800/80 bg-[#0e1526] p-3">
+          <div className="flex items-start gap-3 rounded-lg border border-slate-800/80 bg-[#101824] p-3">
             <div className="flex h-14 w-16 shrink-0 items-center justify-center overflow-hidden rounded-lg border border-slate-700/80 bg-slate-800">
               {s.logo_url ? (
                 <img src={s.logo_url} alt={s.name} className="h-full w-full object-contain" />
               ) : (
-                <Radio className="h-5 w-5 text-indigo-400" />
+                <Radio className="h-5 w-5 text-emerald-400" />
               )}
             </div>
             <div className="min-w-0 flex-1">
@@ -227,9 +227,9 @@ export default function StreamDrawer({
           </div>
 
           {s.epg_now ? (
-            <div className="rounded-xl border border-slate-800/80 bg-[#0e1526] p-3">
+            <div className="rounded-lg border border-slate-800/80 bg-[#101824] p-3">
               <div className="mb-1 flex items-center gap-1.5 text-[9.5px] font-bold uppercase tracking-[0.14em] text-slate-500">
-                <CalendarClock className="h-3 w-3 text-indigo-400" />
+                <CalendarClock className="h-3 w-3 text-emerald-400" />
                 Ahora en pantalla
               </div>
               <div className="truncate text-[12px] font-semibold text-slate-100">{s.epg_now}</div>
@@ -241,7 +241,7 @@ export default function StreamDrawer({
             </div>
           ) : null}
 
-          <div className="rounded-xl border border-slate-800/80 bg-[#0e1526] p-3">
+          <div className="rounded-lg border border-slate-800/80 bg-[#101824] p-3">
             <InfoRow label="Perfil">{s.profile_name || 'Direct Stream'}</InfoRow>
             <InfoRow label="Bitrate" mono>
               {s.bitrate_kbps ? `${s.bitrate_kbps} kbps` : '—'}
@@ -311,7 +311,7 @@ export default function StreamDrawer({
       {tab === 'fuentes' && (
         <div className="space-y-3">
           <div
-            className={`rounded-xl border p-3 ${
+            className={`rounded-lg border p-3 ${
               !s.failover_active
                 ? 'border-emerald-500/40 bg-emerald-500/[0.06]'
                 : 'border-slate-800/80 bg-[#0e1526]'
@@ -330,7 +330,7 @@ export default function StreamDrawer({
 
           {hasSource2 ? (
             <div
-              className={`rounded-xl border p-3 ${
+              className={`rounded-lg border p-3 ${
                 s.failover_active
                   ? 'border-amber-500/40 bg-amber-500/[0.06]'
                   : 'border-slate-800/80 bg-[#0e1526]'
@@ -356,7 +356,7 @@ export default function StreamDrawer({
               </button>
             </div>
           ) : (
-            <div className="rounded-xl border border-dashed border-slate-700/70 bg-[#0b1220] p-4 text-center">
+            <div className="rounded-lg border border-dashed border-slate-700/70 bg-[#0b1220] p-4 text-center">
               <div className="text-[11.5px] font-semibold text-slate-300">Sin SOURCE 2 guardado</div>
               <div className="mt-1 text-[10.5px] text-slate-500">
                 Este canal emite sólo desde su URL principal. Puedes agregar un segundo origen manual desde
@@ -365,7 +365,7 @@ export default function StreamDrawer({
             </div>
           )}
 
-          <div className="rounded-xl border border-slate-800/80 bg-[#0b1220] p-3 text-[10.5px] leading-relaxed text-slate-500">
+          <div className="rounded-lg border border-slate-800/80 bg-[#0b1220] p-3 text-[10.5px] leading-relaxed text-slate-500">
             El SOURCE 2 <span className="font-semibold text-slate-300">nunca entra solo</span>: se guarda y sólo
             emite cuando el administrador lo cambia a mano en este canal (no hay failover automático).
           </div>
@@ -377,7 +377,7 @@ export default function StreamDrawer({
           {clientsBusy ? (
             <div className="py-6 text-center text-[11px] text-slate-500">Leyendo sesiones activas…</div>
           ) : clientsTotal === 0 ? (
-            <div className="rounded-xl border border-dashed border-slate-700/70 bg-[#0b1220] p-4 text-center">
+            <div className="rounded-lg border border-dashed border-slate-700/70 bg-[#0b1220] p-4 text-center">
               <div className="text-[11.5px] font-semibold text-slate-300">Nadie está viendo este canal</div>
               <div className="mt-1 text-[10.5px] text-slate-500">
                 Cuando un cliente abra el canal verás aquí su línea, IP, país y protocolo.
@@ -392,8 +392,8 @@ export default function StreamDrawer({
                   </Chip>
                 ))}
               </div>
-              <div className="overflow-hidden rounded-xl border border-slate-800/80">
-                <table className="w-full text-left text-[10.5px]">
+              <div className="overflow-hidden rounded-lg border border-slate-800/80">
+                <table className="xui-data-table w-full text-left text-[10.5px]">
                   <thead className="bg-[#080d18] text-[9px] uppercase tracking-wider text-slate-500">
                     <tr>
                       <th className="px-2 py-1.5">Línea</th>
@@ -428,17 +428,17 @@ export default function StreamDrawer({
           {epgBusy ? (
             <div className="py-6 text-center text-[11px] text-slate-500">Leyendo programación…</div>
           ) : !s.epg_channel_id ? (
-            <div className="rounded-xl border border-dashed border-slate-700/70 bg-[#0b1220] p-4 text-center text-[11px] text-slate-400">
+            <div className="rounded-lg border border-dashed border-slate-700/70 bg-[#0b1220] p-4 text-center text-[11px] text-slate-400">
               Este canal no tiene <span className="font-mono text-slate-200">epg_channel_id</span> asignado.
               Edita el canal para enlazarlo a tu XMLTV.
             </div>
           ) : !epg || epg.length === 0 ? (
-            <div className="rounded-xl border border-dashed border-slate-700/70 bg-[#0b1220] p-4 text-center text-[11px] text-slate-400">
+            <div className="rounded-lg border border-dashed border-slate-700/70 bg-[#0b1220] p-4 text-center text-[11px] text-slate-400">
               Sin programas para <span className="font-mono text-slate-200">{s.epg_channel_id}</span> en la
               ventana de tiempo actual. Importa o sincroniza el EPG para verlo aquí.
             </div>
           ) : (
-            <ul className="divide-y divide-slate-800/60 overflow-hidden rounded-xl border border-slate-800/80">
+            <ul className="divide-y divide-slate-800/60 overflow-hidden rounded-lg border border-slate-800/80">
               {epg.map((p, index) => {
                 const isNow = index === 0 && s.epg_now && p.title === s.epg_now;
                 return (
@@ -468,7 +468,7 @@ export default function StreamDrawer({
         <div className="space-y-2">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-1.5 text-[10px] uppercase tracking-wide text-slate-500">
-              <ListVideo className="h-3 w-3 text-indigo-400" />
+              <ListVideo className="h-3 w-3 text-emerald-400" />
               Comando que ejecuta este canal
             </div>
             <button
@@ -483,7 +483,7 @@ export default function StreamDrawer({
           {ffmpegBusy ? (
             <div className="py-6 text-center text-[11px] text-slate-500">Generando comando…</div>
           ) : (
-            <pre className="max-h-[52vh] overflow-auto whitespace-pre-wrap break-all rounded-xl border border-slate-800/80 bg-[#070b14] p-3 font-mono text-[10px] leading-relaxed text-emerald-200/90">
+            <pre className="max-h-[52vh] overflow-auto whitespace-pre-wrap break-all rounded-lg border border-slate-800/80 bg-[#070b14] p-3 font-mono text-[10px] leading-relaxed text-emerald-200/90">
               {ffmpeg || '—'}
             </pre>
           )}

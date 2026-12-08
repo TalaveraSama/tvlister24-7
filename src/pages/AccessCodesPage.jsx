@@ -1,3 +1,5 @@
+import { PageHeading } from '../components/AdminWorkspace.jsx';
+import AdminDialog from '../components/AdminDialog.jsx';
 import React, { useEffect, useMemo, useState } from 'react';
 import { KeyRound, Plus, Pencil, X, ShieldCheck, ShieldAlert, Copy, Check, Loader2 } from 'lucide-react';
 import { apiFetch } from '../lib/api.js';
@@ -16,25 +18,6 @@ function TypeBadge({ type, label }) {
         ? 'text-emerald-300'
         : 'text-amber-300';
   return <span className={`text-sm ${color}`}>{label || type}</span>;
-}
-
-function Modal({ title, children, onClose }) {
-  return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4" onClick={onClose}>
-      <div
-        className="w-full max-w-md rounded-xl border border-slate-700/80 bg-[#0d1322] p-6 shadow-2xl"
-        onClick={(e) => e.stopPropagation()}
-      >
-        <div className="mb-5 flex items-center justify-between">
-          <h3 className="text-base font-semibold text-slate-100">{title}</h3>
-          <button onClick={onClose} className="rounded p-1 text-slate-400 hover:bg-slate-800 hover:text-slate-200">
-            <X size={18} />
-          </button>
-        </div>
-        {children}
-      </div>
-    </div>
-  );
 }
 
 export default function AccessCodesPage() {
@@ -168,24 +151,16 @@ export default function AccessCodesPage() {
   };
 
   return (
-    <div className="space-y-5">
+    <div className="xui-workspace space-y-5">
       {/* Cabecera */}
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div>
-          <h1 className="flex items-center gap-2 text-2xl font-semibold text-slate-100">
-            <KeyRound size={22} className="text-sky-400" />
-            Access Codes
-          </h1>
-          <p className="mt-1 text-sm text-slate-400">
-            Llave previa al login del panel, como en XUI.one.
-          </p>
-        </div>
+      <div className="xui-page-heading flex flex-wrap items-start justify-between gap-4">
+        <PageHeading eyebrow="Administración / Control de acceso" title="Códigos de acceso" description="Gestiona la llave previa al inicio de sesión. Los accesos IPTV de los clientes mantienen su funcionamiento independiente." />
         {gate.uiCreate ? (
           <button
             onClick={openCreate}
             className="flex items-center gap-2 rounded-md bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-500"
           >
-            <Plus size={16} /> Add Code
+            <Plus size={16} /> Crear código
           </button>
         ) : (
           <div className="flex items-center gap-2 rounded-md border border-slate-600 bg-slate-800/60 px-3 py-2 font-mono text-xs text-slate-300">
@@ -262,7 +237,7 @@ export default function AccessCodesPage() {
           </div>
         </div>
 
-        <table className="w-full text-left text-sm">
+        <table className="xui-data-table w-full text-left text-sm">
           <thead>
             <tr className="border-b border-slate-700/60 text-[11px] uppercase tracking-wider text-slate-400">
               <th className="px-5 py-3 font-semibold">Access Code</th>
@@ -283,7 +258,7 @@ export default function AccessCodesPage() {
               <tr>
                 <td colSpan={4} className="px-5 py-10 text-center text-slate-400">
                   {codes.length === 0
-                    ? 'Sin códigos todavía. Pulsa «Add Code» para crear el primero.'
+                    ? 'Sin códigos todavía. Pulsa «Crear código» para crear el primero.'
                     : 'Ningún código coincide con la búsqueda.'}
                 </td>
               </tr>
@@ -295,7 +270,7 @@ export default function AccessCodesPage() {
                     <span className={`font-mono text-[13.5px] ${row.enabled ? 'text-slate-200' : 'text-slate-500 line-through'}`}>
                       {row.code}
                     </span>
-                    <button
+                    <button aria-label="Copiar enlace con el código"
                       onClick={() => copyLink(row)}
                       title="Copiar enlace con el código"
                       className="rounded p-1 text-slate-500 hover:bg-slate-700/60 hover:text-slate-300"
@@ -309,7 +284,7 @@ export default function AccessCodesPage() {
                   <TypeBadge type={row.type} label={row.typeLabel} />
                 </td>
                 <td className="px-5 py-4">
-                  <button
+                  <button aria-label={row.enabled ? 'Desactivar' : 'Activar'}
                     onClick={() => toggle(row)}
                     title={row.enabled ? 'Desactivar' : 'Activar'}
                     className={`flex h-5 w-5 items-center justify-center rounded-sm border ${
@@ -323,14 +298,14 @@ export default function AccessCodesPage() {
                 </td>
                 <td className="px-5 py-4">
                   <div className="flex items-center justify-end gap-2">
-                    <button
+                    <button aria-label="Editar"
                       onClick={() => openEdit(row)}
                       className="rounded border border-slate-600 bg-slate-700/60 p-2 text-slate-200 hover:bg-slate-600/70"
                       title="Editar"
                     >
                       <Pencil size={14} />
                     </button>
-                    <button
+                    <button aria-label="Eliminar"
                       onClick={() => remove(row)}
                       className="rounded border border-slate-600 bg-slate-700/60 p-2 text-slate-200 hover:bg-rose-600/70"
                       title="Eliminar"
@@ -403,11 +378,11 @@ tvlister-admin access-code off        # apaga todos`}
 
       {/* Modal crear / editar */}
       {modal && (
-        <Modal title={modal.mode === 'create' ? 'Add Code' : 'Editar código'} onClose={() => setModal(null)}>
+        <AdminDialog busy={saving} title={modal.mode === 'create' ? 'Crear código' : 'Editar código'} onClose={() => setModal(null)}>
           <form onSubmit={submit} className="space-y-4">
             <div>
               <label className="mb-1 block text-xs uppercase tracking-wide text-slate-400">Código</label>
-              <input
+              <input aria-label="adminpanel"
                 autoFocus
                 value={form.code}
                 onChange={(e) => setForm({ ...form, code: e.target.value })}
@@ -434,7 +409,7 @@ tvlister-admin access-code off        # apaga todos`}
             </div>
             <div>
               <label className="mb-1 block text-xs uppercase tracking-wide text-slate-400">Nota (opcional)</label>
-              <input
+              <input aria-label="Para quién es"
                 value={form.notes}
                 onChange={(e) => setForm({ ...form, notes: e.target.value })}
                 placeholder="Para quién es"
@@ -475,7 +450,7 @@ tvlister-admin access-code off        # apaga todos`}
               </button>
             </div>
           </form>
-        </Modal>
+        </AdminDialog>
       )}
     </div>
   );

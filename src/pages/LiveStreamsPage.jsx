@@ -1,3 +1,4 @@
+import AdminOverlay from '../components/AdminOverlay.jsx';
 import React, { useEffect, useState } from 'react';
 import {
   Plus,
@@ -1218,6 +1219,7 @@ export default function LiveStreamsPage({ onPreview, onOpenXuiImport }) {
   // Atajos de teclado: "/" enfoca el buscador, Esc lo limpia
   useEffect(() => {
     const onKey = (event) => {
+      if (document.querySelector('[aria-modal="true"]')) return;
       const tag = String(event.target?.tagName || '').toLowerCase();
       const typing = tag === 'input' || tag === 'textarea' || tag === 'select';
       if (event.key === '/' && !typing) {
@@ -1397,15 +1399,15 @@ export default function LiveStreamsPage({ onPreview, onOpenXuiImport }) {
   ];
 
   return (
-    <div className="space-y-4">
+    <div className="xui-workspace space-y-4">
       {/* ===== Encabezado de página (page-title-box estilo XUI) ===== */}
-      <div className="flex flex-wrap items-end justify-between gap-3">
+      <div className="xui-page-heading flex flex-wrap items-end justify-between gap-3">
         <div className="min-w-0">
           <div className="text-[9.5px] font-bold uppercase tracking-[0.22em] text-slate-500">
-            Panel TVLister · Emisión 24/7
+            Contenido / Distribución en vivo
           </div>
           <div className="mt-1 flex items-center gap-2">
-            <h2 className="text-xl font-bold tracking-tight text-white">Canales en Vivo</h2>
+            <h2 className="text-xl font-bold tracking-tight text-white">Streams en vivo</h2>
             <span className="rounded-md border border-slate-700/70 bg-slate-800/70 px-1.5 py-[1px] font-mono text-[10px] font-bold text-slate-300">
               {streams.length}
             </span>
@@ -1444,7 +1446,7 @@ export default function LiveStreamsPage({ onPreview, onOpenXuiImport }) {
           <Dropdown label="Herramientas" icon={Wrench} items={toolItems} width={304} title="Herramientas del catálogo de canales" />
           <button
             onClick={openCreate}
-            className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-indigo-500/60 bg-indigo-600 px-3 text-[11.5px] font-bold text-white shadow-lg shadow-indigo-600/20 transition hover:bg-indigo-500"
+            className="xui-btn xui-btn-primary"
           >
             <Plus className="h-3.5 w-3.5" />
             Nuevo Canal
@@ -1453,17 +1455,18 @@ export default function LiveStreamsPage({ onPreview, onOpenXuiImport }) {
       </div>
 
       {/* ===== Barra de herramientas y filtros (card + collapse_filters estilo XUI) ===== */}
-      <div className="rounded-xl border border-slate-800/80 bg-[#0e1526]">
+      <div className="rounded-lg border border-slate-800/80 bg-[#101824]">
         <div className="flex flex-wrap items-center gap-2 p-3">
           <div className="relative min-w-[210px] flex-1">
             <Search className="absolute left-2.5 top-2 h-3.5 w-3.5 text-slate-500" />
             <input
               ref={searchInputRef}
+              aria-label="Buscar streams"
               type="text"
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               placeholder="Buscar canal, fuente, notas o categoría…"
-              className="h-8 w-full rounded-lg border border-slate-700/80 bg-[#090e1a] pl-8 pr-3 text-[11.5px] text-white focus:border-indigo-500 focus:outline-none"
+              className="h-8 w-full rounded-lg border border-slate-700/80 bg-[#0b121e] pl-8 pr-3 text-[11.5px] text-white focus:border-emerald-500 focus:outline-none"
             />
           </div>
 
@@ -1478,12 +1481,12 @@ export default function LiveStreamsPage({ onPreview, onOpenXuiImport }) {
             ]}
           />
 
-          <button
+          <button aria-label="Mostrar u ocultar los filtros avanzados"
             type="button"
             onClick={() => setFiltersOpen((v) => !v)}
             className={`inline-flex h-8 items-center gap-1.5 rounded-lg border px-2.5 text-[11.5px] font-semibold transition ${
               filtersOpen || advancedFilterCount > 0
-                ? 'border-indigo-500/45 bg-indigo-500/12 text-indigo-200'
+                ? 'border-emerald-500/45 bg-emerald-500/12 text-emerald-200'
                 : 'border-slate-700/80 bg-slate-800/60 text-slate-300 hover:text-white'
             }`}
             title="Mostrar u ocultar los filtros avanzados"
@@ -1491,7 +1494,7 @@ export default function LiveStreamsPage({ onPreview, onOpenXuiImport }) {
             <Filter className="h-3.5 w-3.5" />
             Filtros
             {advancedFilterCount > 0 && (
-              <span className="rounded bg-indigo-600 px-1 font-mono text-[9px] font-bold text-white">
+              <span className="rounded bg-emerald-700 px-1 font-mono text-[9px] font-bold text-white">
                 {advancedFilterCount}
               </span>
             )}
@@ -1542,7 +1545,7 @@ export default function LiveStreamsPage({ onPreview, onOpenXuiImport }) {
               }
               className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-slate-700/80 bg-slate-800/60 px-2.5 text-[11.5px] font-semibold text-slate-300 transition hover:text-white"
             >
-              <CheckSquare className="h-3.5 w-3.5 text-indigo-400" />
+              <CheckSquare className="h-3.5 w-3.5 text-emerald-400" />
               {selectedIds.length === streams.length ? 'Deseleccionar' : `Seleccionar ${streams.length}`}
             </button>
           )}
@@ -1551,7 +1554,7 @@ export default function LiveStreamsPage({ onPreview, onOpenXuiImport }) {
         {/* Vistas rápidas: los mismos atajos con los que XUI filtra su tabla */}
         <div className="flex flex-wrap items-center gap-1.5 border-t border-slate-800/70 px-3 py-1.5">
           <span className="mr-1 inline-flex items-center gap-1 text-[9px] font-bold uppercase tracking-[0.16em] text-slate-500">
-            <Sparkles className="h-2.5 w-2.5 text-indigo-400" />
+            <Sparkles className="h-2.5 w-2.5 text-emerald-400" />
             Vistas
           </span>
           {quickViews.map((view) => {
@@ -1563,14 +1566,14 @@ export default function LiveStreamsPage({ onPreview, onOpenXuiImport }) {
                 onClick={() => setQuickView(active ? 'all' : view.value)}
                 className={`inline-flex items-center gap-1 rounded-full border px-2 py-[2px] text-[10px] font-semibold transition ${
                   active
-                    ? 'border-indigo-500/50 bg-indigo-500/15 text-indigo-200'
+                    ? 'border-emerald-500/50 bg-emerald-500/15 text-emerald-200'
                     : view.tone === 'rose'
                       ? 'border-rose-500/30 bg-rose-500/[0.07] text-rose-300/90 hover:border-rose-500/50'
                       : 'border-slate-700/70 bg-slate-800/40 text-slate-400 hover:border-slate-600 hover:text-slate-200'
                 }`}
               >
                 {view.label}
-                <span className={`font-mono text-[9px] ${active ? 'text-indigo-300' : 'text-slate-500'}`}>
+                <span className={`font-mono text-[9px] ${active ? 'text-emerald-300' : 'text-slate-500'}`}>
                   {view.count}
                 </span>
               </button>
@@ -1588,7 +1591,7 @@ export default function LiveStreamsPage({ onPreview, onOpenXuiImport }) {
               <select
                 value={catFilter}
                 onChange={(e) => setCatFilter(e.target.value)}
-                className="h-8 rounded-lg border border-slate-700/80 bg-[#090e1a] px-2 text-[11.5px] text-slate-200 focus:border-indigo-500 focus:outline-none"
+                className="h-8 rounded-lg border border-slate-700/80 bg-[#0b121e] px-2 text-[11.5px] text-slate-200 focus:border-emerald-500 focus:outline-none"
               >
                 <option value="all">Todas las categorías ({streams.length})</option>
                 {categories.map((c) => (
@@ -1604,7 +1607,7 @@ export default function LiveStreamsPage({ onPreview, onOpenXuiImport }) {
               <select
                 value={resFilter}
                 onChange={(e) => setResFilter(e.target.value)}
-                className="h-8 rounded-lg border border-slate-700/80 bg-[#090e1a] px-2 text-[11.5px] text-slate-200 focus:border-indigo-500 focus:outline-none"
+                className="h-8 rounded-lg border border-slate-700/80 bg-[#0b121e] px-2 text-[11.5px] text-slate-200 focus:border-emerald-500 focus:outline-none"
               >
                 <option value="all">Todas las resoluciones</option>
                 <option value="sd">SD / 480p / 540p (1.0 Mbps)</option>
@@ -1619,7 +1622,7 @@ export default function LiveStreamsPage({ onPreview, onOpenXuiImport }) {
               <select
                 value={serverFilter}
                 onChange={(e) => setServerFilter(e.target.value)}
-                className="h-8 rounded-lg border border-slate-700/80 bg-[#090e1a] px-2 text-[11.5px] text-slate-200 focus:border-indigo-500 focus:outline-none"
+                className="h-8 rounded-lg border border-slate-700/80 bg-[#0b121e] px-2 text-[11.5px] text-slate-200 focus:border-emerald-500 focus:outline-none"
               >
                 <option value="all">Todos los servidores</option>
                 {servers.map((srv) => (
@@ -1635,7 +1638,7 @@ export default function LiveStreamsPage({ onPreview, onOpenXuiImport }) {
               <select
                 value={profileFilter}
                 onChange={(e) => setProfileFilter(e.target.value)}
-                className="h-8 rounded-lg border border-slate-700/80 bg-[#090e1a] px-2 text-[11.5px] text-slate-200 focus:border-indigo-500 focus:outline-none"
+                className="h-8 rounded-lg border border-slate-700/80 bg-[#0b121e] px-2 text-[11.5px] text-slate-200 focus:border-emerald-500 focus:outline-none"
               >
                 <option value="all">Todos los perfiles</option>
                 <option value="copy">Sólo Copy / Copy</option>
@@ -1655,7 +1658,7 @@ export default function LiveStreamsPage({ onPreview, onOpenXuiImport }) {
               <select
                 value={viewSort}
                 onChange={(e) => setViewSort(e.target.value)}
-                className="h-8 rounded-lg border border-slate-700/80 bg-[#090e1a] px-2 text-[11.5px] text-slate-200 focus:border-indigo-500 focus:outline-none"
+                className="h-8 rounded-lg border border-slate-700/80 bg-[#0b121e] px-2 text-[11.5px] text-slate-200 focus:border-emerald-500 focus:outline-none"
                 title="Cambiar el orden de esta tabla"
               >
                 <option value="lineup">Orden de Parrilla (Clientes)</option>
@@ -1672,7 +1675,7 @@ export default function LiveStreamsPage({ onPreview, onOpenXuiImport }) {
                 onClick={() => setGroupByCat((v) => !v)}
                 className={`inline-flex h-8 items-center justify-center gap-1.5 rounded-lg border px-2 text-[11.5px] font-semibold transition ${
                   groupByCat
-                    ? 'border-indigo-500/45 bg-indigo-500/15 text-indigo-200'
+                    ? 'border-emerald-500/45 bg-emerald-500/15 text-emerald-200'
                     : 'border-slate-700/80 bg-[#090e1a] text-slate-300 hover:text-white'
                 }`}
               >
@@ -1713,16 +1716,16 @@ export default function LiveStreamsPage({ onPreview, onOpenXuiImport }) {
 
       {/* ===== Barra de acciones sobre la selección (with-selected estilo XUI) ===== */}
       {selectedIds.length > 0 && (
-        <div className="sticky top-2 z-30 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-indigo-500/40 bg-[#111a2c]/95 px-3 py-2 shadow-xl shadow-black/40 backdrop-blur">
+        <div className="sticky top-2 z-30 flex flex-wrap items-center justify-between gap-2 rounded-lg border border-emerald-500/40 bg-[#111a2c]/95 px-3 py-2 shadow-xl shadow-black/40 backdrop-blur">
           <div className="flex flex-wrap items-center gap-2.5 text-[11px]">
-            <span className="inline-flex items-center gap-1.5 rounded-md bg-indigo-600 px-2 py-[3px] font-bold text-white">
+            <span className="inline-flex items-center gap-1.5 rounded-md bg-emerald-700 px-2 py-[3px] font-bold text-white">
               <CheckSquare className="h-3 w-3" />
               {selectedIds.length} seleccionado(s)
             </span>
             {selectedIds.length < streams.length && (
               <button
                 onClick={selectAllEntireCatalog}
-                className="font-medium text-indigo-300 underline-offset-2 hover:text-white hover:underline"
+                className="font-medium text-emerald-300 underline-offset-2 hover:text-white hover:underline"
               >
                 Seleccionar los {streams.length} canales completos
               </button>
@@ -1733,7 +1736,7 @@ export default function LiveStreamsPage({ onPreview, onOpenXuiImport }) {
           </div>
 
           <div className="flex flex-wrap items-center gap-1.5 text-[11px]">
-            <button
+            <button aria-label="Pasar seleccionados a Copy Video + Copy Audio manteniendo el bitrate original del stream"
               disabled={bulkBusy}
               onClick={() => handleQuickCopyCopy2500('selected')}
               className="inline-flex h-7 items-center gap-1 rounded-lg border border-amber-500/40 bg-amber-500/15 px-2 font-semibold text-amber-200 transition hover:bg-amber-500/25 disabled:opacity-50"
@@ -1755,7 +1758,7 @@ export default function LiveStreamsPage({ onPreview, onOpenXuiImport }) {
             <button
               disabled={bulkBusy}
               onClick={() => handleBulkStreamAction('start', 'selected')}
-              className="inline-flex h-7 items-center gap-1 rounded-lg border border-emerald-500/40 bg-emerald-500/15 px-2 font-semibold text-emerald-300 transition hover:bg-emerald-500/25 disabled:opacity-50"
+              className="inline-flex h-7 items-center gap-1 rounded-lg border border-emerald-500/40 bg-emerald-500/15 px-2 font-semibold text-emerald-300 transition hover:bg-emerald-600/25 disabled:opacity-50"
             >
               <Play className="h-3 w-3" />
               Iniciar
@@ -1764,7 +1767,7 @@ export default function LiveStreamsPage({ onPreview, onOpenXuiImport }) {
             <button
               disabled={bulkBusy}
               onClick={() => handleBulkStreamAction('restart', 'selected')}
-              className="inline-flex h-7 items-center gap-1 rounded-lg border border-indigo-500/40 bg-indigo-500/15 px-2 font-semibold text-indigo-300 transition hover:bg-indigo-500/25 disabled:opacity-50"
+              className="inline-flex h-7 items-center gap-1 rounded-lg border border-emerald-500/40 bg-emerald-500/15 px-2 font-semibold text-emerald-300 transition hover:bg-emerald-600/25 disabled:opacity-50"
             >
               <RotateCw className="h-3 w-3" />
               Reiniciar
@@ -1795,10 +1798,10 @@ export default function LiveStreamsPage({ onPreview, onOpenXuiImport }) {
       )}
 
       {/* ===== Lista de canales (skin XUI: card + tabla densa + paginación) ===== */}
-      <div className="overflow-hidden rounded-xl border border-slate-800/80 bg-[#0e1526]">
+      <div className="overflow-hidden rounded-lg border border-slate-800/80 bg-[#101824]">
         <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800/70 px-4 py-2.5">
           <div className="flex items-center gap-2 text-xs font-semibold text-slate-200">
-            <Radio className="w-3.5 h-3.5 text-indigo-400" />
+            <Radio className="w-3.5 h-3.5 text-emerald-400" />
             Lista de canales
             <span className="rounded border border-slate-700/70 bg-slate-800/70 px-1.5 py-[1px] font-mono text-[10px] text-slate-400">
               {filtered.length}
@@ -1811,7 +1814,8 @@ export default function LiveStreamsPage({ onPreview, onOpenXuiImport }) {
         </div>
 
         <div className="overflow-x-auto">
-          <table className="w-full min-w-[1060px] text-left text-xs">
+          <table className="xui-data-table xui-stream-table w-full min-w-[1060px] text-left text-xs">
+            <caption className="sr-only">Streams en vivo: fuentes, estado, conexiones y acciones</caption>
             <thead className="bg-[#080d18] text-[9.5px] uppercase tracking-[0.12em] text-slate-500">
               <tr>
                 <th className="w-9 px-3 py-2">
@@ -1819,7 +1823,7 @@ export default function LiveStreamsPage({ onPreview, onOpenXuiImport }) {
                     type="checkbox"
                     checked={allFilteredSelected}
                     onChange={toggleSelectAllFiltered}
-                    className="h-3.5 w-3.5 cursor-pointer rounded accent-indigo-500"
+                    className="h-3.5 w-3.5 cursor-pointer rounded accent-emerald-500"
                     title="Seleccionar todos los filtrados"
                   />
                 </th>
@@ -1858,7 +1862,7 @@ export default function LiveStreamsPage({ onPreview, onOpenXuiImport }) {
                         <tr key={`cat-${category}`} className="bg-[#0b1220]">
                           <td colSpan={visibleColumnCount} className="px-3 py-1.5">
                             <div className="flex items-center gap-2 text-[10px] font-bold uppercase tracking-[0.14em] text-slate-400">
-                              <Layers className="h-3 w-3 text-indigo-400" />
+                              <Layers className="h-3 w-3 text-emerald-400" />
                               {category}
                               <span className="font-mono text-[9px] font-medium normal-case tracking-normal text-slate-500">
                                 {filtered.filter((x) => (x.category_name || 'General') === category).length} canales
@@ -1874,7 +1878,7 @@ export default function LiveStreamsPage({ onPreview, onOpenXuiImport }) {
                         {categoryRow}
                         <tr
                           className={`group transition-colors ${
-                            isChecked ? 'bg-indigo-500/[0.07]' : 'hover:bg-white/[0.025]'
+                            isChecked ? 'bg-emerald-500/[0.07]' : 'hover:bg-white/[0.025]'
                           }`}
                         >
                           <td className="px-3 py-2 align-middle">
@@ -1882,7 +1886,7 @@ export default function LiveStreamsPage({ onPreview, onOpenXuiImport }) {
                               type="checkbox"
                               checked={isChecked}
                               onChange={() => toggleSelectStream(s.id)}
-                              className="h-3.5 w-3.5 cursor-pointer rounded accent-indigo-500"
+                              className="h-3.5 w-3.5 cursor-pointer rounded accent-emerald-500"
                             />
                           </td>
 
@@ -1890,7 +1894,7 @@ export default function LiveStreamsPage({ onPreview, onOpenXuiImport }) {
                             <div className="flex items-center gap-1.5">
                               {viewSort === 'lineup' && !search && resFilter === 'all' && (
                                 <div className="flex flex-col gap-0.5">
-                                  <button
+                                  <button aria-label="Subir 1 puesto en la parrilla"
                                     type="button"
                                     onClick={() => handleInlineNudgeStream(s.id, -1)}
                                     title="Subir 1 puesto en la parrilla"
@@ -1898,7 +1902,7 @@ export default function LiveStreamsPage({ onPreview, onOpenXuiImport }) {
                                   >
                                     <ArrowUp className="h-2.5 w-2.5" />
                                   </button>
-                                  <button
+                                  <button aria-label="Bajar 1 puesto en la parrilla"
                                     type="button"
                                     onClick={() => handleInlineNudgeStream(s.id, 1)}
                                     title="Bajar 1 puesto en la parrilla"
@@ -1928,12 +1932,12 @@ export default function LiveStreamsPage({ onPreview, onOpenXuiImport }) {
                                     className="h-full w-full object-cover"
                                   />
                                 ) : (
-                                  <Radio className="h-3.5 w-3.5 text-indigo-400" />
+                                  <Radio className="h-3.5 w-3.5 text-emerald-400" />
                                 )}
                               </div>
                               <div className="min-w-0">
                                 <div className="flex items-center gap-1.5">
-                                  <button
+                                  <button aria-label="Abrir la ficha del canal"
                                     type="button"
                                     onClick={() => setDrawerId(s.id)}
                                     title="Abrir la ficha del canal"
@@ -2028,7 +2032,11 @@ export default function LiveStreamsPage({ onPreview, onOpenXuiImport }) {
                                 })()
                               ) : null}
                               {hasSource2 ? (
-                                <button
+                                <button aria-label={
+                                    s.failover_active
+                                      ? `Este canal está emitiendo su SOURCE 2\n${s.backup_url}\nClic para volver al source original`
+                                      : `Emitir desde el SOURCE 2 de este canal (manual)\n${s.backup_url}\nClic para cambiar`
+                                  }
                                   type="button"
                                   onClick={() =>
                                     handleSwitchSource(s, s.failover_active ? 'primary' : 'backup')
@@ -2120,7 +2128,7 @@ export default function LiveStreamsPage({ onPreview, onOpenXuiImport }) {
                           <td className={`px-2 align-middle ${rowPad} ${columns.epg ? '' : 'hidden'}`}>
                             {s.epg_now ? (
                               <div className="max-w-[190px]">
-                                <div className="flex items-center gap-1 text-[8.5px] font-bold uppercase tracking-wide text-indigo-300">
+                                <div className="flex items-center gap-1 text-[8.5px] font-bold uppercase tracking-wide text-emerald-300">
                                   <CalendarClock className="h-2.5 w-2.5" />
                                   Ahora
                                 </div>
@@ -2168,7 +2176,7 @@ export default function LiveStreamsPage({ onPreview, onOpenXuiImport }) {
                           </td>
                           <td className={`px-2 align-middle ${rowPad} ${columns.dvr ? '' : 'hidden'}`}>
                             <div className="flex flex-col items-start gap-1">
-                              <button
+                              <button aria-label="Activar/Desactivar Grabación Catchup DVR en disco"
                                 onClick={() => toggleArchive(s)}
                                 title="Activar/Desactivar Grabación Catchup DVR en disco"
                                 className={`inline-flex items-center gap-1 rounded border px-1.5 py-[1px] text-[9px] font-bold uppercase tracking-wide transition ${
@@ -2319,7 +2327,7 @@ export default function LiveStreamsPage({ onPreview, onOpenXuiImport }) {
             <button
               type="button"
               onClick={() => setGroupByCat(false)}
-              className="font-semibold text-indigo-300 hover:text-white"
+              className="font-semibold text-emerald-300 hover:text-white"
             >
               Volver a lista paginada
             </button>
@@ -2370,9 +2378,9 @@ export default function LiveStreamsPage({ onPreview, onOpenXuiImport }) {
 
       {/* ==================== MODAL: AUDITORÍA DE FUENTES ==================== */}
       {auditOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-4">
-          <div className="w-full max-w-4xl rounded-2xl bg-[#0e1526] border border-slate-800 shadow-2xl overflow-hidden">
-            <div className="px-5 py-4 bg-[#131c31] border-b border-slate-800 flex items-center justify-between">
+        <AdminOverlay onClose={() => setAuditOpen(false)} className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-4">
+          <div className="w-full max-w-4xl rounded-lg bg-[#101824] border border-slate-800 shadow-2xl overflow-hidden">
+            <div className="px-5 py-4 bg-[#141e2c] border-b border-slate-800 flex items-center justify-between">
               <div className="flex items-center gap-2">
                 <Globe className="w-5 h-5 text-sky-400" />
                 <div>
@@ -2394,15 +2402,15 @@ export default function LiveStreamsPage({ onPreview, onOpenXuiImport }) {
               {auditData && (
                 <>
                   <div className="grid grid-cols-3 gap-3">
-                    <div className="rounded-xl bg-[#090e1a] border border-slate-800 p-3">
+                    <div className="rounded-lg bg-[#0b121e] border border-slate-800 p-3">
                       <div className="text-slate-400 text-[11px]">Canales</div>
                       <div className="text-lg font-bold text-white">{auditData.totalChannels}</div>
                     </div>
-                    <div className="rounded-xl bg-[#090e1a] border border-slate-800 p-3">
+                    <div className="rounded-lg bg-[#0b121e] border border-slate-800 p-3">
                       <div className="text-slate-400 text-[11px]">Con SOURCE 2 manual</div>
                       <div className="text-lg font-bold text-violet-300">{auditData.channelsWithBackup}</div>
                     </div>
-                    <div className="rounded-xl bg-[#090e1a] border border-slate-800 p-3">
+                    <div className="rounded-lg bg-[#0b121e] border border-slate-800 p-3">
                       <div className="text-slate-400 text-[11px]">Source 1 = Source 2 (mismo host)</div>
                       <div className={`text-lg font-bold ${auditData.sameHostCount ? 'text-amber-300' : 'text-slate-300'}`}>
                         {auditData.sameHostCount}
@@ -2410,9 +2418,9 @@ export default function LiveStreamsPage({ onPreview, onOpenXuiImport }) {
                     </div>
                   </div>
 
-                  <div className="overflow-x-auto rounded-xl border border-slate-800">
-                    <table className="w-full text-left">
-                      <thead className="bg-[#131c31] text-[11px] uppercase text-slate-400">
+                  <div className="overflow-x-auto rounded-lg border border-slate-800">
+                    <table className="xui-data-table w-full text-left">
+                      <thead className="bg-[#141e2c] text-[11px] uppercase text-slate-400">
                         <tr>
                           <th className="px-3 py-2">Host</th>
                           <th className="px-3 py-2 text-center">Como principal</th>
@@ -2456,7 +2464,7 @@ export default function LiveStreamsPage({ onPreview, onOpenXuiImport }) {
                   </div>
 
                   {auditData.sameHostCount > 0 && (
-                    <div className="p-3 rounded-xl bg-amber-500/10 border border-amber-500/35 text-amber-100">
+                    <div className="p-3 rounded-lg bg-amber-500/10 border border-amber-500/35 text-amber-100">
                       Hay {auditData.sameHostCount} canales cuyo SOURCE 2 apunta al <b>mismo host</b> que el principal
                       (no aporta nada y gasta una conexión extra).{' '}
                       <button
@@ -2487,7 +2495,7 @@ export default function LiveStreamsPage({ onPreview, onOpenXuiImport }) {
                     <button
                       onClick={() => purgeSecondSources('')}
                       disabled={auditBusy || auditData.channelsWithBackup === 0}
-                      className="px-3 py-2 rounded-xl bg-rose-600/80 hover:bg-rose-600 text-white font-semibold disabled:opacity-40"
+                      className="px-3 py-2 rounded-lg bg-rose-600/80 hover:bg-rose-600 text-white font-semibold disabled:opacity-40"
                     >
                       Quitar TODOS los SOURCE 2 ({auditData.channelsWithBackup})
                     </button>
@@ -2495,11 +2503,11 @@ export default function LiveStreamsPage({ onPreview, onOpenXuiImport }) {
                       <button
                         onClick={loadSourceAudit}
                         disabled={auditBusy}
-                        className="px-3 py-2 rounded-xl bg-slate-800 text-slate-200 font-semibold disabled:opacity-40"
+                        className="px-3 py-2 rounded-lg bg-slate-800 text-slate-200 font-semibold disabled:opacity-40"
                       >
                         {auditBusy ? 'Analizando...' : 'Actualizar'}
                       </button>
-                      <button onClick={() => setAuditOpen(false)} className="px-4 py-2 rounded-xl bg-slate-800 text-slate-300">
+                      <button onClick={() => setAuditOpen(false)} className="px-4 py-2 rounded-lg bg-slate-800 text-slate-300">
                         Cerrar
                       </button>
                     </div>
@@ -2508,14 +2516,14 @@ export default function LiveStreamsPage({ onPreview, onOpenXuiImport }) {
               )}
             </div>
           </div>
-        </div>
+        </AdminOverlay>
       )}
 
       {/* ==================== MODAL: CAMBIO MASIVO DE IP / PUERTO DE ORIGEN ==================== */}
       {repHostOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-4">
-          <div className="w-full max-w-3xl rounded-2xl bg-[#0e1526] border border-slate-800 shadow-2xl overflow-hidden">
-            <div className="px-5 py-4 bg-[#131c31] border-b border-slate-800 flex items-center justify-between">
+        <AdminOverlay onClose={() => setRepHostOpen(false)} className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-4">
+          <div className="w-full max-w-3xl rounded-lg bg-[#101824] border border-slate-800 shadow-2xl overflow-hidden">
+            <div className="px-5 py-4 bg-[#141e2c] border-b border-slate-800 flex items-center justify-between">
               <div className="flex items-center gap-2">
                 <Globe className="w-5 h-5 text-sky-400" />
                 <div>
@@ -2535,38 +2543,38 @@ export default function LiveStreamsPage({ onPreview, onOpenXuiImport }) {
               <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
                 <div>
                   <label className="block text-slate-400 mb-1">IP actual (a buscar)</label>
-                  <input
+                  <input aria-label="38.226.161.148"
                     value={repHostForm.oldHost}
                     onChange={(e) => setRepHostForm({ ...repHostForm, oldHost: e.target.value })}
                     placeholder="38.226.161.148"
-                    className="w-full px-3 py-2 rounded-xl bg-[#090e1a] border border-slate-700 text-white font-mono"
+                    className="w-full px-3 py-2 rounded-lg bg-[#0b121e] border border-slate-700 text-white font-mono"
                   />
                 </div>
                 <div>
                   <label className="block text-slate-400 mb-1">Puerto actual (opcional)</label>
-                  <input
+                  <input aria-label="todos"
                     value={repHostForm.oldPort}
                     onChange={(e) => setRepHostForm({ ...repHostForm, oldPort: e.target.value })}
                     placeholder="todos"
-                    className="w-full px-3 py-2 rounded-xl bg-[#090e1a] border border-slate-700 text-white font-mono"
+                    className="w-full px-3 py-2 rounded-lg bg-[#0b121e] border border-slate-700 text-white font-mono"
                   />
                 </div>
                 <div>
                   <label className="block text-slate-400 mb-1">IP / dominio nuevo</label>
-                  <input
+                  <input aria-label="nueva.ip.o.dominio"
                     value={repHostForm.newHost}
                     onChange={(e) => setRepHostForm({ ...repHostForm, newHost: e.target.value })}
                     placeholder="nueva.ip.o.dominio"
-                    className="w-full px-3 py-2 rounded-xl bg-[#090e1a] border border-slate-700 text-white font-mono"
+                    className="w-full px-3 py-2 rounded-lg bg-[#0b121e] border border-slate-700 text-white font-mono"
                   />
                 </div>
                 <div>
                   <label className="block text-slate-400 mb-1">Puerto nuevo</label>
-                  <input
+                  <input aria-label="conservar"
                     value={repHostForm.newPort}
                     onChange={(e) => setRepHostForm({ ...repHostForm, newPort: e.target.value })}
                     placeholder="conservar"
-                    className="w-full px-3 py-2 rounded-xl bg-[#090e1a] border border-slate-700 text-white font-mono"
+                    className="w-full px-3 py-2 rounded-lg bg-[#0b121e] border border-slate-700 text-white font-mono"
                   />
                 </div>
               </div>
@@ -2577,7 +2585,7 @@ export default function LiveStreamsPage({ onPreview, onOpenXuiImport }) {
                   <select
                     value={repHostForm.scope}
                     onChange={(e) => setRepHostForm({ ...repHostForm, scope: e.target.value })}
-                    className="w-full px-3 py-2 rounded-xl bg-[#090e1a] border border-slate-700 text-white"
+                    className="w-full px-3 py-2 rounded-lg bg-[#0b121e] border border-slate-700 text-white"
                   >
                     <option value="all">Todos los canales ({streams.length})</option>
                     <option value="selected">Sólo seleccionados ({selectedIds.length})</option>
@@ -2587,7 +2595,7 @@ export default function LiveStreamsPage({ onPreview, onOpenXuiImport }) {
                 <button
                   type="button"
                   onClick={() => setRepHostForm({ ...repHostForm, includeBackup: !repHostForm.includeBackup })}
-                  className={`flex items-center justify-between gap-2 px-3 py-2 rounded-xl border transition ${
+                  className={`flex items-center justify-between gap-2 px-3 py-2 rounded-lg border transition ${
                     repHostForm.includeBackup
                       ? 'bg-emerald-500/15 border-emerald-500/40 text-emerald-200'
                       : 'bg-[#090e1a] border-slate-800 text-slate-400'
@@ -2598,25 +2606,25 @@ export default function LiveStreamsPage({ onPreview, onOpenXuiImport }) {
                     <span className={`absolute top-0.5 w-4 h-4 rounded-full bg-white transition-all ${repHostForm.includeBackup ? 'left-4.5' : 'left-0.5'}`} />
                   </span>
                 </button>
-                <button
+                <button aria-label="También actualiza URL original, espejo Astra, troncales MNF que usen esa IP"
                   type="button"
                   onClick={() => setRepHostForm({ ...repHostForm, includeExtra: !repHostForm.includeExtra })}
-                  className={`flex items-center justify-between gap-2 px-3 py-2 rounded-xl border transition ${
+                  className={`flex items-center justify-between gap-2 px-3 py-2 rounded-lg border transition ${
                     repHostForm.includeExtra
                       ? 'bg-emerald-500/15 border-emerald-500/40 text-emerald-200'
                       : 'bg-[#090e1a] border-slate-800 text-slate-400'
                   }`}
-                  title="También actualiza URL original, espejo Astra, canales WK2500 y troncales MNF que usen esa IP"
+                  title="También actualiza URL original, espejo Astra, troncales MNF que usen esa IP"
                 >
-                  <span className="text-left">Incluir URL original / Astra / WK2500</span>
+                  <span className="text-left">Incluir URL original / Astra / MNF</span>
                   <span className={`w-9 h-5 rounded-full relative shrink-0 ${repHostForm.includeExtra ? 'bg-emerald-500' : 'bg-slate-700'}`}>
                     <span className={`absolute top-0.5 w-4 h-4 rounded-full bg-white transition-all ${repHostForm.includeExtra ? 'left-4.5' : 'left-0.5'}`} />
                   </span>
                 </button>
-                <button
+                <button aria-label="Si lo desactivas también se reescriben fuentes UDP / RTMP / RTSP"
                   type="button"
                   onClick={() => setRepHostForm({ ...repHostForm, onlyHttp: !repHostForm.onlyHttp })}
-                  className={`flex items-center justify-between gap-2 px-3 py-2 rounded-xl border transition ${
+                  className={`flex items-center justify-between gap-2 px-3 py-2 rounded-lg border transition ${
                     repHostForm.onlyHttp
                       ? 'bg-sky-500/15 border-sky-500/40 text-sky-200'
                       : 'bg-[#090e1a] border-slate-800 text-slate-400'
@@ -2635,7 +2643,7 @@ export default function LiveStreamsPage({ onPreview, onOpenXuiImport }) {
                   type="button"
                   onClick={() => runReplaceHost(false)}
                   disabled={repHostBusy || !repHostForm.newHost.trim()}
-                  className="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-sky-300 border border-slate-700 font-semibold disabled:opacity-50"
+                  className="px-4 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-sky-300 border border-slate-700 font-semibold disabled:opacity-50"
                 >
                   {repHostBusy ? 'Revisando…' : '1. Previsualizar cambios'}
                 </button>
@@ -2643,7 +2651,7 @@ export default function LiveStreamsPage({ onPreview, onOpenXuiImport }) {
                   type="button"
                   onClick={() => runReplaceHost(true)}
                   disabled={repHostBusy || (repHostPreview ? repHostPreview.length : 0) + repHostExtra.length === 0}
-                  className="px-4 py-2 rounded-xl bg-sky-600 hover:bg-sky-500 text-white font-semibold disabled:opacity-50"
+                  className="px-4 py-2 rounded-lg bg-sky-600 hover:bg-sky-500 text-white font-semibold disabled:opacity-50"
                 >
                   2. Aplicar a {(repHostPreview ? repHostPreview.length : 0) + repHostExtra.length} registro(s)
                 </button>
@@ -2653,7 +2661,7 @@ export default function LiveStreamsPage({ onPreview, onOpenXuiImport }) {
               </div>
 
               {repHostExtra.length > 0 && (
-                <div className="rounded-xl border border-sky-500/30 bg-sky-500/5 p-3 space-y-1">
+                <div className="rounded-lg border border-sky-500/30 bg-sky-500/5 p-3 space-y-1">
                   <div className="text-[11px] font-semibold text-sky-200">
                     {repHostExtra.length} registro(s) en otras tablas también se actualizarán
                   </div>
@@ -2666,8 +2674,8 @@ export default function LiveStreamsPage({ onPreview, onOpenXuiImport }) {
               )}
 
               {repHostPreview && repHostPreview.length > 0 && (
-                <div className="rounded-xl border border-slate-800 overflow-hidden">
-                  <div className="px-3 py-2 bg-[#131c31] text-[11px] text-slate-300 font-semibold">
+                <div className="rounded-lg border border-slate-800 overflow-hidden">
+                  <div className="px-3 py-2 bg-[#141e2c] text-[11px] text-slate-300 font-semibold">
                     {repHostPreview.length} canal(es) coinciden
                   </div>
                   <div className="max-h-64 overflow-y-auto divide-y divide-slate-800/70">
@@ -2696,14 +2704,14 @@ export default function LiveStreamsPage({ onPreview, onOpenXuiImport }) {
               )}
             </div>
           </div>
-        </div>
+        </AdminOverlay>
       )}
 
       {/* ==================== MODAL: EDICIÓN MASIVA DE CANALES ==================== */}
       {bulkEditOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-4">
-          <div className="w-full max-w-2xl rounded-2xl bg-[#0e1526] border border-slate-800 shadow-2xl overflow-hidden">
-            <div className="px-5 py-4 bg-[#131c31] border-b border-slate-800 flex items-center justify-between">
+        <AdminOverlay onClose={() => setBulkEditOpen(false)} className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-4">
+          <div className="w-full max-w-2xl rounded-lg bg-[#101824] border border-slate-800 shadow-2xl overflow-hidden">
+            <div className="px-5 py-4 bg-[#141e2c] border-b border-slate-800 flex items-center justify-between">
               <div className="flex items-center gap-2">
                 <Layers className="w-5 h-5 text-cyan-400" />
                 <div>
@@ -2720,7 +2728,7 @@ export default function LiveStreamsPage({ onPreview, onOpenXuiImport }) {
 
             <form onSubmit={handleBulkEditSubmit} className="p-5 space-y-4 max-h-[82vh] overflow-y-auto text-xs">
               {/* 1-Click Quick Presets */}
-              <div className="p-3.5 rounded-xl bg-[#090e1a] border border-amber-500/30 space-y-2">
+              <div className="p-3.5 rounded-lg bg-[#0b121e] border border-amber-500/30 space-y-2">
                 <div className="text-[11px] font-bold text-amber-300 flex items-center gap-1.5">
                   <Zap className="w-3.5 h-3.5" />
                   Plantillas Rápidas de 1 Clic (pre-rellenan los campos de abajo):
@@ -2729,7 +2737,7 @@ export default function LiveStreamsPage({ onPreview, onOpenXuiImport }) {
                   <button
                     type="button"
                     onClick={() => applyPresetInBulkModal('copy_copy_source')}
-                    className="p-2.5 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 border border-amber-500/40 text-left transition"
+                    className="p-2.5 rounded-lg bg-amber-500/15 hover:bg-amber-500/25 border border-amber-500/40 text-left transition"
                   >
                     <div className="font-bold text-amber-200">⚡ Copy / Copy — Bitrate Original del Stream</div>
                     <div className="text-[10px] text-slate-300 mt-0.5">
@@ -2740,7 +2748,7 @@ export default function LiveStreamsPage({ onPreview, onOpenXuiImport }) {
                   <button
                     type="button"
                     onClick={() => applyPresetInBulkModal('ondemand_copy_source')}
-                    className="p-2.5 rounded-xl bg-emerald-500/10 hover:bg-emerald-500/20 border border-emerald-500/30 text-left transition"
+                    className="p-2.5 rounded-lg bg-emerald-500/10 hover:bg-emerald-600/20 border border-emerald-500/30 text-left transition"
                   >
                     <div className="font-bold text-emerald-300">🌱 On-Demand Copy / Copy — Bitrate Original</div>
                     <div className="text-[10px] text-slate-300 mt-0.5">
@@ -2751,9 +2759,9 @@ export default function LiveStreamsPage({ onPreview, onOpenXuiImport }) {
                   <button
                     type="button"
                     onClick={() => applyPresetInBulkModal('zero_h264_2500')}
-                    className="p-2.5 rounded-xl bg-indigo-500/15 hover:bg-indigo-500/25 border border-indigo-500/35 text-left transition"
+                    className="p-2.5 rounded-lg bg-emerald-500/15 hover:bg-emerald-600/25 border border-emerald-500/35 text-left transition"
                   >
-                    <div className="font-bold text-indigo-200">🎬 Zero Latency H.264 2.5 Mbps (Transcode)</div>
+                    <div className="font-bold text-emerald-200">🎬 Zero Latency H.264 2.5 Mbps (Transcode)</div>
                     <div className="text-[10px] text-slate-300 mt-0.5">
                       Recodifica video a H.264 2500k CBR + AAC 128k (usa CPU/GPU)
                     </div>
@@ -2762,7 +2770,7 @@ export default function LiveStreamsPage({ onPreview, onOpenXuiImport }) {
                   <button
                     type="button"
                     onClick={() => applyPresetInBulkModal('direct_proxy')}
-                    className="p-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-left transition"
+                    className="p-2.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-left transition"
                   >
                     <div className="font-bold text-slate-200">🚀 Direct Stream Shield Proxy</div>
                     <div className="text-[10px] text-slate-400 mt-0.5">
@@ -2773,13 +2781,13 @@ export default function LiveStreamsPage({ onPreview, onOpenXuiImport }) {
               </div>
 
               {/* Target Scope */}
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 p-3.5 rounded-xl bg-[#090e1a] border border-slate-800">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 p-3.5 rounded-lg bg-[#0b121e] border border-slate-800">
                 <div>
                   <label className="block text-slate-300 mb-1 font-semibold">¿A qué canales aplicar?</label>
                   <select
                     value={bulkForm.scope}
                     onChange={(e) => setBulkForm({ ...bulkForm, scope: e.target.value })}
-                    className="w-full px-3 py-2 rounded-xl bg-[#0e1526] border border-slate-700 text-white font-semibold"
+                    className="w-full px-3 py-2 rounded-lg bg-[#101824] border border-slate-700 text-white font-semibold"
                   >
                     <option value="all">Todos los canales del panel ({streams.length})</option>
                     <option value="selected" disabled={selectedIds.length === 0}>
@@ -2795,7 +2803,7 @@ export default function LiveStreamsPage({ onPreview, onOpenXuiImport }) {
                     <select
                       value={bulkForm.category_filter_id}
                       onChange={(e) => setBulkForm({ ...bulkForm, category_filter_id: e.target.value })}
-                      className="w-full px-3 py-2 rounded-xl bg-[#0e1526] border border-slate-700 text-white"
+                      className="w-full px-3 py-2 rounded-lg bg-[#101824] border border-slate-700 text-white"
                     >
                       {categories.map((c) => (
                         <option key={c.id} value={c.id}>
@@ -2814,7 +2822,7 @@ export default function LiveStreamsPage({ onPreview, onOpenXuiImport }) {
                   <select
                     value={bulkForm.stream_mode}
                     onChange={(e) => setBulkForm({ ...bulkForm, stream_mode: e.target.value })}
-                    className="w-full px-3 py-2 rounded-xl bg-[#090e1a] border border-slate-700 text-white"
+                    className="w-full px-3 py-2 rounded-lg bg-[#0b121e] border border-slate-700 text-white"
                   >
                     <option value="">— Mantener sin cambios —</option>
                     <option value="transcode">Transcodificación / Remux Activo (FFmpeg HLS)</option>
@@ -2840,7 +2848,7 @@ export default function LiveStreamsPage({ onPreview, onOpenXuiImport }) {
                         bitrate_kbps: isCopy ? '' : bulkForm.bitrate_kbps
                       });
                     }}
-                    className="w-full px-3 py-2 rounded-xl bg-[#090e1a] border border-slate-700 text-white"
+                    className="w-full px-3 py-2 rounded-lg bg-[#0b121e] border border-slate-700 text-white"
                   >
                     <option value="">— Mantener sin cambios —</option>
                     {profiles.map((p) => (
@@ -2869,11 +2877,11 @@ export default function LiveStreamsPage({ onPreview, onOpenXuiImport }) {
                         (selProf.video_codec === 'copy' ||
                           String(selProf.video_bitrate || '').toLowerCase() === 'source'));
                     return isCopy ? (
-                      <div className="w-full px-3 py-2 rounded-xl bg-emerald-500/10 border border-emerald-500/35 text-emerald-300 font-semibold">
+                      <div className="w-full px-3 py-2 rounded-lg bg-emerald-500/10 border border-emerald-500/35 text-emerald-300 font-semibold">
                         ✓ Mantener Bitrate Original del Stream (Sin tocar bitrate)
                       </div>
                     ) : (
-                      <input
+                      <input aria-label="Mantener el bitrate original del stream"
                         type="number"
                         min="200"
                         max="30000"
@@ -2881,7 +2889,7 @@ export default function LiveStreamsPage({ onPreview, onOpenXuiImport }) {
                         value={bulkForm.bitrate_kbps}
                         onChange={(e) => setBulkForm({ ...bulkForm, bitrate_kbps: e.target.value })}
                         placeholder="Mantener el bitrate original del stream"
-                        className="w-full px-3 py-2 rounded-xl bg-[#090e1a] border border-slate-700 text-white font-mono"
+                        className="w-full px-3 py-2 rounded-lg bg-[#0b121e] border border-slate-700 text-white font-mono"
                       />
                     );
                   })()}
@@ -2892,7 +2900,7 @@ export default function LiveStreamsPage({ onPreview, onOpenXuiImport }) {
                   <select
                     value={bulkForm.category_id}
                     onChange={(e) => setBulkForm({ ...bulkForm, category_id: e.target.value })}
-                    className="w-full px-3 py-2 rounded-xl bg-[#090e1a] border border-slate-700 text-white"
+                    className="w-full px-3 py-2 rounded-lg bg-[#0b121e] border border-slate-700 text-white"
                   >
                     <option value="">— Mantener sin cambios —</option>
                     {categories.map((c) => (
@@ -2908,7 +2916,7 @@ export default function LiveStreamsPage({ onPreview, onOpenXuiImport }) {
                   <select
                     value={bulkForm.offline_slate_mode}
                     onChange={(e) => setBulkForm({ ...bulkForm, offline_slate_mode: e.target.value })}
-                    className="w-full px-3 py-2 rounded-xl bg-[#090e1a] border border-slate-700 text-white"
+                    className="w-full px-3 py-2 rounded-lg bg-[#0b121e] border border-slate-700 text-white"
                   >
                     <option value="">— Mantener sin cambios —</option>
                     <option value="disabled">Sin respaldo (el canal da error si se cae)</option>
@@ -2922,7 +2930,7 @@ export default function LiveStreamsPage({ onPreview, onOpenXuiImport }) {
                   <select
                     value={bulkForm.status}
                     onChange={(e) => setBulkForm({ ...bulkForm, status: e.target.value })}
-                    className="w-full px-3 py-2 rounded-xl bg-[#090e1a] border border-slate-700 text-white"
+                    className="w-full px-3 py-2 rounded-lg bg-[#0b121e] border border-slate-700 text-white"
                   >
                     <option value="">— Mantener sin cambios —</option>
                     <option value="running">Activo / En Línea (running)</option>
@@ -2936,7 +2944,7 @@ export default function LiveStreamsPage({ onPreview, onOpenXuiImport }) {
                   <select
                     value={bulkForm.audio_leveling_mode}
                     onChange={(e) => setBulkForm({ ...bulkForm, audio_leveling_mode: e.target.value })}
-                    className="w-full px-3 py-2 rounded-xl bg-[#090e1a] border border-slate-700 text-white"
+                    className="w-full px-3 py-2 rounded-lg bg-[#0b121e] border border-slate-700 text-white"
                   >
                     <option value="">— Mantener sin cambios —</option>
                     <option value="global">Seguir configuración Global</option>
@@ -2947,12 +2955,12 @@ export default function LiveStreamsPage({ onPreview, onOpenXuiImport }) {
 
                 {(bulkForm.offline_slate_mode === 'custom_image' ||
                   bulkForm.offline_slate_mode === 'custom_video') && (
-                  <div className="sm:col-span-2 p-3 rounded-xl bg-[#090e1a] border border-violet-500/30 space-y-2">
+                  <div className="sm:col-span-2 p-3 rounded-lg bg-[#0b121e] border border-violet-500/30 space-y-2">
                     <label className="block text-violet-300 font-medium">
                       URL o Archivo para el Bucle Personalizado (Imagen PNG/JPG o Video MP4/TS)
                     </label>
                     <div className="flex flex-wrap items-center gap-2">
-                      <input
+                      <input aria-label="/slates/mi_video.mp4 o https://..."
                         type="text"
                         value={bulkForm.offline_slate_url}
                         onChange={(e) =>
@@ -2963,9 +2971,9 @@ export default function LiveStreamsPage({ onPreview, onOpenXuiImport }) {
                           })
                         }
                         placeholder="/slates/mi_video.mp4 o https://..."
-                        className="flex-1 px-3 py-2 rounded-xl bg-[#0e1526] border border-slate-700 text-white font-mono"
+                        className="flex-1 px-3 py-2 rounded-lg bg-[#101824] border border-slate-700 text-white font-mono"
                       />
-                      <label className="px-3 py-2 rounded-xl bg-violet-600 hover:bg-violet-500 text-white font-semibold cursor-pointer">
+                      <label className="px-3 py-2 rounded-lg bg-violet-600 hover:bg-violet-500 text-white font-semibold cursor-pointer">
                         {slateUploading ? 'Subiendo...' : 'Subir Archivo'}
                         <input
                           type="file"
@@ -2983,7 +2991,7 @@ export default function LiveStreamsPage({ onPreview, onOpenXuiImport }) {
                   <select
                     value={bulkForm.server_id}
                     onChange={(e) => setBulkForm({ ...bulkForm, server_id: e.target.value })}
-                    className="w-full px-3 py-2 rounded-xl bg-[#090e1a] border border-slate-700 text-white"
+                    className="w-full px-3 py-2 rounded-lg bg-[#0b121e] border border-slate-700 text-white"
                   >
                     <option value="">— Mantener sin cambios —</option>
                     {servers.map((srv) => (
@@ -2996,12 +3004,12 @@ export default function LiveStreamsPage({ onPreview, onOpenXuiImport }) {
 
                 <div>
                   <label className="block text-slate-300 mb-1">User-Agent Upstream</label>
-                  <input
+                  <input aria-label="Sin cambios"
                     type="text"
                     value={bulkForm.user_agent}
                     onChange={(e) => setBulkForm({ ...bulkForm, user_agent: e.target.value })}
                     placeholder="Sin cambios"
-                    className="w-full px-3 py-2 rounded-xl bg-[#090e1a] border border-slate-700 text-white font-mono"
+                    className="w-full px-3 py-2 rounded-lg bg-[#0b121e] border border-slate-700 text-white font-mono"
                   />
                 </div>
               </div>
@@ -3010,14 +3018,14 @@ export default function LiveStreamsPage({ onPreview, onOpenXuiImport }) {
                 <button
                   type="button"
                   onClick={() => setBulkEditOpen(false)}
-                  className="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300"
+                  className="px-4 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300"
                 >
                   Cancelar
                 </button>
                 <button
                   type="submit"
                   disabled={bulkBusy}
-                  className="inline-flex items-center gap-1.5 px-5 py-2 rounded-xl bg-cyan-600 hover:bg-cyan-500 text-white font-semibold shadow-lg"
+                  className="inline-flex items-center gap-1.5 px-5 py-2 rounded-lg bg-cyan-600 hover:bg-cyan-500 text-white font-semibold shadow-lg"
                 >
                   <Save className="w-4 h-4" />
                   {bulkBusy ? 'Aplicando cambios...' : 'Aplicar Edición Masiva'}
@@ -3025,13 +3033,13 @@ export default function LiveStreamsPage({ onPreview, onOpenXuiImport }) {
               </div>
             </form>
           </div>
-        </div>
+        </AdminOverlay>
       )}
 
       {/* ==================== MODAL: BORRADO MASIVO ==================== */}
       {bulkDeleteOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-4">
-          <div className="w-full max-w-md rounded-2xl bg-[#0e1526] border border-rose-500/40 shadow-2xl overflow-hidden">
+        <AdminOverlay onClose={() => setBulkDeleteOpen(false)} className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-4">
+          <div className="w-full max-w-md rounded-lg bg-[#101824] border border-rose-500/40 shadow-2xl overflow-hidden">
             <div className="px-5 py-4 bg-rose-950/30 border-b border-rose-500/30 flex items-center justify-between">
               <h3 className="text-sm font-bold text-rose-200 flex items-center gap-2">
                 <AlertTriangle className="w-4 h-4 text-rose-400" />
@@ -3048,7 +3056,7 @@ export default function LiveStreamsPage({ onPreview, onOpenXuiImport }) {
                 <select
                   value={bulkDeleteScope}
                   onChange={(e) => setBulkDeleteScope(e.target.value)}
-                  className="w-full px-3 py-2 rounded-xl bg-[#090e1a] border border-slate-700 text-white font-semibold"
+                  className="w-full px-3 py-2 rounded-lg bg-[#0b121e] border border-slate-700 text-white font-semibold"
                 >
                   <option value="selected" disabled={selectedIds.length === 0}>
                     Canales seleccionados con check ({selectedIds.length})
@@ -3064,7 +3072,7 @@ export default function LiveStreamsPage({ onPreview, onOpenXuiImport }) {
                   <select
                     value={bulkDeleteCatId}
                     onChange={(e) => setBulkDeleteCatId(e.target.value)}
-                    className="w-full px-3 py-2 rounded-xl bg-[#090e1a] border border-slate-700 text-white"
+                    className="w-full px-3 py-2 rounded-lg bg-[#0b121e] border border-slate-700 text-white"
                   >
                     {categories.map((c) => (
                       <option key={c.id} value={c.id}>
@@ -3075,7 +3083,7 @@ export default function LiveStreamsPage({ onPreview, onOpenXuiImport }) {
                 </div>
               )}
 
-              <div className="p-3.5 rounded-xl bg-rose-500/10 border border-rose-500/30 text-rose-200">
+              <div className="p-3.5 rounded-lg bg-rose-500/10 border border-rose-500/30 text-rose-200">
                 Se detendrán los procesos FFmpeg/DVR y se eliminarán permanentemente{' '}
                 <strong className="text-white underline">{countForBulkDelete()} canal(es)</strong>. Esta acción no se puede deshacer.
               </div>
@@ -3084,7 +3092,7 @@ export default function LiveStreamsPage({ onPreview, onOpenXuiImport }) {
                 <button
                   type="button"
                   onClick={() => setBulkDeleteOpen(false)}
-                  className="px-4 py-2 rounded-xl bg-slate-800 text-slate-300"
+                  className="px-4 py-2 rounded-lg bg-slate-800 text-slate-300"
                 >
                   Cancelar
                 </button>
@@ -3092,7 +3100,7 @@ export default function LiveStreamsPage({ onPreview, onOpenXuiImport }) {
                   type="button"
                   disabled={bulkBusy || countForBulkDelete() === 0}
                   onClick={handleBulkDeleteConfirm}
-                  className="inline-flex items-center gap-1.5 px-5 py-2 rounded-xl bg-rose-600 hover:bg-rose-500 disabled:opacity-50 text-white font-bold"
+                  className="inline-flex items-center gap-1.5 px-5 py-2 rounded-lg bg-rose-600 hover:bg-rose-500 disabled:opacity-50 text-white font-bold"
                 >
                   <Trash2 className="w-4 h-4" />
                   {bulkBusy ? 'Eliminando...' : `Eliminar ${countForBulkDelete()} Canal(es)`}
@@ -3100,14 +3108,14 @@ export default function LiveStreamsPage({ onPreview, onOpenXuiImport }) {
               </div>
             </div>
           </div>
-        </div>
+        </AdminOverlay>
       )}
 
       {/* Add / Edit Single Stream Modal */}
       {modalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4">
-          <div className="w-full max-w-2xl rounded-2xl bg-[#0e1526] border border-slate-800 shadow-2xl overflow-hidden">
-            <div className="px-5 py-4 bg-[#131c31] border-b border-slate-800 flex items-center justify-between">
+        <AdminOverlay onClose={() => setModalOpen(false)} className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4">
+          <div className="w-full max-w-2xl rounded-lg bg-[#101824] border border-slate-800 shadow-2xl overflow-hidden">
+            <div className="px-5 py-4 bg-[#141e2c] border-b border-slate-800 flex items-center justify-between">
               <h3 className="font-semibold text-white text-sm">
                 {editingId ? 'Editar Canal en Vivo' : 'Agregar Nuevo Canal en Vivo'}
               </h3>
@@ -3120,12 +3128,12 @@ export default function LiveStreamsPage({ onPreview, onOpenXuiImport }) {
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
                   <label className="block text-slate-300 mb-1 font-medium">Nombre del Canal *</label>
-                  <input
+                  <input aria-label="Ej. Deportes HD 1"
                     type="text"
                     required
                     value={form.name}
                     onChange={(e) => setForm({ ...form, name: e.target.value })}
-                    className="w-full px-3 py-2 rounded-xl bg-[#090e1a] border border-slate-700 text-white"
+                    className="w-full px-3 py-2 rounded-lg bg-[#0b121e] border border-slate-700 text-white"
                     placeholder="Ej. Deportes HD 1"
                   />
                 </div>
@@ -3134,7 +3142,7 @@ export default function LiveStreamsPage({ onPreview, onOpenXuiImport }) {
                   <select
                     value={form.category_id}
                     onChange={(e) => setForm({ ...form, category_id: Number(e.target.value) })}
-                    className="w-full px-3 py-2 rounded-xl bg-[#090e1a] border border-slate-700 text-white"
+                    className="w-full px-3 py-2 rounded-lg bg-[#0b121e] border border-slate-700 text-white"
                   >
                     {categories.map((c) => (
                       <option key={c.id} value={c.id}>
@@ -3149,18 +3157,18 @@ export default function LiveStreamsPage({ onPreview, onOpenXuiImport }) {
                 <label className="block text-slate-300 mb-1 font-medium">
                   URL Fuente Principal (HLS .m3u8, MPEG-TS, RTMP, RTSP, UDP) *
                 </label>
-                <input
+                <input aria-label="https://servidor.com/live/canal/index.m3u8"
                   type="text"
                   required
                   value={form.source_url}
                   onChange={(e) => setForm({ ...form, source_url: e.target.value })}
-                  className="w-full px-3 py-2 rounded-xl bg-[#090e1a] border border-slate-700 text-white font-mono"
+                  className="w-full px-3 py-2 rounded-lg bg-[#0b121e] border border-slate-700 text-white font-mono"
                   placeholder="https://servidor.com/live/canal/index.m3u8"
                 />
 
                 {/* Source adicional (manual): se agrega a mano en este canal, no entra solo */}
                 {form.backup_url ? (
-                  <div className="mt-2 rounded-xl border border-slate-700 bg-[#0b1120] p-2.5 space-y-1.5">
+                  <div className="mt-2 rounded-lg border border-slate-700 bg-[#0b1120] p-2.5 space-y-1.5">
                     <div className="flex items-center justify-between">
                       <span className="text-[10px] font-bold uppercase tracking-wide text-sky-300">Source 2 (manual)</span>
                       <button
@@ -3171,14 +3179,14 @@ export default function LiveStreamsPage({ onPreview, onOpenXuiImport }) {
                         Quitar
                       </button>
                     </div>
-                    <input
+                    <input aria-label="https://otro-proveedor.com/live/canal/index.m3u8"
                       type="text"
                       value={form.backup_url}
                       onChange={(e) => setForm({ ...form, backup_url: e.target.value })}
-                      className="w-full px-3 py-2 rounded-xl bg-[#090e1a] border border-slate-700 text-white font-mono"
+                      className="w-full px-3 py-2 rounded-lg bg-[#0b121e] border border-slate-700 text-white font-mono"
                       placeholder="https://otro-proveedor.com/live/canal/index.m3u8"
                     />
-                    <button
+                    <button aria-label="Si el origen activo cae, el canal pasa solo al SOURCE 2"
                       type="button"
                       onClick={() => setForm({ ...form, auto_failover: form.auto_failover ? 0 : 1 })}
                       className={`flex w-full items-center justify-between gap-2 rounded-lg border px-2.5 py-2 text-left transition ${
@@ -3226,7 +3234,7 @@ export default function LiveStreamsPage({ onPreview, onOpenXuiImport }) {
                     </p>
                   </div>
                 ) : (
-                  <button
+                  <button aria-label="Agregar un segundo source solo a este canal (manual, no entra solo)"
                     type="button"
                     onClick={() => setForm({ ...form, backup_url: ' ' })}
                     className="mt-2 inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-sky-500/10 hover:bg-sky-500/20 text-sky-300 border border-sky-500/30 text-[11px] font-semibold transition"
@@ -3241,11 +3249,11 @@ export default function LiveStreamsPage({ onPreview, onOpenXuiImport }) {
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
                   <label className="block text-slate-300 mb-1 font-medium">URL Logo / Icono PNG</label>
-                  <input
+                  <input aria-label="https://..."
                     type="text"
                     value={form.logo_url}
                     onChange={(e) => setForm({ ...form, logo_url: e.target.value })}
-                    className="w-full px-3 py-2 rounded-xl bg-[#090e1a] border border-slate-700 text-white font-mono"
+                    className="w-full px-3 py-2 rounded-lg bg-[#0b121e] border border-slate-700 text-white font-mono"
                     placeholder="https://..."
                   />
                 </div>
@@ -3257,7 +3265,7 @@ export default function LiveStreamsPage({ onPreview, onOpenXuiImport }) {
                   <select
                     value={form.stream_mode}
                     onChange={(e) => setForm({ ...form, stream_mode: e.target.value })}
-                    className="w-full px-3 py-2 rounded-xl bg-[#090e1a] border border-slate-700 text-white"
+                    className="w-full px-3 py-2 rounded-lg bg-[#0b121e] border border-slate-700 text-white"
                   >
                     <option value="direct">Direct Stream (Sin Prebuffer)</option>
                     <option value="ondemand">On-Demand (Ahorro Banda)</option>
@@ -3310,7 +3318,7 @@ export default function LiveStreamsPage({ onPreview, onOpenXuiImport }) {
                         bitrate_kbps: brMatch ? Number(brMatch[1]) : form.bitrate_kbps
                       });
                     }}
-                    className="w-full px-3 py-2 rounded-xl bg-[#090e1a] border border-slate-700 text-white"
+                    className="w-full px-3 py-2 rounded-lg bg-[#0b121e] border border-slate-700 text-white"
                   >
                     {profiles.map((p) => (
                       <option key={p.id} value={p.id}>
@@ -3325,7 +3333,7 @@ export default function LiveStreamsPage({ onPreview, onOpenXuiImport }) {
                   <select
                     value={form.server_id}
                     onChange={(e) => setForm({ ...form, server_id: Number(e.target.value) })}
-                    className="w-full px-3 py-2 rounded-xl bg-[#090e1a] border border-slate-700 text-white"
+                    className="w-full px-3 py-2 rounded-lg bg-[#0b121e] border border-slate-700 text-white"
                   >
                     {servers.map((srv) => (
                       <option key={srv.id} value={srv.id}>
@@ -3337,10 +3345,10 @@ export default function LiveStreamsPage({ onPreview, onOpenXuiImport }) {
               </div>
 
               {/* Bouquets / Paquetes donde se publica el canal */}
-              <div className="rounded-xl bg-[#090e1a] border border-slate-800 p-3 space-y-2">
+              <div className="rounded-lg bg-[#0b121e] border border-slate-800 p-3 space-y-2">
                 <div className="flex items-center justify-between gap-2">
                   <label className="flex items-center gap-1.5 text-slate-300 font-medium text-[12px]">
-                    <Layers className="h-3.5 w-3.5 text-indigo-400" /> Bouquets / Paquetes
+                    <Layers className="h-3.5 w-3.5 text-emerald-400" /> Bouquets / Paquetes
                   </label>
                   <span className="text-[10px] text-slate-500">
                     {form.bouquet_ids?.length
@@ -3357,7 +3365,7 @@ export default function LiveStreamsPage({ onPreview, onOpenXuiImport }) {
                     {bouquets.map((b) => {
                       const checked = (form.bouquet_ids || []).includes(b.id);
                       return (
-                        <button
+                        <button aria-label={`${b.description || b.name} · ${(b.stream_ids || []).length} canales`}
                           key={b.id}
                           type="button"
                           onClick={() =>
@@ -3370,14 +3378,14 @@ export default function LiveStreamsPage({ onPreview, onOpenXuiImport }) {
                           }
                           className={`inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1.5 text-[11px] font-semibold transition ${
                             checked
-                              ? 'border-indigo-500/50 bg-indigo-500/15 text-indigo-100'
+                              ? 'border-emerald-500/50 bg-emerald-500/15 text-emerald-100'
                               : 'border-slate-700 bg-[#0b1120] text-slate-400 hover:border-slate-600 hover:text-slate-200'
                           }`}
                           title={`${b.description || b.name} · ${(b.stream_ids || []).length} canales`}
                         >
                           <span
                             className={`grid h-3.5 w-3.5 place-items-center rounded border ${
-                              checked ? 'border-indigo-400 bg-indigo-500 text-white' : 'border-slate-600'
+                              checked ? 'border-emerald-400 bg-emerald-500 text-white' : 'border-slate-600'
                             }`}
                           >
                             {checked ? <Check className="h-2.5 w-2.5" /> : null}
@@ -3395,7 +3403,7 @@ export default function LiveStreamsPage({ onPreview, onOpenXuiImport }) {
               </div>
 
               {/* Per-Stream Offline Loop Slate */}
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 p-3 rounded-xl bg-[#090e1a] border border-slate-800">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 p-3 rounded-lg bg-[#0b121e] border border-slate-800">
                 <div>
                   <label className="block text-violet-300 mb-1 font-medium">
                     Si NO hay Stream (Bucle Imagen / Video)
@@ -3403,7 +3411,7 @@ export default function LiveStreamsPage({ onPreview, onOpenXuiImport }) {
                   <select
                     value={form.offline_slate_mode}
                     onChange={(e) => setForm({ ...form, offline_slate_mode: e.target.value })}
-                    className="w-full px-3 py-2 rounded-xl bg-[#0e1526] border border-slate-700 text-white"
+                    className="w-full px-3 py-2 rounded-lg bg-[#101824] border border-slate-700 text-white"
                   >
                     <option value="disabled">Sin respaldo (recomendado)</option>
                     <option value="custom_image">Imagen Propia en Bucle</option>
@@ -3418,14 +3426,14 @@ export default function LiveStreamsPage({ onPreview, onOpenXuiImport }) {
                       Archivo / URL del Bucle Propio
                     </label>
                     <div className="flex items-center gap-1.5">
-                      <input
+                      <input aria-label="/slates/cartel.png o .mp4"
                         type="text"
                         value={form.offline_slate_url}
                         onChange={(e) => setForm({ ...form, offline_slate_url: e.target.value })}
                         placeholder="/slates/cartel.png o .mp4"
-                        className="flex-1 px-2.5 py-2 rounded-xl bg-[#0e1526] border border-slate-700 text-white font-mono"
+                        className="flex-1 px-2.5 py-2 rounded-lg bg-[#101824] border border-slate-700 text-white font-mono"
                       />
-                      <label className="px-2.5 py-2 rounded-xl bg-violet-600 hover:bg-violet-500 text-white font-semibold cursor-pointer shrink-0">
+                      <label className="px-2.5 py-2 rounded-lg bg-violet-600 hover:bg-violet-500 text-white font-semibold cursor-pointer shrink-0">
                         Subir
                         <input
                           type="file"
@@ -3445,7 +3453,7 @@ export default function LiveStreamsPage({ onPreview, onOpenXuiImport }) {
                   <select
                     value={form.audio_leveling_mode || 'global'}
                     onChange={(e) => setForm({ ...form, audio_leveling_mode: e.target.value })}
-                    className="w-full px-3 py-2 rounded-xl bg-[#0e1526] border border-slate-700 text-white"
+                    className="w-full px-3 py-2 rounded-lg bg-[#101824] border border-slate-700 text-white"
                   >
                     <option value="global">Seguir configuración Global ({audioConfig.enabled ? 'ON' : 'OFF'})</option>
                     <option value="on">Forzar Audio Nivelado siempre (ON)</option>
@@ -3457,24 +3465,24 @@ export default function LiveStreamsPage({ onPreview, onOpenXuiImport }) {
               <div className="grid grid-cols-1 sm:grid-cols-4 gap-4">
                 <div>
                   <label className="block text-slate-300 mb-1 font-medium">Bitrate (kbps)</label>
-                  <input
+                  <input aria-label="2500"
                     type="number"
                     min="300"
                     max="25000"
                     step="100"
                     value={form.bitrate_kbps}
                     onChange={(e) => setForm({ ...form, bitrate_kbps: Number(e.target.value) })}
-                    className="w-full px-3 py-2 rounded-xl bg-[#090e1a] border border-slate-700 text-white font-mono"
+                    className="w-full px-3 py-2 rounded-lg bg-[#0b121e] border border-slate-700 text-white font-mono"
                     placeholder="2500"
                   />
                 </div>
                 <div>
                   <label className="block text-slate-300 mb-1 font-medium">ID Canal EPG (XMLTV)</label>
-                  <input
+                  <input aria-label="ej. cine.hd.tv"
                     type="text"
                     value={form.epg_channel_id}
                     onChange={(e) => setForm({ ...form, epg_channel_id: e.target.value })}
-                    className="w-full px-3 py-2 rounded-xl bg-[#090e1a] border border-slate-700 text-white font-mono"
+                    className="w-full px-3 py-2 rounded-lg bg-[#0b121e] border border-slate-700 text-white font-mono"
                     placeholder="ej. cine.hd.tv"
                   />
                 </div>
@@ -3486,18 +3494,18 @@ export default function LiveStreamsPage({ onPreview, onOpenXuiImport }) {
                     max="30"
                     value={form.tv_archive_days}
                     onChange={(e) => setForm({ ...form, tv_archive_days: Number(e.target.value) })}
-                    className="w-full px-3 py-2 rounded-xl bg-[#090e1a] border border-slate-700 text-white"
+                    className="w-full px-3 py-2 rounded-lg bg-[#0b121e] border border-slate-700 text-white"
                   />
                 </div>
                 <div className="sm:col-span-4">
                   <label className="block text-slate-300 mb-1 font-medium">
                     Notas internas del canal (se ven en la lista y en la ficha)
                   </label>
-                  <textarea
+                  <textarea aria-label="ej. origen del proveedor, incidencias, contacto, mantenimiento…"
                     rows={2}
                     value={form.notes || ''}
                     onChange={(e) => setForm({ ...form, notes: e.target.value })}
-                    className="w-full px-3 py-2 rounded-xl bg-[#090e1a] border border-slate-700 text-white text-xs resize-y"
+                    className="w-full px-3 py-2 rounded-lg bg-[#0b121e] border border-slate-700 text-white text-xs resize-y"
                     placeholder="ej. origen del proveedor, incidencias, contacto, mantenimiento…"
                   />
                 </div>
@@ -3510,7 +3518,7 @@ export default function LiveStreamsPage({ onPreview, onOpenXuiImport }) {
                     type="text"
                     value={form.user_agent}
                     onChange={(e) => setForm({ ...form, user_agent: e.target.value })}
-                    className="w-full px-3 py-2 rounded-xl bg-[#090e1a] border border-slate-700 text-white"
+                    className="w-full px-3 py-2 rounded-lg bg-[#0b121e] border border-slate-700 text-white"
                   />
                 </div>
               </div>
@@ -3519,27 +3527,27 @@ export default function LiveStreamsPage({ onPreview, onOpenXuiImport }) {
                 <button
                   type="button"
                   onClick={() => setModalOpen(false)}
-                  className="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300"
+                  className="px-4 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300"
                 >
                   Cancelar
                 </button>
                 <button
                   type="submit"
-                  className="px-5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-semibold"
+                  className="px-5 py-2 rounded-lg bg-emerald-700 hover:bg-emerald-600 text-white font-semibold"
                 >
                   Guardar Canal
                 </button>
               </div>
             </form>
           </div>
-        </div>
+        </AdminOverlay>
       )}
 
       {/* Import M3U / XUI.one Modal */}
       {importOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4">
-          <div className="w-full max-w-xl rounded-2xl bg-[#0e1526] border border-slate-800 overflow-hidden">
-            <div className="px-5 py-4 bg-[#131c31] border-b border-slate-800 flex items-center justify-between">
+        <AdminOverlay onClose={() => setImportOpen(false)} className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4">
+          <div className="w-full max-w-xl rounded-lg bg-[#101824] border border-slate-800 overflow-hidden">
+            <div className="px-5 py-4 bg-[#141e2c] border-b border-slate-800 flex items-center justify-between">
               <h3 className="text-sm font-semibold text-white">
                 Importar Lista M3U desde XUI.one u otro Panel
               </h3>
@@ -3549,18 +3557,18 @@ export default function LiveStreamsPage({ onPreview, onOpenXuiImport }) {
             </div>
             <form onSubmit={handleImportM3u} className="p-5 space-y-4 text-xs">
               {importMsg && (
-                <div className="p-3 rounded-xl bg-slate-900 border border-slate-700 text-slate-200 font-medium">
+                <div className="p-3 rounded-lg bg-slate-900 border border-slate-700 text-slate-200 font-medium">
                   {importMsg}
                 </div>
               )}
               <div>
                 <label className="block text-slate-300 mb-1">URL M3U (ej. desde tu XUI.one local o remoto)</label>
-                <input
+                <input aria-label="http://127.0.0.1/playlist/... o URL M3U"
                   type="text"
                   value={m3uUrl}
                   onChange={(e) => setM3uUrl(e.target.value)}
                   placeholder="http://127.0.0.1/playlist/... o URL M3U"
-                  className="w-full px-3 py-2 rounded-xl bg-[#090e1a] border border-slate-700 text-white font-mono"
+                  className="w-full px-3 py-2 rounded-lg bg-[#0b121e] border border-slate-700 text-white font-mono"
                 />
               </div>
               <div>
@@ -3570,7 +3578,7 @@ export default function LiveStreamsPage({ onPreview, onOpenXuiImport }) {
                   value={m3uContent}
                   onChange={(e) => setM3uContent(e.target.value)}
                   placeholder={'#EXTM3U\n#EXTINF:-1 tvg-logo="" group-title="Deportes",Canal 1\nhttp://...'}
-                  className="w-full px-3 py-2 rounded-xl bg-[#090e1a] border border-slate-700 text-white font-mono"
+                  className="w-full px-3 py-2 rounded-lg bg-[#0b121e] border border-slate-700 text-white font-mono"
                 />
               </div>
               <div>
@@ -3578,7 +3586,7 @@ export default function LiveStreamsPage({ onPreview, onOpenXuiImport }) {
                 <select
                   value={importMode}
                   onChange={(e) => setImportMode(e.target.value)}
-                  className="w-full px-3 py-2 rounded-xl bg-[#090e1a] border border-slate-700 text-white"
+                  className="w-full px-3 py-2 rounded-lg bg-[#0b121e] border border-slate-700 text-white"
                 >
                   <option value="ondemand">On-Demand (Recomendado para listas grandes)</option>
                   <option value="direct">Direct Stream Siempre Activo</option>
@@ -3588,27 +3596,27 @@ export default function LiveStreamsPage({ onPreview, onOpenXuiImport }) {
                 <button
                   type="button"
                   onClick={() => setImportOpen(false)}
-                  className="px-4 py-2 rounded-xl bg-slate-800 text-slate-300"
+                  className="px-4 py-2 rounded-lg bg-slate-800 text-slate-300"
                 >
                   Cancelar
                 </button>
                 <button
                   type="submit"
-                  className="px-5 py-2 rounded-xl bg-cyan-600 hover:bg-cyan-500 text-white font-semibold"
+                  className="px-5 py-2 rounded-lg bg-cyan-600 hover:bg-cyan-500 text-white font-semibold"
                 >
                   Importar Canales
                 </button>
               </div>
             </form>
           </div>
-        </div>
+        </AdminOverlay>
       )}
 
       {/* FFmpeg Profiles Create / Edit & Bulk Apply Modal */}
       {profilesModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-4">
-          <div className="w-full max-w-3xl rounded-2xl bg-[#0e1526] border border-slate-800 shadow-2xl overflow-hidden">
-            <div className="px-5 py-4 bg-[#131c31] border-b border-slate-800 flex items-center justify-between">
+        <AdminOverlay onClose={() => setProfilesModalOpen(false)} className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-4">
+          <div className="w-full max-w-3xl rounded-lg bg-[#101824] border border-slate-800 shadow-2xl overflow-hidden">
+            <div className="px-5 py-4 bg-[#141e2c] border-b border-slate-800 flex items-center justify-between">
               <div className="flex items-center gap-2">
                 <Sliders className="w-5 h-5 text-amber-400" />
                 <div>
@@ -3627,7 +3635,7 @@ export default function LiveStreamsPage({ onPreview, onOpenXuiImport }) {
 
             <div className="p-5 space-y-4 max-h-[82vh] overflow-y-auto text-xs">
               {profNotice && (
-                <div className="p-3 rounded-xl bg-emerald-500/10 border border-emerald-500/30 text-emerald-300 font-medium">
+                <div className="p-3 rounded-lg bg-emerald-500/10 border border-emerald-500/30 text-emerald-300 font-medium">
                   {profNotice}
                 </div>
               )}
@@ -3636,9 +3644,9 @@ export default function LiveStreamsPage({ onPreview, onOpenXuiImport }) {
                 {/* Editor Form */}
                 <form
                   onSubmit={handleSaveProfile}
-                  className={`lg:col-span-7 p-4 rounded-xl border space-y-3 ${
+                  className={`lg:col-span-7 p-4 rounded-lg border space-y-3 ${
                     editingProfId
-                      ? 'bg-indigo-950/25 border-indigo-500/40'
+                      ? 'bg-emerald-950/25 border-emerald-500/40'
                       : 'bg-[#090e1a] border-slate-800'
                   }`}
                 >
@@ -3699,13 +3707,13 @@ export default function LiveStreamsPage({ onPreview, onOpenXuiImport }) {
 
                   <div>
                     <label className="block text-slate-400 mb-1">Nombre del Perfil *</label>
-                    <input
+                    <input aria-label="Copy / Copy (Bitrate Original · Zero CPU)"
                       type="text"
                       required
                       value={profForm.name}
                       onChange={(e) => setProfForm({ ...profForm, name: e.target.value })}
                       placeholder="Copy / Copy (Bitrate Original · Zero CPU)"
-                      className="w-full px-3 py-2 rounded-xl bg-[#0e1526] border border-slate-700 text-white"
+                      className="w-full px-3 py-2 rounded-lg bg-[#101824] border border-slate-700 text-white"
                     />
                   </div>
 
@@ -3731,7 +3739,7 @@ export default function LiveStreamsPage({ onPreview, onOpenXuiImport }) {
                               : profForm.extra_flags
                           });
                         }}
-                        className="w-full px-3 py-2 rounded-xl bg-[#0e1526] border border-slate-700 text-white"
+                        className="w-full px-3 py-2 rounded-lg bg-[#101824] border border-slate-700 text-white"
                       >
                         <option value="copy">Copy (Sin recodificar · Bitrate Original)</option>
                         <option value="libx264">CPU libx264</option>
@@ -3751,7 +3759,7 @@ export default function LiveStreamsPage({ onPreview, onOpenXuiImport }) {
                             audio_bitrate: ac === 'copy' ? 'copy' : profForm.audio_bitrate === 'copy' ? '128k' : profForm.audio_bitrate
                           });
                         }}
-                        className="w-full px-3 py-2 rounded-xl bg-[#0e1526] border border-slate-700 text-white"
+                        className="w-full px-3 py-2 rounded-lg bg-[#101824] border border-slate-700 text-white"
                       >
                         <option value="copy">Copy (Original)</option>
                         <option value="aac">AAC Estéreo</option>
@@ -3762,16 +3770,16 @@ export default function LiveStreamsPage({ onPreview, onOpenXuiImport }) {
                     <div>
                       <label className="block text-slate-400 mb-1">Bitrate Video</label>
                       {profForm.video_codec === 'copy' ? (
-                        <div className="w-full px-2.5 py-2 rounded-xl bg-emerald-500/10 border border-emerald-500/35 text-emerald-300 font-mono text-[11px] font-semibold">
+                        <div className="w-full px-2.5 py-2 rounded-lg bg-emerald-500/10 border border-emerald-500/35 text-emerald-300 font-mono text-[11px] font-semibold">
                           source (Original)
                         </div>
                       ) : (
-                        <input
+                        <input aria-label="2500k"
                           type="text"
                           value={profForm.video_bitrate}
                           onChange={(e) => setProfForm({ ...profForm, video_bitrate: e.target.value })}
                           placeholder="2500k"
-                          className="w-full px-3 py-2 rounded-xl bg-[#0e1526] border border-slate-700 text-white font-mono"
+                          className="w-full px-3 py-2 rounded-lg bg-[#101824] border border-slate-700 text-white font-mono"
                         />
                       )}
                     </div>
@@ -3784,7 +3792,7 @@ export default function LiveStreamsPage({ onPreview, onOpenXuiImport }) {
                         value={profForm.resolution}
                         disabled={profForm.video_codec === 'copy'}
                         onChange={(e) => setProfForm({ ...profForm, resolution: e.target.value })}
-                        className="w-full px-2.5 py-2 rounded-xl bg-[#0e1526] border border-slate-700 text-white disabled:opacity-50"
+                        className="w-full px-2.5 py-2 rounded-lg bg-[#101824] border border-slate-700 text-white disabled:opacity-50"
                       >
                         <option value="source">Original</option>
                         <option value="1280x720">1280x720 (720p)</option>
@@ -3798,7 +3806,7 @@ export default function LiveStreamsPage({ onPreview, onOpenXuiImport }) {
                         value={profForm.preset}
                         disabled={profForm.video_codec === 'copy'}
                         onChange={(e) => setProfForm({ ...profForm, preset: e.target.value })}
-                        className="w-full px-2.5 py-2 rounded-xl bg-[#0e1526] border border-slate-700 text-white disabled:opacity-50"
+                        className="w-full px-2.5 py-2 rounded-lg bg-[#101824] border border-slate-700 text-white disabled:opacity-50"
                       >
                         <option value="none">none (Copy)</option>
                         <option value="ultrafast">ultrafast</option>
@@ -3815,7 +3823,7 @@ export default function LiveStreamsPage({ onPreview, onOpenXuiImport }) {
                         value={profForm.audio_bitrate}
                         disabled={profForm.audio_codec === 'copy'}
                         onChange={(e) => setProfForm({ ...profForm, audio_bitrate: e.target.value })}
-                        className="w-full px-2.5 py-2 rounded-xl bg-[#0e1526] border border-slate-700 text-white font-mono disabled:opacity-50"
+                        className="w-full px-2.5 py-2 rounded-lg bg-[#101824] border border-slate-700 text-white font-mono disabled:opacity-50"
                       >
                         <option value="copy">copy</option>
                         <option value="96k">96k</option>
@@ -3834,7 +3842,7 @@ export default function LiveStreamsPage({ onPreview, onOpenXuiImport }) {
                       type="text"
                       value={profForm.extra_flags}
                       onChange={(e) => setProfForm({ ...profForm, extra_flags: e.target.value })}
-                      className="w-full px-3 py-1.5 rounded-xl bg-[#0e1526] border border-slate-700 text-white font-mono text-[11px]"
+                      className="w-full px-3 py-1.5 rounded-lg bg-[#101824] border border-slate-700 text-white font-mono text-[11px]"
                     />
                   </div>
 
@@ -3846,14 +3854,14 @@ export default function LiveStreamsPage({ onPreview, onOpenXuiImport }) {
                           setEditingProfId(null);
                           setProfForm(EMPTY_PROF);
                         }}
-                        className="px-3.5 py-2 rounded-xl bg-slate-800 text-slate-300"
+                        className="px-3.5 py-2 rounded-lg bg-slate-800 text-slate-300"
                       >
                         Cancelar
                       </button>
                     )}
                     <button
                       type="submit"
-                      className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-semibold"
+                      className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-emerald-700 hover:bg-emerald-600 text-white font-semibold"
                     >
                       <Save className="w-3.5 h-3.5" />
                       {editingProfId ? 'Guardar Cambios' : 'Crear Perfil'}
@@ -3869,9 +3877,9 @@ export default function LiveStreamsPage({ onPreview, onOpenXuiImport }) {
                   {profiles.map((p) => (
                     <div
                       key={p.id}
-                      className={`p-3 rounded-xl border flex items-center justify-between gap-2 ${
+                      className={`p-3 rounded-lg border flex items-center justify-between gap-2 ${
                         editingProfId === p.id
-                          ? 'bg-indigo-950/30 border-indigo-500/50'
+                          ? 'bg-emerald-950/30 border-emerald-500/50'
                           : 'bg-[#090e1a] border-slate-800'
                       }`}
                     >
@@ -3886,7 +3894,7 @@ export default function LiveStreamsPage({ onPreview, onOpenXuiImport }) {
                         </div>
                       </div>
                       <div className="flex items-center gap-1 shrink-0">
-                        <button
+                        <button aria-label="Editar Perfil"
                           type="button"
                           onClick={() => {
                             setEditingProfId(p.id);
@@ -3904,13 +3912,13 @@ export default function LiveStreamsPage({ onPreview, onOpenXuiImport }) {
                               extra_flags: p.extra_flags || ''
                             });
                           }}
-                          className="p-1.5 rounded bg-slate-800 hover:bg-indigo-600 text-slate-200 hover:text-white"
+                          className="p-1.5 rounded bg-slate-800 hover:bg-emerald-700 text-slate-200 hover:text-white"
                           title="Editar Perfil"
                         >
                           <Edit3 className="w-3.5 h-3.5" />
                         </button>
                         {p.id > 1 && (
-                          <button
+                          <button aria-label="Eliminar Perfil"
                             type="button"
                             onClick={async () => {
                               try {
@@ -3938,14 +3946,14 @@ export default function LiveStreamsPage({ onPreview, onOpenXuiImport }) {
               </div>
 
               {/* Bulk Apply Bar */}
-              <div className="p-3.5 rounded-xl bg-[#090e1a] border border-slate-800 space-y-3">
+              <div className="p-3.5 rounded-lg bg-[#0b121e] border border-slate-800 space-y-3">
                 <div className="flex flex-wrap items-end gap-3">
                   <div className="flex-1 min-w-[170px]">
                     <label className="block text-slate-400 mb-1">Aplicar en lote a</label>
                     <select
                       value={bulkCat}
                       onChange={(e) => setBulkCat(e.target.value)}
-                      className="w-full px-3 py-1.5 rounded-lg bg-[#0e1526] border border-slate-700 text-white"
+                      className="w-full px-3 py-1.5 rounded-lg bg-[#101824] border border-slate-700 text-white"
                     >
                       <option value="all">Todos los canales ({streams.length})</option>
                       {selectedIds.length > 0 && (
@@ -3963,7 +3971,7 @@ export default function LiveStreamsPage({ onPreview, onOpenXuiImport }) {
                     <select
                       value={bulkMode}
                       onChange={(e) => setBulkMode(e.target.value)}
-                      className="w-full px-3 py-1.5 rounded-lg bg-[#0e1526] border border-slate-700 text-white"
+                      className="w-full px-3 py-1.5 rounded-lg bg-[#101824] border border-slate-700 text-white"
                     >
                       <option value="direct">Direct Stream</option>
                       <option value="ondemand">On-Demand</option>
@@ -3975,7 +3983,7 @@ export default function LiveStreamsPage({ onPreview, onOpenXuiImport }) {
                     <select
                       value={bulkProfId}
                       onChange={(e) => setBulkProfId(Number(e.target.value))}
-                      className="w-full px-3 py-1.5 rounded-lg bg-[#0e1526] border border-slate-700 text-white"
+                      className="w-full px-3 py-1.5 rounded-lg bg-[#101824] border border-slate-700 text-white"
                     >
                       {profiles.map((p) => (
                         <option key={p.id} value={p.id}>
@@ -4022,23 +4030,23 @@ export default function LiveStreamsPage({ onPreview, onOpenXuiImport }) {
               </div>
             </div>
           </div>
-        </div>
+        </AdminOverlay>
       )}
 
       {/* FFmpeg Command Inspector Modal */}
       {ffmpegModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4">
-          <div className="w-full max-w-2xl rounded-2xl bg-[#0e1526] border border-slate-800 p-5 space-y-4">
+        <AdminOverlay onClose={() => setFfmpegModal(null)} className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4">
+          <div className="w-full max-w-2xl rounded-lg bg-[#101824] border border-slate-800 p-5 space-y-4">
             <div className="flex items-center justify-between">
               <h3 className="text-sm font-semibold text-white flex items-center gap-2">
-                <Terminal className="w-4 h-4 text-indigo-400" />
+                <Terminal className="w-4 h-4 text-emerald-400" />
                 Pipeline FFmpeg — {ffmpegModal.name}
               </h3>
               <button onClick={() => setFfmpegModal(null)} className="text-slate-400 hover:text-white">
                 <X className="w-5 h-5" />
               </button>
             </div>
-            <pre className="p-4 rounded-xl bg-[#070b13] border border-slate-800 text-xs font-mono text-emerald-300 whitespace-pre-wrap break-all">
+            <pre className="p-4 rounded-lg bg-[#070b13] border border-slate-800 text-xs font-mono text-emerald-300 whitespace-pre-wrap break-all">
               {ffmpegModal.command}
             </pre>
             <div className="flex justify-end gap-2">
@@ -4048,20 +4056,20 @@ export default function LiveStreamsPage({ onPreview, onOpenXuiImport }) {
                   setCopied(true);
                   setTimeout(() => setCopied(false), 1800);
                 }}
-                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold"
+                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-emerald-700 hover:bg-emerald-600 text-white text-xs font-semibold"
               >
                 {copied ? <Check className="w-4 h-4" /> : <Copy className="w-4 h-4" />}
                 {copied ? 'Copiado' : 'Copiar Comando'}
               </button>
             </div>
           </div>
-        </div>
+        </AdminOverlay>
       )}
 
       {/* Auto-Resolution Classifier Modal (SD/480p/540p -> 1.0M, HD 720p -> 2.5M, FHD 1080p -> 3.0M) */}
       {autoResOpen && (
-        <div className="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
-          <div className="w-full max-w-2xl rounded-2xl bg-[#0e1526] border border-emerald-500/35 p-6 space-y-5 max-h-[92vh] overflow-y-auto shadow-2xl">
+        <AdminOverlay onClose={() => setAutoResOpen(false)} className="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+          <div className="w-full max-w-2xl rounded-lg bg-[#101824] border border-emerald-500/35 p-6 space-y-5 max-h-[92vh] overflow-y-auto shadow-2xl">
             <div className="flex items-center justify-between border-b border-slate-800 pb-3">
               <div>
                 <h3 className="text-base font-bold text-white flex items-center gap-2">
@@ -4083,7 +4091,7 @@ export default function LiveStreamsPage({ onPreview, onOpenXuiImport }) {
             <form onSubmit={handleRunAutoResolution} className="space-y-4">
               {/* 1-Click Permanent Auto-Pilot Banner */}
               <div
-                className={`p-4 rounded-xl border flex flex-col sm:flex-row sm:items-center justify-between gap-3 ${
+                className={`p-4 rounded-lg border flex flex-col sm:flex-row sm:items-center justify-between gap-3 ${
                   autoResStatus?.pilot?.enabled
                     ? 'bg-emerald-500/15 border-emerald-400/50'
                     : 'bg-[#090e1a] border-slate-700'
@@ -4109,7 +4117,7 @@ export default function LiveStreamsPage({ onPreview, onOpenXuiImport }) {
                 <button
                   type="button"
                   onClick={() => handleToggleAutoPilot(!autoResStatus?.pilot?.enabled)}
-                  className={`px-4 py-2.5 rounded-xl text-xs font-bold shrink-0 transition shadow-lg ${
+                  className={`px-4 py-2.5 rounded-lg text-xs font-bold shrink-0 transition shadow-lg ${
                     autoResStatus?.pilot?.enabled
                       ? 'bg-slate-800 hover:bg-rose-600/30 text-rose-300 border border-rose-500/40'
                       : 'bg-emerald-500 hover:bg-emerald-400 text-slate-950'
@@ -4123,7 +4131,7 @@ export default function LiveStreamsPage({ onPreview, onOpenXuiImport }) {
 
               {/* 3 Bitrate Tiers */}
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                <div className="p-3.5 rounded-xl bg-teal-500/10 border border-teal-500/30 space-y-1.5">
+                <div className="p-3.5 rounded-lg bg-teal-500/10 border border-teal-500/30 space-y-1.5">
                   <div className="text-xs font-bold text-teal-300">SD / 480p / 540p</div>
                   <div className="text-[11px] text-slate-400">Altura ≤ 580 px</div>
                   <div className="flex items-center gap-1.5 pt-1">
@@ -4136,7 +4144,7 @@ export default function LiveStreamsPage({ onPreview, onOpenXuiImport }) {
                       onChange={(e) =>
                         setAutoResForm({ ...autoResForm, sdKbps: Number(e.target.value) })
                       }
-                      className="w-full px-2.5 py-1.5 rounded-lg bg-[#090e1a] border border-teal-500/40 text-xs font-mono font-bold text-white"
+                      className="w-full px-2.5 py-1.5 rounded-lg bg-[#0b121e] border border-teal-500/40 text-xs font-mono font-bold text-white"
                     />
                     <span className="text-[11px] text-teal-300 font-semibold shrink-0">kbps</span>
                   </div>
@@ -4145,7 +4153,7 @@ export default function LiveStreamsPage({ onPreview, onOpenXuiImport }) {
                   </div>
                 </div>
 
-                <div className="p-3.5 rounded-xl bg-cyan-500/10 border border-cyan-500/30 space-y-1.5">
+                <div className="p-3.5 rounded-lg bg-cyan-500/10 border border-cyan-500/30 space-y-1.5">
                   <div className="text-xs font-bold text-cyan-300">HD 720p</div>
                   <div className="text-[11px] text-slate-400">Altura 581 – 800 px</div>
                   <div className="flex items-center gap-1.5 pt-1">
@@ -4158,7 +4166,7 @@ export default function LiveStreamsPage({ onPreview, onOpenXuiImport }) {
                       onChange={(e) =>
                         setAutoResForm({ ...autoResForm, hdKbps: Number(e.target.value) })
                       }
-                      className="w-full px-2.5 py-1.5 rounded-lg bg-[#090e1a] border border-cyan-500/40 text-xs font-mono font-bold text-white"
+                      className="w-full px-2.5 py-1.5 rounded-lg bg-[#0b121e] border border-cyan-500/40 text-xs font-mono font-bold text-white"
                     />
                     <span className="text-[11px] text-cyan-300 font-semibold shrink-0">kbps</span>
                   </div>
@@ -4167,7 +4175,7 @@ export default function LiveStreamsPage({ onPreview, onOpenXuiImport }) {
                   </div>
                 </div>
 
-                <div className="p-3.5 rounded-xl bg-amber-500/10 border border-amber-500/30 space-y-1.5">
+                <div className="p-3.5 rounded-lg bg-amber-500/10 border border-amber-500/30 space-y-1.5">
                   <div className="text-xs font-bold text-amber-300">FHD 1080p / 4K</div>
                   <div className="text-[11px] text-slate-400">Altura &gt; 800 px</div>
                   <div className="flex items-center gap-1.5 pt-1">
@@ -4180,7 +4188,7 @@ export default function LiveStreamsPage({ onPreview, onOpenXuiImport }) {
                       onChange={(e) =>
                         setAutoResForm({ ...autoResForm, fhdKbps: Number(e.target.value) })
                       }
-                      className="w-full px-2.5 py-1.5 rounded-lg bg-[#090e1a] border border-amber-500/40 text-xs font-mono font-bold text-white"
+                      className="w-full px-2.5 py-1.5 rounded-lg bg-[#0b121e] border border-amber-500/40 text-xs font-mono font-bold text-white"
                     />
                     <span className="text-[11px] text-amber-300 font-semibold shrink-0">kbps</span>
                   </div>
@@ -4199,7 +4207,7 @@ export default function LiveStreamsPage({ onPreview, onOpenXuiImport }) {
                   <select
                     value={autoResForm.scope}
                     onChange={(e) => setAutoResForm({ ...autoResForm, scope: e.target.value })}
-                    className="w-full px-3 py-2 rounded-xl bg-[#090e1a] border border-slate-700 text-xs text-white"
+                    className="w-full px-3 py-2 rounded-lg bg-[#0b121e] border border-slate-700 text-xs text-white"
                   >
                     <option value="all">Todos los canales del panel ({streams.length})</option>
                     <option value="selected" disabled={selectedIds.length === 0}>
@@ -4218,7 +4226,7 @@ export default function LiveStreamsPage({ onPreview, onOpenXuiImport }) {
                     onChange={(e) =>
                       setAutoResForm({ ...autoResForm, probeLive: e.target.value === 'live' })
                     }
-                    className="w-full px-3 py-2 rounded-xl bg-[#090e1a] border border-slate-700 text-xs text-white"
+                    className="w-full px-3 py-2 rounded-lg bg-[#0b121e] border border-slate-700 text-xs text-white"
                   >
                     <option value="live">
                       🔍 Medir video en vivo (FFmpeg + HLS Master + Respaldo Nombre)
@@ -4240,7 +4248,7 @@ export default function LiveStreamsPage({ onPreview, onOpenXuiImport }) {
                     onChange={(e) =>
                       setAutoResForm({ ...autoResForm, category_id: e.target.value })
                     }
-                    className="w-full px-3 py-2 rounded-xl bg-[#090e1a] border border-slate-700 text-xs text-white"
+                    className="w-full px-3 py-2 rounded-lg bg-[#0b121e] border border-slate-700 text-xs text-white"
                   >
                     {categories.map((c) => (
                       <option key={c.id} value={c.id}>
@@ -4261,7 +4269,7 @@ export default function LiveStreamsPage({ onPreview, onOpenXuiImport }) {
                   onChange={(e) =>
                     setAutoResForm({ ...autoResForm, stream_mode: e.target.value })
                   }
-                  className="w-full px-3 py-2.5 rounded-xl bg-[#090e1a] border border-emerald-500/40 text-xs text-white font-medium"
+                  className="w-full px-3 py-2.5 rounded-lg bg-[#0b121e] border border-emerald-500/40 text-xs text-white font-medium"
                 >
                   <option value="ondemand">
                     🌱 On-Demand H.264 (Recomendado en Core i3: comprime a 1M / 2.5M / 3M solo al canal que alguien esté viendo)
@@ -4280,7 +4288,7 @@ export default function LiveStreamsPage({ onPreview, onOpenXuiImport }) {
 
               {/* Live Progress & Results Box */}
               {autoResStatus && (autoResStatus.running || autoResStatus.completed > 0) && (
-                <div className="p-4 rounded-xl bg-[#070b13] border border-slate-800 space-y-3">
+                <div className="p-4 rounded-lg bg-[#070b13] border border-slate-800 space-y-3">
                   <div className="flex items-center justify-between text-xs">
                     <span className="font-semibold text-white">
                       {autoResStatus.running
@@ -4341,14 +4349,14 @@ export default function LiveStreamsPage({ onPreview, onOpenXuiImport }) {
                 <button
                   type="button"
                   onClick={() => setAutoResOpen(false)}
-                  className="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-semibold"
+                  className="px-4 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-semibold"
                 >
                   Cerrar
                 </button>
                 <button
                   type="submit"
                   disabled={autoResStatus?.running}
-                  className="inline-flex items-center gap-1.5 px-5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 disabled:opacity-50 text-white text-xs font-bold transition shadow-lg shadow-emerald-950/50"
+                  className="inline-flex items-center gap-1.5 px-5 py-2 rounded-lg bg-emerald-700 hover:bg-emerald-600 disabled:opacity-50 text-white text-xs font-bold transition shadow-lg shadow-emerald-950/50"
                 >
                   <Monitor className="w-4 h-4" />
                   {autoResStatus?.running
@@ -4358,13 +4366,13 @@ export default function LiveStreamsPage({ onPreview, onOpenXuiImport }) {
               </div>
             </form>
           </div>
-        </div>
+        </AdminOverlay>
       )}
 
       {/* Channel & Category Lineup Organizer Modal */}
       {orderModalOpen && (
-        <div className="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
-          <div className="w-full max-w-4xl rounded-2xl bg-[#0e1526] border border-sky-500/35 p-6 flex flex-col max-h-[92vh] shadow-2xl">
+        <AdminOverlay onClose={() => setOrderModalOpen(false)} className="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+          <div className="w-full max-w-4xl rounded-lg bg-[#101824] border border-sky-500/35 p-6 flex flex-col max-h-[92vh] shadow-2xl">
             {/* Header */}
             <div className="flex items-center justify-between border-b border-slate-800 pb-3 shrink-0">
               <div>
@@ -4389,7 +4397,7 @@ export default function LiveStreamsPage({ onPreview, onOpenXuiImport }) {
               <button
                 type="button"
                 onClick={() => setOrderTab('streams')}
-                className={`px-4 py-2 rounded-xl text-xs font-bold transition border ${
+                className={`px-4 py-2 rounded-lg text-xs font-bold transition border ${
                   orderTab === 'streams'
                     ? 'bg-sky-500/20 text-sky-200 border-sky-400/50'
                     : 'bg-[#090e1a] text-slate-400 border-slate-800 hover:text-white'
@@ -4400,9 +4408,9 @@ export default function LiveStreamsPage({ onPreview, onOpenXuiImport }) {
               <button
                 type="button"
                 onClick={() => setOrderTab('categories')}
-                className={`px-4 py-2 rounded-xl text-xs font-bold transition border ${
+                className={`px-4 py-2 rounded-lg text-xs font-bold transition border ${
                   orderTab === 'categories'
-                    ? 'bg-indigo-500/20 text-indigo-200 border-indigo-400/50'
+                    ? 'bg-emerald-500/20 text-emerald-200 border-emerald-400/50'
                     : 'bg-[#090e1a] text-slate-400 border-slate-800 hover:text-white'
                 }`}
               >
@@ -4418,7 +4426,7 @@ export default function LiveStreamsPage({ onPreview, onOpenXuiImport }) {
                     <select
                       value={orderCatFilter}
                       onChange={(e) => handleChangeOrderCatFilter(e.target.value)}
-                      className="px-3 py-2 rounded-xl bg-[#090e1a] border border-slate-700 text-xs text-white"
+                      className="px-3 py-2 rounded-lg bg-[#0b121e] border border-slate-700 text-xs text-white"
                     >
                       <option value="all">
                         Parrilla Global Completa ({streams.length} canales)
@@ -4432,18 +4440,18 @@ export default function LiveStreamsPage({ onPreview, onOpenXuiImport }) {
 
                     <div className="relative">
                       <Search className="w-3.5 h-3.5 text-slate-500 absolute left-3 top-2.5" />
-                      <input
+                      <input aria-label="Filtrar rápido para encontrar un canal y cambiar su # posición..."
                         type="text"
                         value={orderSearch}
                         onChange={(e) => setOrderSearch(e.target.value)}
                         placeholder="Filtrar rápido para encontrar un canal y cambiar su # posición..."
-                        className="w-full pl-8 pr-3 py-2 rounded-xl bg-[#090e1a] border border-slate-700 text-xs text-white"
+                        className="w-full pl-8 pr-3 py-2 rounded-lg bg-[#0b121e] border border-slate-700 text-xs text-white"
                       />
                     </div>
                   </div>
 
                   {/* Quick Auto-Sort Buttons */}
-                  <div className="flex flex-wrap items-center gap-1.5 bg-[#090e1a] p-2.5 rounded-xl border border-slate-800">
+                  <div className="flex flex-wrap items-center gap-1.5 bg-[#0b121e] p-2.5 rounded-lg border border-slate-800">
                     <span className="text-[11px] text-slate-400 font-semibold mr-1">
                       Orden rápido:
                     </span>
@@ -4457,7 +4465,7 @@ export default function LiveStreamsPage({ onPreview, onOpenXuiImport }) {
                     <button
                       type="button"
                       onClick={() => applySmartSortPreset('cat_keep')}
-                      className="px-2.5 py-1 rounded-lg bg-indigo-500/15 hover:bg-indigo-500/30 text-indigo-200 border border-indigo-500/30 text-[11px] font-semibold transition"
+                      className="px-2.5 py-1 rounded-lg bg-emerald-500/15 hover:bg-emerald-600/30 text-emerald-200 border border-emerald-500/30 text-[11px] font-semibold transition"
                     >
                       📂 Agrupar por Categorías
                     </button>
@@ -4493,7 +4501,7 @@ export default function LiveStreamsPage({ onPreview, onOpenXuiImport }) {
                 </div>
 
                 {/* Scrollable Draggable Channel List */}
-                <div className="my-3 flex-1 overflow-y-auto rounded-xl bg-[#070b13] border border-slate-800 divide-y divide-slate-800/70">
+                <div className="my-3 flex-1 overflow-y-auto rounded-lg bg-[#070b13] border border-slate-800 divide-y divide-slate-800/70">
                   {orderStreamsList.length === 0 ? (
                     <div className="p-8 text-center text-xs text-slate-500">
                       No hay canales en esta selección.
@@ -4566,7 +4574,7 @@ export default function LiveStreamsPage({ onPreview, onOpenXuiImport }) {
                                     moveStreamInModal(realIdx, val - 1);
                                   }
                                 }}
-                                className="w-14 px-1.5 py-1 rounded-lg bg-[#0e1526] border border-slate-700 focus:border-sky-400 text-center font-mono font-bold text-sky-300 text-xs"
+                                className="w-14 px-1.5 py-1 rounded-lg bg-[#101824] border border-slate-700 focus:border-sky-400 text-center font-mono font-bold text-sky-300 text-xs"
                               />
                             </div>
 
@@ -4578,7 +4586,7 @@ export default function LiveStreamsPage({ onPreview, onOpenXuiImport }) {
                               />
                             ) : (
                               <div className="w-7 h-7 rounded bg-slate-800 flex items-center justify-center shrink-0">
-                                <Radio className="w-3.5 h-3.5 text-indigo-400" />
+                                <Radio className="w-3.5 h-3.5 text-emerald-400" />
                               </div>
                             )}
 
@@ -4597,7 +4605,7 @@ export default function LiveStreamsPage({ onPreview, onOpenXuiImport }) {
 
                           {/* 4 Quick Move Buttons */}
                           <div className="flex items-center gap-1 shrink-0">
-                            <button
+                            <button aria-label="Enviar al puesto #1 (Inicio)"
                               type="button"
                               disabled={realIdx === 0}
                               onClick={() => moveStreamInModal(realIdx, 0)}
@@ -4606,7 +4614,7 @@ export default function LiveStreamsPage({ onPreview, onOpenXuiImport }) {
                             >
                               <ChevronsUp className="w-3.5 h-3.5" />
                             </button>
-                            <button
+                            <button aria-label="Subir 1 puesto"
                               type="button"
                               disabled={realIdx === 0}
                               onClick={() => moveStreamInModal(realIdx, realIdx - 1)}
@@ -4615,7 +4623,7 @@ export default function LiveStreamsPage({ onPreview, onOpenXuiImport }) {
                             >
                               <ArrowUp className="w-3.5 h-3.5" />
                             </button>
-                            <button
+                            <button aria-label="Bajar 1 puesto"
                               type="button"
                               disabled={realIdx === orderStreamsList.length - 1}
                               onClick={() => moveStreamInModal(realIdx, realIdx + 1)}
@@ -4624,7 +4632,7 @@ export default function LiveStreamsPage({ onPreview, onOpenXuiImport }) {
                             >
                               <ArrowDown className="w-3.5 h-3.5" />
                             </button>
-                            <button
+                            <button aria-label="Enviar al final"
                               type="button"
                               disabled={realIdx === orderStreamsList.length - 1}
                               onClick={() => moveStreamInModal(realIdx, orderStreamsList.length - 1)}
@@ -4649,7 +4657,7 @@ export default function LiveStreamsPage({ onPreview, onOpenXuiImport }) {
                     <button
                       type="button"
                       onClick={() => setOrderModalOpen(false)}
-                      className="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-semibold"
+                      className="px-4 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-semibold"
                     >
                       Cancelar
                     </button>
@@ -4657,7 +4665,7 @@ export default function LiveStreamsPage({ onPreview, onOpenXuiImport }) {
                       type="button"
                       disabled={orderSaving}
                       onClick={handleSaveStreamsOrder}
-                      className="inline-flex items-center gap-1.5 px-5 py-2 rounded-xl bg-sky-600 hover:bg-sky-500 disabled:opacity-50 text-white text-xs font-bold transition shadow-lg shadow-sky-950/50"
+                      className="inline-flex items-center gap-1.5 px-5 py-2 rounded-lg bg-sky-600 hover:bg-sky-500 disabled:opacity-50 text-white text-xs font-bold transition shadow-lg shadow-sky-950/50"
                     >
                       <Save className="w-4 h-4" />
                       {orderSaving ? 'Guardando...' : 'Guardar Orden de Canales'}
@@ -4669,13 +4677,13 @@ export default function LiveStreamsPage({ onPreview, onOpenXuiImport }) {
               <>
                 {/* Tab 2: Categories Ordering & Inline Rename */}
                 <div className="pt-3 space-y-2 shrink-0">
-                  <div className="p-3 rounded-xl bg-[#090e1a] border border-slate-800 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                  <div className="p-3 rounded-lg bg-[#0b121e] border border-slate-800 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                     <label className="inline-flex items-center gap-2 text-xs text-slate-200 cursor-pointer">
                       <input
                         type="checkbox"
                         checked={packStreamsOnCatSave}
                         onChange={(e) => setPackStreamsOnCatSave(e.target.checked)}
-                        className="rounded accent-indigo-500"
+                        className="rounded accent-emerald-500"
                       />
                       <span>
                         Reagrupar también los <strong>{streams.length} canales</strong> siguiendo este orden de categorías
@@ -4683,12 +4691,12 @@ export default function LiveStreamsPage({ onPreview, onOpenXuiImport }) {
                     </label>
 
                     {packStreamsOnCatSave && (
-                      <label className="inline-flex items-center gap-2 text-xs text-indigo-300 cursor-pointer">
+                      <label className="inline-flex items-center gap-2 text-xs text-emerald-300 cursor-pointer">
                         <input
                           type="checkbox"
                           checked={alphaInsideCatSave}
                           onChange={(e) => setAlphaInsideCatSave(e.target.checked)}
-                          className="rounded accent-indigo-500"
+                          className="rounded accent-emerald-500"
                         />
                         <span>Ordenar A→Z dentro de cada categoría</span>
                       </label>
@@ -4696,7 +4704,7 @@ export default function LiveStreamsPage({ onPreview, onOpenXuiImport }) {
                   </div>
                 </div>
 
-                <div className="my-3 flex-1 overflow-y-auto rounded-xl bg-[#070b13] border border-slate-800 divide-y divide-slate-800/70">
+                <div className="my-3 flex-1 overflow-y-auto rounded-lg bg-[#070b13] border border-slate-800 divide-y divide-slate-800/70">
                   {orderCatsList.length === 0 ? (
                     <div className="p-8 text-center text-xs text-slate-500">
                       No hay categorías en vivo creadas.
@@ -4728,7 +4736,7 @@ export default function LiveStreamsPage({ onPreview, onOpenXuiImport }) {
                           className="flex items-center justify-between gap-2 px-3 py-2.5 text-xs hover:bg-slate-800/40 transition"
                         >
                           <div className="flex items-center gap-2.5 min-w-0 flex-1">
-                            <GripVertical className="w-4 h-4 text-slate-500 hover:text-indigo-300 cursor-grab shrink-0" />
+                            <GripVertical className="w-4 h-4 text-slate-500 hover:text-emerald-300 cursor-grab shrink-0" />
                             <input
                               type="number"
                               min={1}
@@ -4747,7 +4755,7 @@ export default function LiveStreamsPage({ onPreview, onOpenXuiImport }) {
                                   moveCategoryInModal(idx, val - 1);
                                 }
                               }}
-                              className="w-12 px-1.5 py-1 rounded-lg bg-[#0e1526] border border-slate-700 text-center font-mono font-bold text-indigo-300 text-xs shrink-0"
+                              className="w-12 px-1.5 py-1 rounded-lg bg-[#101824] border border-slate-700 text-center font-mono font-bold text-emerald-300 text-xs shrink-0"
                             />
 
                             {editingCatId === cat.id ? (
@@ -4759,13 +4767,13 @@ export default function LiveStreamsPage({ onPreview, onOpenXuiImport }) {
                                   onKeyDown={(e) => {
                                     if (e.key === 'Enter') handleRenameCategoryInline(cat.id);
                                   }}
-                                  className="px-2.5 py-1 rounded-lg bg-[#0e1526] border border-indigo-500 text-white text-xs flex-1 max-w-xs"
+                                  className="px-2.5 py-1 rounded-lg bg-[#101824] border border-emerald-500 text-white text-xs flex-1 max-w-xs"
                                   autoFocus
                                 />
                                 <button
                                   type="button"
                                   onClick={() => handleRenameCategoryInline(cat.id)}
-                                  className="px-2.5 py-1 rounded-lg bg-emerald-600 text-white font-semibold text-[11px]"
+                                  className="px-2.5 py-1 rounded-lg bg-emerald-700 text-white font-semibold text-[11px]"
                                 >
                                   OK
                                 </button>
@@ -4783,14 +4791,14 @@ export default function LiveStreamsPage({ onPreview, onOpenXuiImport }) {
                                 <span className="px-2 py-0.5 rounded-full bg-slate-800 text-slate-400 text-[10px] font-mono">
                                   {countInCat} canales
                                 </span>
-                                <button
+                                <button aria-label="Renombrar categoría"
                                   type="button"
                                   onClick={() => {
                                     setEditingCatId(cat.id);
                                     setEditingCatName(cat.name);
                                   }}
                                   title="Renombrar categoría"
-                                  className="text-slate-500 hover:text-indigo-300 p-1"
+                                  className="text-slate-500 hover:text-emerald-300 p-1"
                                 >
                                   <Edit3 className="w-3 h-3" />
                                 </button>
@@ -4799,38 +4807,38 @@ export default function LiveStreamsPage({ onPreview, onOpenXuiImport }) {
                           </div>
 
                           <div className="flex items-center gap-1 shrink-0">
-                            <button
+                            <button aria-label="Enviar al #1"
                               type="button"
                               disabled={idx === 0}
                               onClick={() => moveCategoryInModal(idx, 0)}
-                              className="p-1.5 rounded-lg bg-slate-800 hover:bg-indigo-600/30 disabled:opacity-30 text-slate-300"
+                              className="p-1.5 rounded-lg bg-slate-800 hover:bg-emerald-600/30 disabled:opacity-30 text-slate-300"
                               title="Enviar al #1"
                             >
                               <ChevronsUp className="w-3.5 h-3.5" />
                             </button>
-                            <button
+                            <button aria-label="Subir"
                               type="button"
                               disabled={idx === 0}
                               onClick={() => moveCategoryInModal(idx, idx - 1)}
-                              className="p-1.5 rounded-lg bg-slate-800 hover:bg-indigo-600/30 disabled:opacity-30 text-slate-300"
+                              className="p-1.5 rounded-lg bg-slate-800 hover:bg-emerald-600/30 disabled:opacity-30 text-slate-300"
                               title="Subir"
                             >
                               <ArrowUp className="w-3.5 h-3.5" />
                             </button>
-                            <button
+                            <button aria-label="Bajar"
                               type="button"
                               disabled={idx === orderCatsList.length - 1}
                               onClick={() => moveCategoryInModal(idx, idx + 1)}
-                              className="p-1.5 rounded-lg bg-slate-800 hover:bg-indigo-600/30 disabled:opacity-30 text-slate-300"
+                              className="p-1.5 rounded-lg bg-slate-800 hover:bg-emerald-600/30 disabled:opacity-30 text-slate-300"
                               title="Bajar"
                             >
                               <ArrowDown className="w-3.5 h-3.5" />
                             </button>
-                            <button
+                            <button aria-label="Enviar al final"
                               type="button"
                               disabled={idx === orderCatsList.length - 1}
                               onClick={() => moveCategoryInModal(idx, orderCatsList.length - 1)}
-                              className="p-1.5 rounded-lg bg-slate-800 hover:bg-indigo-600/30 disabled:opacity-30 text-slate-300"
+                              className="p-1.5 rounded-lg bg-slate-800 hover:bg-emerald-600/30 disabled:opacity-30 text-slate-300"
                               title="Enviar al final"
                             >
                               <ChevronsDown className="w-3.5 h-3.5" />
@@ -4846,7 +4854,7 @@ export default function LiveStreamsPage({ onPreview, onOpenXuiImport }) {
                   <button
                     type="button"
                     onClick={() => setOrderModalOpen(false)}
-                    className="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-semibold"
+                    className="px-4 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-semibold"
                   >
                     Cancelar
                   </button>
@@ -4854,7 +4862,7 @@ export default function LiveStreamsPage({ onPreview, onOpenXuiImport }) {
                     type="button"
                     disabled={orderSaving}
                     onClick={handleSaveCategoriesOrder}
-                    className="inline-flex items-center gap-1.5 px-5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 disabled:opacity-50 text-white text-xs font-bold transition shadow-lg shadow-indigo-950/50"
+                    className="inline-flex items-center gap-1.5 px-5 py-2 rounded-lg bg-emerald-700 hover:bg-emerald-600 disabled:opacity-50 text-white text-xs font-bold transition shadow-lg shadow-emerald-950/50"
                   >
                     <Save className="w-4 h-4" />
                     {orderSaving ? 'Guardando...' : 'Guardar Orden de Categorías'}
@@ -4863,13 +4871,13 @@ export default function LiveStreamsPage({ onPreview, onOpenXuiImport }) {
               </>
             )}
           </div>
-        </div>
+        </AdminOverlay>
       )}
 
       {/* Global Uniform Audio Leveling Modal */}
       {audioModalOpen && (
-        <div className="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
-          <div className="w-full max-w-2xl rounded-2xl bg-[#0e1526] border border-amber-500/40 p-6 space-y-5 max-h-[92vh] overflow-y-auto shadow-2xl">
+        <AdminOverlay onClose={() => setAudioModalOpen(false)} className="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+          <div className="w-full max-w-2xl rounded-lg bg-[#101824] border border-amber-500/40 p-6 space-y-5 max-h-[92vh] overflow-y-auto shadow-2xl">
             <div className="flex items-center justify-between border-b border-slate-800 pb-3">
               <div>
                 <h3 className="text-base font-bold text-white flex items-center gap-2">
@@ -4889,14 +4897,14 @@ export default function LiveStreamsPage({ onPreview, onOpenXuiImport }) {
             </div>
 
             {audioNotice && (
-              <div className="p-3 rounded-xl bg-amber-500/15 border border-amber-400/40 text-xs text-amber-100 font-medium">
+              <div className="p-3 rounded-lg bg-amber-500/15 border border-amber-400/40 text-xs text-amber-100 font-medium">
                 {audioNotice}
               </div>
             )}
 
             {/* Master Switch Card */}
             <div
-              className={`p-4 rounded-xl border flex flex-col sm:flex-row sm:items-center justify-between gap-3 ${
+              className={`p-4 rounded-lg border flex flex-col sm:flex-row sm:items-center justify-between gap-3 ${
                 audioConfig.enabled
                   ? 'bg-amber-500/15 border-amber-400/50'
                   : 'bg-[#090e1a] border-slate-700'
@@ -4924,7 +4932,7 @@ export default function LiveStreamsPage({ onPreview, onOpenXuiImport }) {
                 type="button"
                 disabled={audioSaving}
                 onClick={() => handleSaveAudioLeveling(!audioConfig.enabled)}
-                className={`px-4 py-2.5 rounded-xl text-xs font-bold shrink-0 transition shadow-lg ${
+                className={`px-4 py-2.5 rounded-lg text-xs font-bold shrink-0 transition shadow-lg ${
                   audioConfig.enabled
                     ? 'bg-slate-800 hover:bg-rose-600/30 text-rose-300 border border-rose-500/40'
                     : 'bg-amber-400 hover:bg-amber-300 text-slate-950'
@@ -4945,7 +4953,7 @@ export default function LiveStreamsPage({ onPreview, onOpenXuiImport }) {
                 <select
                   value={audioConfig.preset}
                   onChange={(e) => setAudioConfig({ ...audioConfig, preset: e.target.value })}
-                  className="w-full px-3 py-2.5 rounded-xl bg-[#090e1a] border border-slate-700 text-xs text-white"
+                  className="w-full px-3 py-2.5 rounded-lg bg-[#0b121e] border border-slate-700 text-xs text-white"
                 >
                   <option value="standard">
                     📺 Estándar TV Equilibrado (-13 dB RMS • Recomendado)
@@ -4966,7 +4974,7 @@ export default function LiveStreamsPage({ onPreview, onOpenXuiImport }) {
                 <select
                   value={audioConfig.bitrate}
                   onChange={(e) => setAudioConfig({ ...audioConfig, bitrate: e.target.value })}
-                  className="w-full px-3 py-2.5 rounded-xl bg-[#090e1a] border border-slate-700 text-xs text-white"
+                  className="w-full px-3 py-2.5 rounded-lg bg-[#0b121e] border border-slate-700 text-xs text-white"
                 >
                   <option value="96k">96 kbps AAC Estéreo (Ahorro)</option>
                   <option value="128k">128 kbps AAC Estéreo (Recomendado TV)</option>
@@ -4977,7 +4985,7 @@ export default function LiveStreamsPage({ onPreview, onOpenXuiImport }) {
             </div>
 
             {/* Direct-mode protection */}
-            <div className="p-3.5 rounded-xl bg-[#090e1a] border border-slate-800 space-y-1.5">
+            <div className="p-3.5 rounded-lg bg-[#0b121e] border border-slate-800 space-y-1.5">
               <label className="inline-flex items-start gap-2.5 text-xs text-slate-200 cursor-pointer">
                 <input
                   type="checkbox"
@@ -4998,7 +5006,7 @@ export default function LiveStreamsPage({ onPreview, onOpenXuiImport }) {
             </div>
 
             {/* Filter Preview */}
-            <div className="p-3 rounded-xl bg-[#070b13] border border-slate-800 text-[11px] font-mono text-emerald-300 break-all">
+            <div className="p-3 rounded-lg bg-[#070b13] border border-slate-800 text-[11px] font-mono text-emerald-300 break-all">
               FFmpeg Audio Pipeline: -af &quot;aresample=async=1:first_pts=0,dynaudnorm=
               {audioConfig.preset === 'voice'
                 ? 'f=150:g=11:p=0.93:m=14:r=0.26:n=1:b=1'
@@ -5012,7 +5020,7 @@ export default function LiveStreamsPage({ onPreview, onOpenXuiImport }) {
               <button
                 type="button"
                 onClick={() => setAudioModalOpen(false)}
-                className="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-semibold"
+                className="px-4 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-semibold"
               >
                 Cerrar
               </button>
@@ -5020,14 +5028,14 @@ export default function LiveStreamsPage({ onPreview, onOpenXuiImport }) {
                 type="button"
                 disabled={audioSaving}
                 onClick={() => handleSaveAudioLeveling(true)}
-                className="inline-flex items-center gap-1.5 px-5 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 disabled:opacity-50 text-slate-950 text-xs font-bold transition shadow-lg shadow-amber-950/40"
+                className="inline-flex items-center gap-1.5 px-5 py-2 rounded-lg bg-amber-500 hover:bg-amber-400 disabled:opacity-50 text-slate-950 text-xs font-bold transition shadow-lg shadow-amber-950/40"
               >
                 <Save className="w-4 h-4" />
                 {audioSaving ? 'Aplicando...' : 'Guardar y Aplicar Audio Igual'}
               </button>
             </div>
           </div>
-        </div>
+        </AdminOverlay>
       )}
     </div>
   );

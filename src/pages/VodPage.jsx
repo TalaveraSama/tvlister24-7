@@ -1,3 +1,4 @@
+import AdminOverlay from '../components/AdminOverlay.jsx';
 import React, { useEffect, useRef, useState } from 'react';
 import {
   Film,
@@ -34,6 +35,7 @@ import {
   AlertTriangle
 } from 'lucide-react';
 import { apiFetch } from '../lib/api.js';
+import { PageHeading, SummaryStrip } from '../components/AdminWorkspace.jsx';
 import {
   VOD_PAGE_SIZES,
   readVodPageSize,
@@ -81,13 +83,13 @@ function VodPager({ page, pageSize, total, unit, onPage, onPageSize }) {
   const { from, to, page: current, totalPages } = pageRange(page, pageSize, total);
 
   return (
-    <div className="flex flex-col gap-2 rounded-2xl border border-slate-800/80 bg-[#0e1526] px-4 py-3 text-[11px] text-slate-400 sm:flex-row sm:items-center sm:justify-between">
+    <div className="flex flex-col gap-2 rounded-lg border border-slate-800/80 bg-[#101824] px-4 py-3 text-[11px] text-slate-400 sm:flex-row sm:items-center sm:justify-between">
       <div className="flex flex-wrap items-center gap-2">
         <span className="text-slate-500">Mostrar</span>
         <select
           value={pageSize}
           onChange={(e) => onPageSize(Number(e.target.value))}
-          className="rounded-lg border border-slate-700/80 bg-[#090e1a] px-2 py-1 font-mono text-[11px] text-slate-200 focus:border-indigo-500 focus:outline-none"
+          className="rounded-lg border border-slate-700/80 bg-[#0b121e] px-2 py-1 font-mono text-[11px] text-slate-200 focus:border-emerald-500 focus:outline-none"
           title="Cuántas carátulas por página"
         >
           {VOD_PAGE_SIZES.map((n) => (
@@ -108,7 +110,7 @@ function VodPager({ page, pageSize, total, unit, onPage, onPageSize }) {
       </div>
 
       <div className="flex items-center gap-1">
-        <button
+        <button aria-label="Primera página"
           type="button"
           onClick={() => onPage(1)}
           disabled={current <= 1}
@@ -117,7 +119,7 @@ function VodPager({ page, pageSize, total, unit, onPage, onPageSize }) {
         >
           <ChevronsLeft className="w-3.5 h-3.5" />
         </button>
-        <button
+        <button aria-label="Página anterior"
           type="button"
           onClick={() => onPage(current - 1)}
           disabled={current <= 1}
@@ -135,7 +137,7 @@ function VodPager({ page, pageSize, total, unit, onPage, onPageSize }) {
               onClick={() => onPage(item)}
               className={`inline-flex h-7 min-w-[28px] items-center justify-center rounded-lg border px-1.5 font-mono text-[11px] transition ${
                 item === current
-                  ? 'border-indigo-500/60 bg-indigo-600 text-white'
+                  ? 'border-emerald-500/60 bg-emerald-600 text-white'
                   : 'border-slate-700/70 bg-slate-800/60 text-slate-300 hover:text-white'
               }`}
             >
@@ -148,7 +150,7 @@ function VodPager({ page, pageSize, total, unit, onPage, onPageSize }) {
           )
         )}
 
-        <button
+        <button aria-label="Página siguiente"
           type="button"
           onClick={() => onPage(current + 1)}
           disabled={current >= totalPages}
@@ -157,7 +159,7 @@ function VodPager({ page, pageSize, total, unit, onPage, onPageSize }) {
         >
           <ChevronRight className="w-3.5 h-3.5" />
         </button>
-        <button
+        <button aria-label="Última página"
           type="button"
           onClick={() => onPage(totalPages)}
           disabled={current >= totalPages}
@@ -1282,15 +1284,20 @@ export default function VodPage({ onPreview }) {
   };
 
   return (
-    <div className="space-y-5">
+    <div className="xui-workspace space-y-5">
+      <PageHeading eyebrow="Contenido / Biblioteca" title="Películas y series"
+        description="Organiza tu catálogo bajo demanda, sus metadatos y las fuentes de sincronización.">
+        <SummaryStrip items={[{ label: 'Películas en catálogo', value: items.length }, { label: 'Series registradas', value: seriesList.length }, { label: 'Coincidencias', value: subTab === 'movies' ? filteredMovies.length : filteredSeries.length, tone: 'success' }]} />
+      </PageHeading>
       {/* Header Toolbar */}
-      <div className="flex flex-wrap items-center justify-between gap-3 bg-[#0e1526] p-4 rounded-2xl border border-slate-800/80">
+      <div className="xui-card flex flex-wrap items-center justify-between gap-3 p-4">
         <div className="flex flex-wrap items-center gap-2">
           <button
+            aria-pressed={subTab === 'movies'}
             onClick={() => setSubTab('movies')}
-            className={`inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-semibold transition ${
+            className={`inline-flex items-center gap-2 px-4 py-2 rounded-lg text-xs font-semibold transition ${
               subTab === 'movies'
-                ? 'bg-indigo-600 text-white shadow'
+                ? 'bg-emerald-400 text-emerald-950'
                 : 'bg-[#090e1a] text-slate-400 hover:text-white border border-slate-800'
             }`}
           >
@@ -1298,10 +1305,11 @@ export default function VodPage({ onPreview }) {
             Películas VOD ({items.length})
           </button>
           <button
+            aria-pressed={subTab === 'series'}
             onClick={() => setSubTab('series')}
-            className={`inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-semibold transition ${
+            className={`inline-flex items-center gap-2 px-4 py-2 rounded-lg text-xs font-semibold transition ${
               subTab === 'series'
-                ? 'bg-violet-600 text-white shadow'
+                ? 'bg-emerald-400 text-emerald-950'
                 : 'bg-[#090e1a] text-slate-400 hover:text-white border border-slate-800'
             }`}
           >
@@ -1314,9 +1322,10 @@ export default function VodPage({ onPreview }) {
             <input
               type="text"
               value={searchFilter}
+              aria-label="Buscar películas o series por título o género"
               onChange={(e) => setSearchFilter(e.target.value)}
               placeholder="Buscar título o género..."
-              className="pl-8 pr-3 py-1.5 rounded-xl bg-[#090e1a] border border-slate-800 text-xs text-white placeholder-slate-500 w-48 focus:outline-none focus:border-indigo-500"
+              className="pl-8 pr-3 py-1.5 rounded-lg bg-[#0b121e] border border-slate-800 text-xs text-white placeholder-slate-500 w-48 focus:outline-none focus:border-emerald-500"
             />
           </div>
         </div>
@@ -1328,15 +1337,15 @@ export default function VodPage({ onPreview }) {
               setPreviewScan(null);
               setFolderModalOpen(true);
             }}
-            className="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-emerald-600/20 hover:bg-emerald-600 text-emerald-300 hover:text-white border border-emerald-500/30 text-xs font-semibold transition"
+            className="inline-flex items-center gap-2 px-3.5 py-2 rounded-lg bg-emerald-600/20 hover:bg-emerald-700 text-emerald-300 hover:text-white border border-emerald-500/30 text-xs font-semibold transition"
           >
             <FolderSync className="w-4 h-4" />
             Sincronizar Carpeta ({watchFolders.length})
           </button>
 
-          <button
+          <button aria-label="Importar películas y series desde Jellyfin creando enlaces simbólicos (como el «Create Symlink» de XUI.one)"
             onClick={openJellyfinModal}
-            className="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-sky-500/15 hover:bg-sky-500/30 text-sky-300 border border-sky-500/30 text-xs font-semibold transition"
+            className="inline-flex items-center gap-2 px-3.5 py-2 rounded-lg bg-sky-500/15 hover:bg-sky-500/30 text-sky-300 border border-sky-500/30 text-xs font-semibold transition"
             title="Importar películas y series desde Jellyfin creando enlaces simbólicos (como el «Create Symlink» de XUI.one)"
           >
             <Server className="w-4 h-4" />
@@ -1352,7 +1361,7 @@ export default function VodPage({ onPreview }) {
               setTmdbMsg(null);
               setTmdbModalOpen(true);
             }}
-            className="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-amber-500/15 hover:bg-amber-500/30 text-amber-300 border border-amber-500/30 text-xs font-semibold transition"
+            className="inline-flex items-center gap-2 px-3.5 py-2 rounded-lg bg-amber-500/15 hover:bg-amber-500/30 text-amber-300 border border-amber-500/30 text-xs font-semibold transition"
           >
             <Sparkles className="w-4 h-4" />
             TMDB Carátulas
@@ -1365,7 +1374,7 @@ export default function VodPage({ onPreview }) {
           {subTab === 'movies' ? (
             <button
               onClick={openCreate}
-              className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold transition"
+              className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-emerald-700 hover:bg-emerald-600 text-white text-xs font-semibold transition"
             >
               <Plus className="w-4 h-4" />
               Agregar Película VOD
@@ -1373,7 +1382,7 @@ export default function VodPage({ onPreview }) {
           ) : (
             <button
               onClick={openCreateSeries}
-              className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-violet-600 hover:bg-violet-500 text-white text-xs font-semibold transition"
+              className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-violet-600 hover:bg-violet-500 text-white text-xs font-semibold transition"
             >
               <Plus className="w-4 h-4" />
               Crear Nueva Serie
@@ -1386,7 +1395,7 @@ export default function VodPage({ onPreview }) {
       {subTab === 'movies' && (
         <div ref={listTopRef} className="scroll-mt-24 space-y-4">
           {filteredMovies.length === 0 ? (
-            <div className="rounded-2xl border border-slate-800/80 bg-[#0e1526] px-6 py-16 text-center">
+            <div className="rounded-lg border border-slate-800/80 bg-[#101824] px-6 py-16 text-center">
               <Film className="mx-auto mb-3 h-9 w-9 text-slate-700" />
               <p className="text-sm font-semibold text-slate-300">
                 {items.length === 0 ? 'Todavía no hay películas' : 'Ninguna película coincide con la búsqueda'}
@@ -1410,7 +1419,7 @@ export default function VodPage({ onPreview }) {
             {pagedMovies.map((v) => (
               <div
                 key={v.id}
-                className="rounded-2xl bg-[#0e1526] border border-slate-800/80 overflow-hidden flex flex-col justify-between group"
+                className="rounded-lg bg-[#101824] border border-slate-800/80 overflow-hidden flex flex-col justify-between group"
               >
                 <div>
                   <div className="aspect-[2/3] bg-slate-900 relative overflow-hidden">
@@ -1430,7 +1439,7 @@ export default function VodPage({ onPreview }) {
                     <div className="absolute top-2.5 right-2.5 px-2 py-0.5 rounded bg-black/80 text-amber-300 text-xs font-bold flex items-center gap-1">
                       <Star className="w-3 h-3 fill-amber-300" /> {v.rating}
                     </div>
-                    <div className="absolute bottom-2.5 left-2.5 px-2 py-0.5 rounded bg-indigo-600/90 text-white text-[10px] font-bold uppercase">
+                    <div className="absolute bottom-2.5 left-2.5 px-2 py-0.5 rounded bg-emerald-600/90 text-white text-[10px] font-bold uppercase">
                       {v.container_ext} • {v.release_year}
                     </div>
                     <div className="absolute top-2.5 left-2.5 flex flex-col items-start gap-1">
@@ -1454,19 +1463,19 @@ export default function VodPage({ onPreview }) {
 
                   <div className="p-3.5">
                     <h3 className="font-bold text-white text-sm truncate" title={v.title}>{v.title}</h3>
-                    <div className="text-[11px] text-indigo-300 mt-0.5 truncate">
+                    <div className="text-[11px] text-emerald-300 mt-0.5 truncate">
                       {v.category_name || 'Películas'} • {v.genre}
                     </div>
                     <p className="text-xs text-slate-400 mt-1.5 line-clamp-2">{v.plot}</p>
                   </div>
                 </div>
 
-                <div className="px-3.5 py-2.5 bg-[#090e1a] border-t border-slate-800/80 flex items-center justify-between text-xs">
+                <div className="px-3.5 py-2.5 bg-[#0b121e] border-t border-slate-800/80 flex items-center justify-between text-xs">
                   <span className="text-slate-400 flex items-center gap-1">
                     <Clock className="w-3.5 h-3.5" /> {Math.round((v.duration_sec || 5400) / 60)} min
                   </span>
                   <div className="flex items-center gap-1.5">
-                    <button
+                    <button aria-label="Reproducir VOD"
                       onClick={() =>
                         onPreview({
                           id: v.id,
@@ -1475,13 +1484,13 @@ export default function VodPage({ onPreview }) {
                           url: v.source_url
                         })
                       }
-                      className="p-1.5 rounded-lg bg-indigo-600/25 hover:bg-indigo-600 text-indigo-300 hover:text-white transition"
+                      className="p-1.5 rounded-lg bg-emerald-600/25 hover:bg-emerald-700 text-emerald-300 hover:text-white transition"
                       title="Reproducir VOD"
                     >
                       <Play className="w-3.5 h-3.5" />
                     </button>
                     {v.source_url?.startsWith('/') && !v.symlink_path && (
-                      <button
+                      <button aria-label="Crear symlink en la carpeta VOD (como XUI.one)"
                         onClick={() => createSymlinkForItem(v.id)}
                         className="p-1.5 rounded-lg bg-sky-500/15 hover:bg-sky-500/30 text-sky-300"
                         title="Crear symlink en la carpeta VOD (como XUI.one)"
@@ -1489,14 +1498,14 @@ export default function VodPage({ onPreview }) {
                         <Link2 className="w-3.5 h-3.5" />
                       </button>
                     )}
-                    <button
+                    <button aria-label="Editar / Buscar TMDB"
                       onClick={() => openEdit(v)}
                       className="p-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300"
                       title="Editar / Buscar TMDB"
                     >
                       <Edit3 className="w-3.5 h-3.5" />
                     </button>
-                    <button
+                    <button aria-label="Eliminar"
                       onClick={() => handleDelete(v.id)}
                       className="p-1.5 rounded-lg bg-rose-500/15 hover:bg-rose-500/30 text-rose-300"
                       title="Eliminar"
@@ -1527,7 +1536,7 @@ export default function VodPage({ onPreview }) {
       {subTab === 'series' && (
         <div ref={listTopRef} className="scroll-mt-24 space-y-4">
           {filteredSeries.length === 0 ? (
-            <div className="rounded-2xl border border-slate-800/80 bg-[#0e1526] px-6 py-16 text-center">
+            <div className="rounded-lg border border-slate-800/80 bg-[#101824] px-6 py-16 text-center">
               <Tv className="mx-auto mb-3 h-9 w-9 text-slate-700" />
               <p className="text-sm font-semibold text-slate-300">
                 {seriesList.length === 0 ? 'Todavía no hay series' : 'Ninguna serie coincide con la búsqueda'}
@@ -1554,7 +1563,7 @@ export default function VodPage({ onPreview }) {
               return (
                 <div
                   key={sr.id}
-                  className="rounded-2xl bg-[#0e1526] border border-slate-800/80 overflow-hidden flex flex-col justify-between group"
+                  className="rounded-lg bg-[#101824] border border-slate-800/80 overflow-hidden flex flex-col justify-between group"
                 >
                   <div>
                     <div className="aspect-[2/3] bg-slate-900 relative overflow-hidden">
@@ -1587,7 +1596,7 @@ export default function VodPage({ onPreview }) {
                     </div>
                   </div>
 
-                  <div className="px-4 py-3 bg-[#090e1a] border-t border-slate-800/80 flex items-center justify-between text-xs">
+                  <div className="px-4 py-3 bg-[#0b121e] border-t border-slate-800/80 flex items-center justify-between text-xs">
                     <button
                       onClick={() => {
                         setEpisodesModalSeries(sr);
@@ -1644,9 +1653,9 @@ export default function VodPage({ onPreview }) {
       {/* ==================== MODAL: SINCRONIZAR CARPETA LOCAL (WATCH FOLDER) ==================== */}
       {/* ==================== JELLYFIN (VOD + SERIES CON SYMLINK) ==================== */}
       {jellyfinModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-4">
-          <div className="w-full max-w-3xl rounded-2xl bg-[#0e1526] border border-slate-800 overflow-hidden shadow-2xl">
-            <div className="px-5 py-4 bg-[#131c31] border-b border-slate-800 flex items-center justify-between">
+        <AdminOverlay onClose={() => setJellyfinModalOpen(false)} className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-4">
+          <div className="w-full max-w-3xl rounded-lg bg-[#101824] border border-slate-800 overflow-hidden shadow-2xl">
+            <div className="px-5 py-4 bg-[#141e2c] border-b border-slate-800 flex items-center justify-between">
               <div>
                 <h3 className="text-sm font-bold text-white flex items-center gap-2">
                   <Server className="w-4 h-4 text-sky-400" /> Jellyfin — películas y series
@@ -1663,7 +1672,7 @@ export default function VodPage({ onPreview }) {
 
             <div className="p-5 space-y-4 max-h-[75vh] overflow-y-auto text-xs">
               {/* Conexión */}
-              <div className="p-3 rounded-xl bg-[#090e1a] border border-slate-800 space-y-3">
+              <div className="p-3 rounded-lg bg-[#0b121e] border border-slate-800 space-y-3">
                 <div className="flex items-center gap-2">
                   <PlugZap className="w-4 h-4 text-sky-400" />
                   <span className="font-semibold text-white">Conexión con Jellyfin</span>
@@ -1683,22 +1692,22 @@ export default function VodPage({ onPreview }) {
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   <label className="space-y-1">
                     <span className="text-slate-400">URL del servidor</span>
-                    <input
+                    <input aria-label="http://192.168.1.20:8096"
                       value={jellyfinForm.url}
                       onChange={(e) => setJellyfinForm({ ...jellyfinForm, url: e.target.value })}
                       placeholder="http://192.168.1.20:8096"
-                      className="w-full px-3 py-2 rounded-lg bg-[#0e1526] border border-slate-800 text-white font-mono"
+                      className="w-full px-3 py-2 rounded-lg bg-[#101824] border border-slate-800 text-white font-mono"
                     />
                   </label>
                   <label className="space-y-1">
                     <span className="text-slate-400">
                       API Key {jellyfinCfg.apiKeyMasked ? '(vacío = mantener la guardada)' : ''}
                     </span>
-                    <input
+                    <input aria-label="Panel de Jellyfin → Administración → API Keys"
                       value={jellyfinForm.apiKey}
                       onChange={(e) => setJellyfinForm({ ...jellyfinForm, apiKey: e.target.value })}
                       placeholder="Panel de Jellyfin → Administración → API Keys"
-                      className="w-full px-3 py-2 rounded-lg bg-[#0e1526] border border-slate-800 text-white font-mono"
+                      className="w-full px-3 py-2 rounded-lg bg-[#101824] border border-slate-800 text-white font-mono"
                     />
                   </label>
                 </div>
@@ -1722,18 +1731,18 @@ export default function VodPage({ onPreview }) {
               </div>
 
               {/* Carpetas y rutas */}
-              <div className="p-3 rounded-xl bg-[#090e1a] border border-slate-800 space-y-3">
+              <div className="p-3 rounded-lg bg-[#0b121e] border border-slate-800 space-y-3">
                 <div className="flex items-center gap-2">
                   <HardDrive className="w-4 h-4 text-emerald-400" />
                   <span className="font-semibold text-white">Carpeta de enlaces y rutas</span>
                 </div>
                 <label className="space-y-1 block">
                   <span className="text-slate-400">Carpeta VOD donde se crean los symlinks</span>
-                  <input
+                  <input aria-label="/opt/tvlister24-7/vod"
                     value={jellyfinForm.symlinkDir}
                     onChange={(e) => setJellyfinForm({ ...jellyfinForm, symlinkDir: e.target.value })}
                     placeholder="/opt/tvlister24-7/vod"
-                    className="w-full px-3 py-2 rounded-lg bg-[#0e1526] border border-slate-800 text-white font-mono"
+                    className="w-full px-3 py-2 rounded-lg bg-[#101824] border border-slate-800 text-white font-mono"
                   />
                 </label>
                 <label className="space-y-1 block">
@@ -1745,7 +1754,7 @@ export default function VodPage({ onPreview }) {
                     onChange={(e) => setJellyfinForm({ ...jellyfinForm, pathMapText: e.target.value })}
                     rows={3}
                     placeholder={"/media/peliculas => /mnt/peliculas\n/media/series => /mnt/series"}
-                    className="w-full px-3 py-2 rounded-lg bg-[#0e1526] border border-slate-800 text-white font-mono"
+                    className="w-full px-3 py-2 rounded-lg bg-[#101824] border border-slate-800 text-white font-mono"
                   />
                 </label>
                 <p className="text-[10px] text-slate-500">
@@ -1756,11 +1765,11 @@ export default function VodPage({ onPreview }) {
                   <span className="text-slate-400">
                     Carpeta real de los vídeos en este servidor (opcional, para la búsqueda automática)
                   </span>
-                  <input
+                  <input aria-label="/home/xui/media"
                     value={jellyfinForm.searchRoot}
                     onChange={(e) => setJellyfinForm({ ...jellyfinForm, searchRoot: e.target.value })}
                     placeholder="/home/xui/media"
-                    className="w-full px-3 py-2 rounded-lg bg-[#0e1526] border border-slate-800 text-white font-mono"
+                    className="w-full px-3 py-2 rounded-lg bg-[#101824] border border-slate-800 text-white font-mono"
                   />
                   <span className="text-[10px] text-slate-500 block">
                     Si sabes dónde están los archivos, ponlo aquí y pulsa «Buscar la carpeta real»: es instantáneo. Si lo
@@ -1770,7 +1779,7 @@ export default function VodPage({ onPreview }) {
               </div>
 
               {/* Disco de Jellyfin montado en este servidor */}
-              <div className="p-3 rounded-xl bg-[#090e1a] border border-slate-800 space-y-3">
+              <div className="p-3 rounded-lg bg-[#0b121e] border border-slate-800 space-y-3">
                 <div className="flex items-center gap-2">
                   <Network className="w-4 h-4 text-violet-400" />
                   <span className="font-semibold text-white">Disco de Jellyfin en este servidor (NFS / SMB)</span>
@@ -1805,7 +1814,7 @@ export default function VodPage({ onPreview }) {
                 )}
 
                 {jfMount?.configured && (
-                  <div className="p-2 rounded-lg bg-[#0e1526] border border-slate-800 space-y-1">
+                  <div className="p-2 rounded-lg bg-[#101824] border border-slate-800 space-y-1">
                     <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[10px] text-slate-400">
                       <span className="font-mono text-slate-200">{jfMount.source}</span>
                       <span>
@@ -1848,7 +1857,7 @@ export default function VodPage({ onPreview }) {
                     <select
                       value={jfMountForm.protocol}
                       onChange={(e) => setJfMountForm({ ...jfMountForm, protocol: e.target.value })}
-                      className="w-full px-3 py-2 rounded-lg bg-[#0e1526] border border-slate-800 text-white"
+                      className="w-full px-3 py-2 rounded-lg bg-[#101824] border border-slate-800 text-white"
                     >
                       <option value="nfs">NFS (Linux / Synology / unRAID)</option>
                       <option value="smb">SMB / CIFS (Windows, NAS)</option>
@@ -1856,11 +1865,11 @@ export default function VodPage({ onPreview }) {
                   </label>
                   <label className="space-y-1">
                     <span className="text-slate-400">Host</span>
-                    <input
+                    <input aria-label="192.168.1.50"
                       value={jfMountForm.host}
                       onChange={(e) => setJfMountForm({ ...jfMountForm, host: e.target.value })}
                       placeholder="192.168.1.50"
-                      className="w-full px-3 py-2 rounded-lg bg-[#0e1526] border border-slate-800 text-white font-mono"
+                      className="w-full px-3 py-2 rounded-lg bg-[#101824] border border-slate-800 text-white font-mono"
                     />
                   </label>
                   <label className="space-y-1">
@@ -1871,7 +1880,7 @@ export default function VodPage({ onPreview }) {
                       value={jfMountForm.remotePath}
                       onChange={(e) => setJfMountForm({ ...jfMountForm, remotePath: e.target.value })}
                       placeholder={jfMountForm.protocol === 'nfs' ? '/mnt/Storage1/movie' : 'jellyfin'}
-                      className="w-full px-3 py-2 rounded-lg bg-[#0e1526] border border-slate-800 text-white font-mono"
+                      className="w-full px-3 py-2 rounded-lg bg-[#101824] border border-slate-800 text-white font-mono"
                     />
                   </label>
                 </div>
@@ -1894,7 +1903,7 @@ export default function VodPage({ onPreview }) {
                     {jfExports?.exports?.length > 0 && (
                       <div className="flex flex-wrap gap-1.5 pt-1">
                         {jfExports.exports.map((ex) => (
-                          <button
+                          <button aria-label={ex.clients ? `Clientes permitidos: ${ex.clients}` : 'Sin restricción de cliente'}
                             key={ex.path}
                             onClick={() => setJfMountForm({ ...jfMountForm, remotePath: ex.path })}
                             className={`px-2 py-1 rounded-lg border font-mono text-[10px] ${
@@ -1919,17 +1928,17 @@ export default function VodPage({ onPreview }) {
                       <input
                         value={jfMountForm.user}
                         onChange={(e) => setJfMountForm({ ...jfMountForm, user: e.target.value })}
-                        className="w-full px-3 py-2 rounded-lg bg-[#0e1526] border border-slate-800 text-white font-mono"
+                        className="w-full px-3 py-2 rounded-lg bg-[#101824] border border-slate-800 text-white font-mono"
                       />
                     </label>
                     <label className="space-y-1">
                       <span className="text-slate-400">Contraseña</span>
-                      <input
+                      <input aria-label="se guarda en un archivo 600, nunca en /etc/fstab"
                         type="password"
                         value={jfMountForm.password}
                         onChange={(e) => setJfMountForm({ ...jfMountForm, password: e.target.value })}
                         placeholder="se guarda en un archivo 600, nunca en /etc/fstab"
-                        className="w-full px-3 py-2 rounded-lg bg-[#0e1526] border border-slate-800 text-white font-mono"
+                        className="w-full px-3 py-2 rounded-lg bg-[#101824] border border-slate-800 text-white font-mono"
                       />
                     </label>
                   </div>
@@ -1937,16 +1946,16 @@ export default function VodPage({ onPreview }) {
 
                 <label className="space-y-1 block">
                   <span className="text-slate-400">Punto de montaje (vacío = automático)</span>
-                  <input
+                  <input aria-label="/mnt/jellyfin-192.168.1.50"
                     value={jfMountForm.mountPoint}
                     onChange={(e) => setJfMountForm({ ...jfMountForm, mountPoint: e.target.value })}
                     placeholder="/mnt/jellyfin-192.168.1.50"
-                    className="w-full px-3 py-2 rounded-lg bg-[#0e1526] border border-slate-800 text-white font-mono"
+                    className="w-full px-3 py-2 rounded-lg bg-[#101824] border border-slate-800 text-white font-mono"
                   />
                 </label>
 
                 <details
-                  className="rounded-lg bg-[#0e1526] border border-slate-800 px-3 py-2"
+                  className="rounded-lg bg-[#101824] border border-slate-800 px-3 py-2"
                   onToggle={(e) => {
                     if (e.currentTarget.open && !jfRecipe) loadJfRecipe();
                   }}
@@ -1971,7 +1980,7 @@ export default function VodPage({ onPreview }) {
                         <span className="flex flex-wrap items-center gap-1 text-[10px] text-slate-500">
                           IP del panel:
                           {jfRecipeAddrs.map((a) => (
-                            <button
+                            <button aria-label={a.name}
                               key={a.address}
                               onClick={() => loadJfRecipe(a.address)}
                               className={`px-1.5 py-0.5 rounded font-mono border ${
@@ -1997,7 +2006,7 @@ export default function VodPage({ onPreview }) {
                   <button
                     onClick={doJfMount}
                     disabled={Boolean(jfMountBusy) || !jfMountForm.host || !jfMountForm.remotePath}
-                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-emerald-500/20 hover:bg-emerald-500/30 text-emerald-200 font-semibold disabled:opacity-50"
+                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-emerald-500/20 hover:bg-emerald-600/30 text-emerald-200 font-semibold disabled:opacity-50"
                   >
                     <HardDrive className="w-3.5 h-3.5" />
                     {jfMountBusy === 'mount' ? 'Montando…' : 'Montar y usar Create Symlink'}
@@ -2019,7 +2028,7 @@ export default function VodPage({ onPreview }) {
               </div>
 
               {/* Bibliotecas */}
-              <div className="p-3 rounded-xl bg-[#090e1a] border border-slate-800 space-y-2">
+              <div className="p-3 rounded-lg bg-[#0b121e] border border-slate-800 space-y-2">
                 <div className="flex items-center justify-between">
                   <span className="font-semibold text-white">Bibliotecas de Jellyfin</span>
                   <button onClick={loadJellyfinLibraries} className="text-slate-400 hover:text-white">
@@ -2069,7 +2078,7 @@ export default function VodPage({ onPreview }) {
               </div>
 
               {/* Opciones */}
-              <div className="p-3 rounded-xl bg-[#090e1a] border border-slate-800 space-y-3">
+              <div className="p-3 rounded-lg bg-[#0b121e] border border-slate-800 space-y-3">
                 <span className="font-semibold text-white">Qué importar</span>
                 <div className="flex flex-wrap items-center gap-2">
                   {[
@@ -2166,7 +2175,7 @@ export default function VodPage({ onPreview }) {
 
               {jellyfinMsg && (
                 <div
-                  className={`p-3 rounded-xl border text-[11px] ${
+                  className={`p-3 rounded-lg border text-[11px] ${
                     jellyfinMsg.ok
                       ? 'bg-emerald-500/10 border-emerald-500/30 text-emerald-200'
                       : 'bg-rose-500/10 border-rose-500/30 text-rose-200'
@@ -2177,7 +2186,7 @@ export default function VodPage({ onPreview }) {
               )}
 
               {jellyfinPreview && (
-                <div className="p-3 rounded-xl bg-[#090e1a] border border-slate-800 space-y-2">
+                <div className="p-3 rounded-lg bg-[#0b121e] border border-slate-800 space-y-2">
                   <div className="flex flex-wrap items-center gap-3 text-slate-300">
                     <span>
                       <span className="text-white font-bold">{jellyfinPreview.movies}</span> películas
@@ -2278,7 +2287,7 @@ export default function VodPage({ onPreview }) {
                         {jellyfinDetect?.mapping?.length > 0 && (
                           <button
                             onClick={() => detectJellyfinPaths(true)}
-                            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-emerald-500/20 hover:bg-emerald-500/30 text-emerald-200 font-semibold border border-emerald-500/30"
+                            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-emerald-500/20 hover:bg-emerald-600/30 text-emerald-200 font-semibold border border-emerald-500/30"
                           >
                             <Check className="w-3.5 h-3.5" /> Aplicar y guardar
                           </button>
@@ -2315,7 +2324,7 @@ export default function VodPage({ onPreview }) {
               )}
             </div>
 
-            <div className="px-5 py-3 bg-[#131c31] border-t border-slate-800 flex flex-wrap items-center justify-between gap-2">
+            <div className="px-5 py-3 bg-[#141e2c] border-t border-slate-800 flex flex-wrap items-center justify-between gap-2">
               <p className="text-[10px] text-slate-500 max-w-md">
                 Los enlaces apuntan al archivo original: si mueves o borras el archivo, el episodio o la película deja
                 de verse. Se puede rehacer con <span className="font-mono">tvlister-admin jellyfin symlinks</span>.
@@ -2338,13 +2347,13 @@ export default function VodPage({ onPreview }) {
               </div>
             </div>
           </div>
-        </div>
+        </AdminOverlay>
       )}
 
       {folderModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-4">
-          <div className="w-full max-w-3xl rounded-2xl bg-[#0e1526] border border-slate-800 overflow-hidden">
-            <div className="px-5 py-4 bg-[#131c31] border-b border-slate-800 flex items-center justify-between">
+        <AdminOverlay onClose={() => setFolderModalOpen(false)} className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-4">
+          <div className="w-full max-w-3xl rounded-lg bg-[#101824] border border-slate-800 overflow-hidden">
+            <div className="px-5 py-4 bg-[#141e2c] border-b border-slate-800 flex items-center justify-between">
               <div className="flex items-center gap-2.5">
                 <FolderSync className="w-5 h-5 text-emerald-400" />
                 <div>
@@ -2364,7 +2373,7 @@ export default function VodPage({ onPreview }) {
             <div className="p-5 space-y-4 max-h-[82vh] overflow-y-auto text-xs">
               {folderMsg && (
                 <div
-                  className={`p-3 rounded-xl border ${
+                  className={`p-3 rounded-lg border ${
                     folderMsg.ok
                       ? 'bg-emerald-500/10 border-emerald-500/30 text-emerald-300'
                       : 'bg-rose-500/10 border-rose-500/30 text-rose-300'
@@ -2374,23 +2383,23 @@ export default function VodPage({ onPreview }) {
                 </div>
               )}
 
-              <div className="p-4 rounded-xl bg-[#090e1a] border border-slate-800 space-y-3.5">
+              <div className="p-4 rounded-lg bg-[#0b121e] border border-slate-800 space-y-3.5">
                 <div>
                   <label className="block text-slate-300 font-semibold mb-1">
                     Ruta de la Carpeta en el Servidor Ubuntu *
                   </label>
                   <div className="flex gap-2">
-                    <input
+                    <input aria-label="/mnt/peliculas o /home/xui/content/movies"
                       type="text"
                       value={folderForm.folderPath}
                       onChange={(e) => setFolderForm({ ...folderForm, folderPath: e.target.value })}
                       placeholder="/mnt/peliculas o /home/xui/content/movies"
-                      className="flex-1 px-3 py-2 rounded-xl bg-[#0e1526] border border-slate-700 text-white font-mono"
+                      className="flex-1 px-3 py-2 rounded-lg bg-[#101824] border border-slate-700 text-white font-mono"
                     />
                     <button
                       type="button"
                       onClick={() => loadServerDir(folderForm.folderPath || '/')}
-                      className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-semibold"
+                      className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 font-semibold"
                     >
                       <FolderOpen className="w-4 h-4 text-amber-400" />
                       Explorar Disco
@@ -2400,9 +2409,9 @@ export default function VodPage({ onPreview }) {
 
                 {/* Inline Server Directory Browser */}
                 {browserOpen && (
-                  <div className="p-3 rounded-xl bg-[#0e1526] border border-indigo-500/30 space-y-2">
+                  <div className="p-3 rounded-lg bg-[#101824] border border-emerald-500/30 space-y-2">
                     <div className="flex items-center justify-between">
-                      <div className="font-mono text-indigo-300 truncate">
+                      <div className="font-mono text-emerald-300 truncate">
                         Carpeta actual: <span className="text-white font-bold">{browserData.currentPath}</span>
                         {browserData.mediaFilesInCurrent > 0 && (
                           <span className="ml-2 px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300 text-[10px]">
@@ -2417,7 +2426,7 @@ export default function VodPage({ onPreview }) {
                             setFolderForm({ ...folderForm, folderPath: browserData.currentPath });
                             setBrowserOpen(false);
                           }}
-                          className="px-2.5 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white font-semibold"
+                          className="px-2.5 py-1 rounded-lg bg-emerald-700 hover:bg-emerald-600 text-white font-semibold"
                         >
                           Usar esta carpeta
                         </button>
@@ -2447,7 +2456,7 @@ export default function VodPage({ onPreview }) {
                           key={d.path}
                           type="button"
                           onClick={() => loadServerDir(d.path)}
-                          className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-[#090e1a] hover:bg-indigo-600/20 border border-slate-800 text-slate-200 truncate text-left"
+                          className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-[#0b121e] hover:bg-emerald-600/20 border border-slate-800 text-slate-200 truncate text-left"
                         >
                           <FolderOpen className="w-3.5 h-3.5 text-amber-400 shrink-0" />
                           <span className="truncate">{d.name}</span>
@@ -2463,7 +2472,7 @@ export default function VodPage({ onPreview }) {
                     <select
                       value={folderForm.contentMode}
                       onChange={(e) => setFolderForm({ ...folderForm, contentMode: e.target.value })}
-                      className="w-full px-3 py-2 rounded-xl bg-[#0e1526] border border-slate-700 text-white"
+                      className="w-full px-3 py-2 rounded-lg bg-[#101824] border border-slate-700 text-white"
                     >
                       <option value="auto">Automático (Películas + Series S01E01)</option>
                       <option value="movies">Tratar todo como Películas VOD</option>
@@ -2476,7 +2485,7 @@ export default function VodPage({ onPreview }) {
                     <select
                       value={folderForm.autoSyncMinutes}
                       onChange={(e) => setFolderForm({ ...folderForm, autoSyncMinutes: Number(e.target.value) })}
-                      className="w-full px-3 py-2 rounded-xl bg-[#0e1526] border border-slate-700 text-white"
+                      className="w-full px-3 py-2 rounded-lg bg-[#101824] border border-slate-700 text-white"
                     >
                       <option value={0}>Solo Manual (Bajo demanda)</option>
                       <option value={15}>Cada 15 minutos (Watch Folder)</option>
@@ -2487,14 +2496,14 @@ export default function VodPage({ onPreview }) {
                   </div>
                 </div>
 
-                <div className="p-3 rounded-xl bg-[#0e1526] border border-slate-800 space-y-1">
+                <div className="p-3 rounded-lg bg-[#101824] border border-slate-800 space-y-1">
                   <label className="block text-slate-300 font-semibold mb-1">
                     Categorías de las películas y series
                   </label>
                   <select
                     value={folderForm.categoryMode}
                     onChange={(e) => setFolderForm({ ...folderForm, categoryMode: e.target.value })}
-                    className="w-full px-3 py-2 rounded-xl bg-[#090e1a] border border-slate-700 text-white"
+                    className="w-full px-3 py-2 rounded-lg bg-[#0b121e] border border-slate-700 text-white"
                   >
                     <option value="single">Categoría maestra · Movies (todo junto)</option>
                     <option value="tmdb_genres">Por género de TMDB (Acción, Comedia, Terror, Thriller, Románticas…)</option>
@@ -2526,7 +2535,7 @@ export default function VodPage({ onPreview }) {
 
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 pt-1">
                   {folderForm.categoryMode === 'subfolders' && (
-                    <label className="flex items-center gap-2 p-2.5 rounded-xl bg-[#0e1526] border border-slate-800 cursor-pointer">
+                    <label className="flex items-center gap-2 p-2.5 rounded-lg bg-[#101824] border border-slate-800 cursor-pointer">
                       <input
                         type="checkbox"
                         checked={folderForm.useSubfoldersAsCategories}
@@ -2536,7 +2545,7 @@ export default function VodPage({ onPreview }) {
                     </label>
                   )}
 
-                  <label className="flex items-center gap-2 p-2.5 rounded-xl bg-[#0e1526] border border-slate-800 cursor-pointer">
+                  <label className="flex items-center gap-2 p-2.5 rounded-lg bg-[#101824] border border-slate-800 cursor-pointer">
                     <input
                       type="checkbox"
                       checked={folderForm.autoTmdb}
@@ -2545,7 +2554,7 @@ export default function VodPage({ onPreview }) {
                     <span className="text-slate-300">Carátulas automáticas TMDB</span>
                   </label>
 
-                  <label className="flex items-center gap-2 p-2.5 rounded-xl bg-[#0e1526] border border-slate-800 cursor-pointer">
+                  <label className="flex items-center gap-2 p-2.5 rounded-lg bg-[#101824] border border-slate-800 cursor-pointer">
                     <input
                       type="checkbox"
                       checked={folderForm.removeMissing}
@@ -2560,7 +2569,7 @@ export default function VodPage({ onPreview }) {
                     type="button"
                     disabled={folderBusy}
                     onClick={handlePreviewFolder}
-                    className="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-semibold"
+                    className="px-4 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 font-semibold"
                   >
                     Analizar Vista Previa
                   </button>
@@ -2568,7 +2577,7 @@ export default function VodPage({ onPreview }) {
                     type="button"
                     disabled={folderBusy}
                     onClick={() => handleSyncFolderNow()}
-                    className="inline-flex items-center gap-2 px-5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-semibold"
+                    className="inline-flex items-center gap-2 px-5 py-2 rounded-lg bg-emerald-700 hover:bg-emerald-600 text-white font-semibold"
                   >
                     <RefreshCw className={`w-4 h-4 ${folderBusy ? 'animate-spin' : ''}`} />
                     {folderBusy ? 'Sincronizando...' : 'Sincronizar Carpeta Ahora'}
@@ -2577,7 +2586,7 @@ export default function VodPage({ onPreview }) {
               </div>
 
               {/* Separar el catálogo por género de TMDB */}
-              <div className="p-4 rounded-xl bg-[#090e1a] border border-amber-500/25 space-y-3">
+              <div className="p-4 rounded-lg bg-[#0b121e] border border-amber-500/25 space-y-3">
                 <div className="flex items-start gap-2.5">
                   <Tags className="w-5 h-5 text-amber-400 shrink-0 mt-0.5" />
                   <div>
@@ -2592,7 +2601,7 @@ export default function VodPage({ onPreview }) {
                 </div>
 
                 {!genreCfg.tmdb?.configured && (
-                  <div className="flex items-start gap-2 p-2.5 rounded-xl bg-amber-500/10 border border-amber-500/30 text-amber-200 text-[11px]">
+                  <div className="flex items-start gap-2 p-2.5 rounded-lg bg-amber-500/10 border border-amber-500/30 text-amber-200 text-[11px]">
                     <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5" />
                     <div>
                       Falta la API Key de TMDB. Sin ella no se puede saber el género. Si ya la tienes en XUI.one,
@@ -2613,7 +2622,7 @@ export default function VodPage({ onPreview }) {
 
                 {genreMsg && (
                   <div
-                    className={`p-2.5 rounded-xl border text-[11px] ${
+                    className={`p-2.5 rounded-lg border text-[11px] ${
                       genreMsg.ok
                         ? 'bg-emerald-500/10 border-emerald-500/30 text-emerald-300'
                         : 'bg-rose-500/10 border-rose-500/30 text-rose-300'
@@ -2628,12 +2637,12 @@ export default function VodPage({ onPreview }) {
                     <label className="block text-slate-300 font-semibold mb-1">
                       Prioridad de categorías (opcional)
                     </label>
-                    <input
+                    <input aria-label="Románticas, Terror, Acción"
                       type="text"
                       value={genrePriorityText}
                       onChange={(e) => setGenrePriorityText(e.target.value)}
                       placeholder="Románticas, Terror, Acción"
-                      className="w-full px-3 py-2 rounded-xl bg-[#0e1526] border border-slate-700 text-white"
+                      className="w-full px-3 py-2 rounded-lg bg-[#101824] border border-slate-700 text-white"
                     />
                     <p className="text-[10px] text-slate-500 mt-1">
                       Si un título tiene varios géneros, gana el primero de esta lista. Vacío = el género principal de
@@ -2647,7 +2656,7 @@ export default function VodPage({ onPreview }) {
                       value={genreAliasesText}
                       onChange={(e) => setGenreAliasesText(e.target.value)}
                       placeholder={'Suspense = Thriller\nRomance = Románticas'}
-                      className="w-full px-3 py-2 rounded-xl bg-[#0e1526] border border-slate-700 text-white font-mono text-[11px]"
+                      className="w-full px-3 py-2 rounded-lg bg-[#101824] border border-slate-700 text-white font-mono text-[11px]"
                     />
                     <p className="text-[10px] text-slate-500 mt-1">Una regla por línea: «género de TMDB = categoría».</p>
                   </div>
@@ -2658,7 +2667,7 @@ export default function VodPage({ onPreview }) {
                     type="button"
                     disabled={Boolean(genreBusy)}
                     onClick={handleSaveGenreRules}
-                    className="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-semibold"
+                    className="px-3 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 font-semibold"
                   >
                     {genreBusy === 'save' ? 'Guardando...' : 'Guardar Reglas'}
                   </button>
@@ -2666,7 +2675,7 @@ export default function VodPage({ onPreview }) {
                     type="button"
                     disabled={Boolean(genreBusy) || !genreCfg.tmdb?.configured}
                     onClick={() => runGenreClassify(false)}
-                    className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 disabled:opacity-40 text-indigo-300 font-semibold border border-indigo-500/30"
+                    className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 disabled:opacity-40 text-emerald-300 font-semibold border border-emerald-500/30"
                   >
                     <Search className="w-3.5 h-3.5" />
                     {genreBusy === 'preview' ? 'Consultando TMDB...' : 'Vista Previa'}
@@ -2675,7 +2684,7 @@ export default function VodPage({ onPreview }) {
                     type="button"
                     disabled={Boolean(genreBusy) || !genreCfg.tmdb?.configured}
                     onClick={() => runGenreClassify(true)}
-                    className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 disabled:opacity-40 text-slate-900 font-bold"
+                    className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-amber-500 hover:bg-amber-400 disabled:opacity-40 text-slate-900 font-bold"
                   >
                     <Wand2 className="w-3.5 h-3.5" />
                     {genreBusy === 'apply' ? 'Separando...' : 'Aplicar a Películas y Series'}
@@ -2683,7 +2692,7 @@ export default function VodPage({ onPreview }) {
                 </div>
 
                 {genrePreview && (
-                  <div className="space-y-3 p-3 rounded-xl bg-[#0e1526] border border-slate-800">
+                  <div className="space-y-3 p-3 rounded-lg bg-[#101824] border border-slate-800">
                     <div className="text-[11px] text-slate-400">
                       {genrePreview.dryRun ? 'Vista previa (no se ha cambiado nada)' : 'Resultado aplicado'} · lote de{' '}
                       {genrePreview.limit} títulos por tipo
@@ -2698,7 +2707,7 @@ export default function VodPage({ onPreview }) {
               </div>
 
               {/* Limpieza de categorías del catálogo */}
-              <div className="p-4 rounded-xl bg-[#090e1a] border border-rose-500/25 space-y-3">
+              <div className="p-4 rounded-lg bg-[#0b121e] border border-rose-500/25 space-y-3">
                 <div className="flex items-start gap-2">
                   <Tags className="w-4 h-4 text-rose-300 shrink-0 mt-0.5" />
                   <div>
@@ -2717,7 +2726,7 @@ export default function VodPage({ onPreview }) {
                     type="button"
                     onClick={loadCategoryUsage}
                     disabled={Boolean(catBusy)}
-                    className="inline-flex items-center gap-2 px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 disabled:opacity-40 text-slate-200 font-semibold text-[12px]"
+                    className="inline-flex items-center gap-2 px-3 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 disabled:opacity-40 text-slate-200 font-semibold text-[12px]"
                   >
                     <RefreshCw className={`w-3.5 h-3.5 ${catBusy === 'load' ? 'animate-spin' : ''}`} />
                     {catBusy === 'load' ? 'Revisando...' : 'Revisar categorías'}
@@ -2733,7 +2742,7 @@ export default function VodPage({ onPreview }) {
                 {catUsage && (
                   <div className="space-y-2">
                     {catUsage.subfolderFolders?.length > 0 && (
-                      <div className="rounded-xl border border-amber-700/60 bg-amber-950/30 px-3 py-2 text-[11px] text-amber-200">
+                      <div className="rounded-lg border border-amber-700/60 bg-amber-950/30 px-3 py-2 text-[11px] text-amber-200">
                         <b>Atención:</b> {catUsage.subfolderFolders.length === 1 ? 'esta carpeta sigue' : 'estas carpetas siguen'} en
                         modo «por carpeta del disco» y volverá a crear sus categorías en el próximo escaneo:{' '}
                         <span className="font-mono">
@@ -2754,7 +2763,7 @@ export default function VodPage({ onPreview }) {
                         </button>
                       </div>
                     )}
-                    <div className="max-h-56 overflow-y-auto rounded-xl border border-slate-800 bg-[#0e1526] divide-y divide-slate-800">
+                    <div className="max-h-56 overflow-y-auto rounded-lg border border-slate-800 bg-[#101824] divide-y divide-slate-800">
                       {catUsage.categories.length === 0 && (
                         <div className="p-3 text-center text-[11px] text-slate-500">
                           No hay categorías de películas ni de series.
@@ -2798,7 +2807,7 @@ export default function VodPage({ onPreview }) {
                         <select
                           value={catMoveTo}
                           onChange={(e) => setCatMoveTo(e.target.value)}
-                          className="w-full px-3 py-2 rounded-xl bg-[#0e1526] border border-slate-700 text-white text-[12px]"
+                          className="w-full px-3 py-2 rounded-lg bg-[#101824] border border-slate-700 text-white text-[12px]"
                         >
                           <option value="">— elegir categoría de destino —</option>
                           {moveTargets.map((c) => (
@@ -2824,7 +2833,7 @@ export default function VodPage({ onPreview }) {
                             setCatMoveTo('');
                           }}
                           disabled={!catSelected.length || Boolean(catBusy)}
-                          className="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 disabled:opacity-40 text-slate-300 text-[12px] font-semibold"
+                          className="px-3 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 disabled:opacity-40 text-slate-300 text-[12px] font-semibold"
                         >
                           Quitar selección
                         </button>
@@ -2832,7 +2841,7 @@ export default function VodPage({ onPreview }) {
                           type="button"
                           onClick={handlePurgeCategories}
                           disabled={!catSelected.length || Boolean(catBusy) || (needsMoveTo && !catMoveTo)}
-                          className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-500 disabled:opacity-40 text-white font-bold text-[12px]"
+                          className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-rose-600 hover:bg-rose-500 disabled:opacity-40 text-white font-bold text-[12px]"
                         >
                           <Trash2 className="w-3.5 h-3.5" />
                           {catBusy === 'purge' ? 'Borrando...' : `Borrar ${catSelected.length} categoría(s)`}
@@ -2844,7 +2853,7 @@ export default function VodPage({ onPreview }) {
 
                 {catMsg && (
                   <div
-                    className={`p-2.5 rounded-xl border text-[11px] ${
+                    className={`p-2.5 rounded-lg border text-[11px] ${
                       catMsg.ok
                         ? 'bg-emerald-500/10 border-emerald-500/30 text-emerald-300'
                         : 'bg-rose-500/10 border-rose-500/30 text-rose-300'
@@ -2857,17 +2866,17 @@ export default function VodPage({ onPreview }) {
 
               {/* Preview Scan Results */}
               {previewScan && (
-                <div className="p-4 rounded-xl bg-[#090e1a] border border-indigo-500/30 space-y-2.5">
+                <div className="p-4 rounded-lg bg-[#0b121e] border border-emerald-500/30 space-y-2.5">
                   <div className="flex items-center justify-between">
-                    <span className="font-semibold text-indigo-300">
+                    <span className="font-semibold text-emerald-300">
                       Archivos detectados en {previewScan.rootFolder}: {previewScan.totalFiles} ({previewScan.moviesCount} películas, {previewScan.episodesCount} episodios)
                     </span>
                   </div>
                   <div className="max-h-44 overflow-y-auto space-y-1">
                     {previewScan.sample.map((f, idx) => (
-                      <div key={idx} className="px-2.5 py-1.5 rounded bg-[#0e1526] flex items-center justify-between gap-2">
+                      <div key={idx} className="px-2.5 py-1.5 rounded bg-[#101824] flex items-center justify-between gap-2">
                         <div className="truncate">
-                          <span className="px-1.5 py-0.5 rounded bg-indigo-500/20 text-indigo-300 font-mono text-[10px] mr-2 uppercase">
+                          <span className="px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-300 font-mono text-[10px] mr-2 uppercase">
                             {f.kind === 'movie' ? `PELÍCULA • ${f.year}` : `SERIE T${f.seasonNum}E${f.episodeNum}`}
                           </span>
                           <span className="text-white font-semibold">
@@ -2888,14 +2897,14 @@ export default function VodPage({ onPreview }) {
               <div className="space-y-2">
                 <div className="font-semibold text-slate-300">Carpetas Monitoreadas Guardadas ({watchFolders.length})</div>
                 {watchFolders.length === 0 ? (
-                  <div className="p-4 rounded-xl bg-[#090e1a] border border-slate-800 text-slate-500 text-center">
+                  <div className="p-4 rounded-lg bg-[#0b121e] border border-slate-800 text-slate-500 text-center">
                     Aún no has vinculado ninguna carpeta local de películas.
                   </div>
                 ) : (
                   watchFolders.map((wf) => (
                     <div
                       key={wf.id}
-                      className="p-3 rounded-xl bg-[#090e1a] border border-slate-800 flex flex-wrap items-center justify-between gap-2"
+                      className="p-3 rounded-lg bg-[#0b121e] border border-slate-800 flex flex-wrap items-center justify-between gap-2"
                     >
                       <div>
                         <div className="font-mono text-white font-semibold">{wf.folder_path}</div>
@@ -2924,7 +2933,7 @@ export default function VodPage({ onPreview }) {
                             })
                           }
                           disabled={folderBusy}
-                          className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-emerald-600/20 hover:bg-emerald-600 text-emerald-300 hover:text-white font-semibold"
+                          className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-emerald-600/20 hover:bg-emerald-700 text-emerald-300 hover:text-white font-semibold"
                         >
                           <RefreshCw className="w-3.5 h-3.5" /> Re-Escanear
                         </button>
@@ -2941,14 +2950,14 @@ export default function VodPage({ onPreview }) {
               </div>
             </div>
           </div>
-        </div>
+        </AdminOverlay>
       )}
 
       {/* ==================== MODAL: CONFIGURACIÓN TMDB & PUENTE IMÁGENES XUI.ONE ==================== */}
       {tmdbModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-4">
-          <div className="w-full max-w-xl rounded-2xl bg-[#0e1526] border border-slate-800 overflow-hidden">
-            <div className="px-5 py-4 bg-[#131c31] border-b border-slate-800 flex items-center justify-between">
+        <AdminOverlay onClose={() => setTmdbModalOpen(false)} className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-4">
+          <div className="w-full max-w-xl rounded-lg bg-[#101824] border border-slate-800 overflow-hidden">
+            <div className="px-5 py-4 bg-[#141e2c] border-b border-slate-800 flex items-center justify-between">
               <div className="flex items-center gap-2">
                 <Sparkles className="w-5 h-5 text-amber-400" />
                 <h3 className="font-semibold text-white text-sm">
@@ -2963,7 +2972,7 @@ export default function VodPage({ onPreview }) {
             <div className="p-5 space-y-4 text-xs">
               {tmdbMsg && (
                 <div
-                  className={`p-3 rounded-xl border ${
+                  className={`p-3 rounded-lg border ${
                     tmdbMsg.ok
                       ? 'bg-emerald-500/10 border-emerald-500/30 text-emerald-300'
                       : 'bg-rose-500/10 border-rose-500/30 text-rose-300'
@@ -2973,14 +2982,14 @@ export default function VodPage({ onPreview }) {
                 </div>
               )}
 
-              <div className="p-3.5 rounded-xl bg-[#090e1a] border border-slate-800 space-y-1.5 text-slate-300">
+              <div className="p-3.5 rounded-lg bg-[#0b121e] border border-slate-800 space-y-1.5 text-slate-300">
                 <div className="font-semibold text-white flex items-center gap-1.5">
                   <CheckCircle2 className="w-4 h-4 text-emerald-400" />
                   Compatibilidad nativa con XUI.one + TMDB CDN
                 </div>
                 <p className="text-[11px] text-slate-400 leading-relaxed">
                   TVLister resuelve automáticamente tanto URLs de <b>image.tmdb.org</b> como carátulas locales de XUI.one guardadas en{' '}
-                  <code className="text-indigo-300">/home/xui/wwwdir/images/</code>{' '}
+                  <code className="text-emerald-300">/home/xui/wwwdir/images/</code>{' '}
                   ({tmdbCfg.xuiLocalImagesDirExists ? 'Detectado activo en este servidor' : 'Modo lectura automática'}).
                 </p>
               </div>
@@ -3002,7 +3011,7 @@ export default function VodPage({ onPreview }) {
                     value={tmdbKeyInput}
                     onChange={(e) => setTmdbKeyInput(e.target.value)}
                     placeholder={tmdbCfg.configured ? 'Dejar vacío para mantener clave actual o pegar nueva...' : 'Ej: a1b2c3d4e5f6... (desde themoviedb.org/settings/api)'}
-                    className="w-full px-3 py-2 rounded-xl bg-[#090e1a] border border-slate-700 text-white font-mono"
+                    className="w-full px-3 py-2 rounded-lg bg-[#0b121e] border border-slate-700 text-white font-mono"
                   />
                 </div>
 
@@ -3012,7 +3021,7 @@ export default function VodPage({ onPreview }) {
                     <select
                       value={tmdbLangInput}
                       onChange={(e) => setTmdbLangInput(e.target.value)}
-                      className="w-full px-3 py-2 rounded-xl bg-[#090e1a] border border-slate-700 text-white"
+                      className="w-full px-3 py-2 rounded-lg bg-[#0b121e] border border-slate-700 text-white"
                     >
                       <option value="es-MX">Español Latino (es-MX)</option>
                       <option value="es-ES">Español España (es-ES)</option>
@@ -3025,7 +3034,7 @@ export default function VodPage({ onPreview }) {
                       type="button"
                       disabled={tmdbBusy}
                       onClick={handleImportTmdbFromXui}
-                      className="w-full px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-indigo-300 font-semibold border border-slate-700"
+                      className="w-full px-3 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-emerald-300 font-semibold border border-slate-700"
                     >
                       Importar Clave desde XUI.one
                     </button>
@@ -3036,7 +3045,7 @@ export default function VodPage({ onPreview }) {
                   <button
                     type="submit"
                     disabled={tmdbBusy}
-                    className="px-5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-semibold"
+                    className="px-5 py-2 rounded-lg bg-emerald-700 hover:bg-emerald-600 text-white font-semibold"
                   >
                     Guardar y Probar TMDB
                   </button>
@@ -3050,7 +3059,7 @@ export default function VodPage({ onPreview }) {
                     type="button"
                     disabled={tmdbBusy || !tmdbCfg.configured}
                     onClick={() => handleBulkEnrichTmdb(false)}
-                    className="flex-1 px-4 py-2.5 rounded-xl bg-amber-500/20 hover:bg-amber-500/30 disabled:opacity-40 text-amber-300 font-semibold border border-amber-500/30"
+                    className="flex-1 px-4 py-2.5 rounded-lg bg-amber-500/20 hover:bg-amber-500/30 disabled:opacity-40 text-amber-300 font-semibold border border-amber-500/30"
                   >
                     Completar Películas/Series sin Póster
                   </button>
@@ -3058,7 +3067,7 @@ export default function VodPage({ onPreview }) {
                     type="button"
                     disabled={tmdbBusy || !tmdbCfg.configured}
                     onClick={() => handleBulkEnrichTmdb(true)}
-                    className="px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 disabled:opacity-40 text-slate-300 font-semibold"
+                    className="px-4 py-2.5 rounded-lg bg-slate-800 hover:bg-slate-700 disabled:opacity-40 text-slate-300 font-semibold"
                   >
                     Refrescar Todo el Catálogo
                   </button>
@@ -3066,14 +3075,14 @@ export default function VodPage({ onPreview }) {
               </div>
             </div>
           </div>
-        </div>
+        </AdminOverlay>
       )}
 
       {/* ==================== MODAL: CREAR / EDITAR PELÍCULA VOD ==================== */}
       {modalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4">
-          <div className="w-full max-w-2xl rounded-2xl bg-[#0e1526] border border-slate-800 overflow-hidden">
-            <div className="px-5 py-4 bg-[#131c31] border-b border-slate-800 flex items-center justify-between">
+        <AdminOverlay onClose={() => setModalOpen(false)} className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4">
+          <div className="w-full max-w-2xl rounded-lg bg-[#101824] border border-slate-800 overflow-hidden">
+            <div className="px-5 py-4 bg-[#141e2c] border-b border-slate-800 flex items-center justify-between">
               <h3 className="font-semibold text-white text-sm">
                 {editingId ? 'Editar Película VOD' : 'Nueva Película VOD'}
               </h3>
@@ -3083,17 +3092,17 @@ export default function VodPage({ onPreview }) {
             </div>
             <form onSubmit={handleSave} className="p-5 space-y-3.5 text-xs max-h-[82vh] overflow-y-auto">
               {/* Instant TMDB Autocomplete Bar */}
-              <div className="p-3 rounded-xl bg-[#090e1a] border border-amber-500/30 space-y-2">
+              <div className="p-3 rounded-lg bg-[#0b121e] border border-amber-500/30 space-y-2">
                 <label className="block text-amber-300 font-semibold">
                   Autocompletar Carátula y Datos desde TMDB (themoviedb.org)
                 </label>
                 <div className="flex gap-2">
-                  <input
+                  <input aria-label="Escribe el nombre de la película (ej. Gladiador 2, Deadpool)..."
                     type="text"
                     value={tmdbQuery}
                     onChange={(e) => setTmdbQuery(e.target.value)}
                     placeholder="Escribe el nombre de la película (ej. Gladiador 2, Deadpool)..."
-                    className="flex-1 px-3 py-1.5 rounded-lg bg-[#0e1526] border border-slate-700 text-white"
+                    className="flex-1 px-3 py-1.5 rounded-lg bg-[#101824] border border-slate-700 text-white"
                   />
                   <button
                     type="button"
@@ -3113,7 +3122,7 @@ export default function VodPage({ onPreview }) {
                         key={r.tmdb_id}
                         type="button"
                         onClick={() => applyTmdbToMovie(r)}
-                        className="p-1.5 rounded-lg bg-[#0e1526] hover:bg-indigo-600/25 border border-slate-800 text-left flex flex-col gap-1 transition"
+                        className="p-1.5 rounded-lg bg-[#101824] hover:bg-emerald-600/25 border border-slate-800 text-left flex flex-col gap-1 transition"
                       >
                         {r.poster_url ? (
                           <img src={r.poster_url} alt={r.title} className="w-full aspect-[2/3] object-cover rounded" />
@@ -3138,7 +3147,7 @@ export default function VodPage({ onPreview }) {
                     required
                     value={form.title}
                     onChange={(e) => setForm({ ...form, title: e.target.value })}
-                    className="w-full px-3 py-2 rounded-xl bg-[#090e1a] border border-slate-700 text-white"
+                    className="w-full px-3 py-2 rounded-lg bg-[#0b121e] border border-slate-700 text-white"
                   />
                 </div>
                 <div>
@@ -3146,7 +3155,7 @@ export default function VodPage({ onPreview }) {
                   <select
                     value={form.category_id}
                     onChange={(e) => setForm({ ...form, category_id: Number(e.target.value) })}
-                    className="w-full px-3 py-2 rounded-xl bg-[#090e1a] border border-slate-700 text-white"
+                    className="w-full px-3 py-2 rounded-lg bg-[#0b121e] border border-slate-700 text-white"
                   >
                     {vodCats.map((c) => (
                       <option key={c.id} value={c.id}>
@@ -3159,13 +3168,13 @@ export default function VodPage({ onPreview }) {
 
               <div>
                 <label className="block text-slate-300 mb-1">Ruta en Disco (/mnt/...) o URL Directa MP4 / MKV / M3U8 *</label>
-                <input
+                <input aria-label="/mnt/peliculas/Gladiador.mp4 o https://..."
                   type="text"
                   required
                   value={form.source_url}
                   onChange={(e) => setForm({ ...form, source_url: e.target.value })}
                   placeholder="/mnt/peliculas/Gladiador.mp4 o https://..."
-                  className="w-full px-3 py-2 rounded-xl bg-[#090e1a] border border-slate-700 text-white font-mono"
+                  className="w-full px-3 py-2 rounded-lg bg-[#0b121e] border border-slate-700 text-white font-mono"
                 />
               </div>
 
@@ -3176,7 +3185,7 @@ export default function VodPage({ onPreview }) {
                     type="text"
                     value={form.poster_url}
                     onChange={(e) => setForm({ ...form, poster_url: e.target.value })}
-                    className="w-full px-3 py-2 rounded-xl bg-[#090e1a] border border-slate-700 text-white font-mono"
+                    className="w-full px-3 py-2 rounded-lg bg-[#0b121e] border border-slate-700 text-white font-mono"
                   />
                 </div>
                 <div>
@@ -3185,7 +3194,7 @@ export default function VodPage({ onPreview }) {
                     type="text"
                     value={form.genre}
                     onChange={(e) => setForm({ ...form, genre: e.target.value })}
-                    className="w-full px-3 py-2 rounded-xl bg-[#090e1a] border border-slate-700 text-white"
+                    className="w-full px-3 py-2 rounded-lg bg-[#0b121e] border border-slate-700 text-white"
                   />
                 </div>
               </div>
@@ -3196,7 +3205,7 @@ export default function VodPage({ onPreview }) {
                   rows={2}
                   value={form.plot}
                   onChange={(e) => setForm({ ...form, plot: e.target.value })}
-                  className="w-full px-3 py-2 rounded-xl bg-[#090e1a] border border-slate-700 text-white"
+                  className="w-full px-3 py-2 rounded-lg bg-[#0b121e] border border-slate-700 text-white"
                 />
               </div>
 
@@ -3207,7 +3216,7 @@ export default function VodPage({ onPreview }) {
                     type="number"
                     value={form.release_year}
                     onChange={(e) => setForm({ ...form, release_year: Number(e.target.value) })}
-                    className="w-full px-3 py-2 rounded-xl bg-[#090e1a] border border-slate-700 text-white"
+                    className="w-full px-3 py-2 rounded-lg bg-[#0b121e] border border-slate-700 text-white"
                   />
                 </div>
                 <div>
@@ -3217,7 +3226,7 @@ export default function VodPage({ onPreview }) {
                     step="0.1"
                     value={form.rating}
                     onChange={(e) => setForm({ ...form, rating: Number(e.target.value) })}
-                    className="w-full px-3 py-2 rounded-xl bg-[#090e1a] border border-slate-700 text-white"
+                    className="w-full px-3 py-2 rounded-lg bg-[#0b121e] border border-slate-700 text-white"
                   />
                 </div>
                 <div>
@@ -3226,7 +3235,7 @@ export default function VodPage({ onPreview }) {
                     type="number"
                     value={form.duration_sec}
                     onChange={(e) => setForm({ ...form, duration_sec: Number(e.target.value) })}
-                    className="w-full px-3 py-2 rounded-xl bg-[#090e1a] border border-slate-700 text-white"
+                    className="w-full px-3 py-2 rounded-lg bg-[#0b121e] border border-slate-700 text-white"
                   />
                 </div>
                 <div>
@@ -3234,7 +3243,7 @@ export default function VodPage({ onPreview }) {
                   <select
                     value={form.container_ext}
                     onChange={(e) => setForm({ ...form, container_ext: e.target.value })}
-                    className="w-full px-3 py-2 rounded-xl bg-[#090e1a] border border-slate-700 text-white"
+                    className="w-full px-3 py-2 rounded-lg bg-[#0b121e] border border-slate-700 text-white"
                   >
                     <option value="mp4">mp4</option>
                     <option value="mkv">mkv</option>
@@ -3248,27 +3257,27 @@ export default function VodPage({ onPreview }) {
                 <button
                   type="button"
                   onClick={() => setModalOpen(false)}
-                  className="px-4 py-2 rounded-xl bg-slate-800 text-slate-300"
+                  className="px-4 py-2 rounded-lg bg-slate-800 text-slate-300"
                 >
                   Cancelar
                 </button>
                 <button
                   type="submit"
-                  className="px-5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-semibold"
+                  className="px-5 py-2 rounded-lg bg-emerald-700 hover:bg-emerald-600 text-white font-semibold"
                 >
                   Guardar VOD
                 </button>
               </div>
             </form>
           </div>
-        </div>
+        </AdminOverlay>
       )}
 
       {/* ==================== MODAL: CREAR / EDITAR SERIE ==================== */}
       {seriesModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4">
-          <div className="w-full max-w-2xl rounded-2xl bg-[#0e1526] border border-slate-800 overflow-hidden">
-            <div className="px-5 py-4 bg-[#131c31] border-b border-slate-800 flex items-center justify-between">
+        <AdminOverlay onClose={() => setSeriesModalOpen(false)} className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4">
+          <div className="w-full max-w-2xl rounded-lg bg-[#101824] border border-slate-800 overflow-hidden">
+            <div className="px-5 py-4 bg-[#141e2c] border-b border-slate-800 flex items-center justify-between">
               <h3 className="font-semibold text-white text-sm">
                 {editingSeriesId ? 'Editar Serie' : 'Crear Nueva Serie (Xtream / TiviMate / Smarters)'}
               </h3>
@@ -3278,17 +3287,17 @@ export default function VodPage({ onPreview }) {
             </div>
             <form onSubmit={handleSaveSeries} className="p-5 space-y-3.5 text-xs max-h-[82vh] overflow-y-auto">
               {/* Instant TMDB Autocomplete Bar for Series */}
-              <div className="p-3 rounded-xl bg-[#090e1a] border border-amber-500/30 space-y-2">
+              <div className="p-3 rounded-lg bg-[#0b121e] border border-amber-500/30 space-y-2">
                 <label className="block text-amber-300 font-semibold">
                   Autocompletar Serie desde TMDB (themoviedb.org)
                 </label>
                 <div className="flex gap-2">
-                  <input
+                  <input aria-label="Nombre de la serie (ej. Breaking Bad, El Juego del Calamar)..."
                     type="text"
                     value={tmdbQuery}
                     onChange={(e) => setTmdbQuery(e.target.value)}
                     placeholder="Nombre de la serie (ej. Breaking Bad, El Juego del Calamar)..."
-                    className="flex-1 px-3 py-1.5 rounded-lg bg-[#0e1526] border border-slate-700 text-white"
+                    className="flex-1 px-3 py-1.5 rounded-lg bg-[#101824] border border-slate-700 text-white"
                   />
                   <button
                     type="button"
@@ -3308,7 +3317,7 @@ export default function VodPage({ onPreview }) {
                         key={r.tmdb_id}
                         type="button"
                         onClick={() => applyTmdbToSeries(r)}
-                        className="p-1.5 rounded-lg bg-[#0e1526] hover:bg-violet-600/25 border border-slate-800 text-left flex flex-col gap-1 transition"
+                        className="p-1.5 rounded-lg bg-[#101824] hover:bg-violet-600/25 border border-slate-800 text-left flex flex-col gap-1 transition"
                       >
                         {r.poster_url ? (
                           <img src={r.poster_url} alt={r.title} className="w-full aspect-[2/3] object-cover rounded" />
@@ -3333,7 +3342,7 @@ export default function VodPage({ onPreview }) {
                     required
                     value={seriesForm.title}
                     onChange={(e) => setSeriesForm({ ...seriesForm, title: e.target.value })}
-                    className="w-full px-3 py-2 rounded-xl bg-[#090e1a] border border-slate-700 text-white"
+                    className="w-full px-3 py-2 rounded-lg bg-[#0b121e] border border-slate-700 text-white"
                   />
                 </div>
                 <div>
@@ -3341,7 +3350,7 @@ export default function VodPage({ onPreview }) {
                   <select
                     value={seriesForm.category_id}
                     onChange={(e) => setSeriesForm({ ...seriesForm, category_id: Number(e.target.value) })}
-                    className="w-full px-3 py-2 rounded-xl bg-[#090e1a] border border-slate-700 text-white"
+                    className="w-full px-3 py-2 rounded-lg bg-[#0b121e] border border-slate-700 text-white"
                   >
                     {seriesCats.map((c) => (
                       <option key={c.id} value={c.id}>
@@ -3358,7 +3367,7 @@ export default function VodPage({ onPreview }) {
                     type="text"
                     value={seriesForm.poster_url}
                     onChange={(e) => setSeriesForm({ ...seriesForm, poster_url: e.target.value })}
-                    className="w-full px-3 py-2 rounded-xl bg-[#090e1a] border border-slate-700 text-white font-mono"
+                    className="w-full px-3 py-2 rounded-lg bg-[#0b121e] border border-slate-700 text-white font-mono"
                   />
                 </div>
                 <div>
@@ -3367,7 +3376,7 @@ export default function VodPage({ onPreview }) {
                     type="text"
                     value={seriesForm.genre}
                     onChange={(e) => setSeriesForm({ ...seriesForm, genre: e.target.value })}
-                    className="w-full px-3 py-2 rounded-xl bg-[#090e1a] border border-slate-700 text-white"
+                    className="w-full px-3 py-2 rounded-lg bg-[#0b121e] border border-slate-700 text-white"
                   />
                 </div>
               </div>
@@ -3377,7 +3386,7 @@ export default function VodPage({ onPreview }) {
                   rows={2}
                   value={seriesForm.plot}
                   onChange={(e) => setSeriesForm({ ...seriesForm, plot: e.target.value })}
-                  className="w-full px-3 py-2 rounded-xl bg-[#090e1a] border border-slate-700 text-white"
+                  className="w-full px-3 py-2 rounded-lg bg-[#0b121e] border border-slate-700 text-white"
                 />
               </div>
               <div className="grid grid-cols-2 gap-3">
@@ -3387,7 +3396,7 @@ export default function VodPage({ onPreview }) {
                     type="number"
                     value={seriesForm.release_year}
                     onChange={(e) => setSeriesForm({ ...seriesForm, release_year: Number(e.target.value) })}
-                    className="w-full px-3 py-2 rounded-xl bg-[#090e1a] border border-slate-700 text-white"
+                    className="w-full px-3 py-2 rounded-lg bg-[#0b121e] border border-slate-700 text-white"
                   />
                 </div>
                 <div>
@@ -3397,7 +3406,7 @@ export default function VodPage({ onPreview }) {
                     step="0.1"
                     value={seriesForm.rating}
                     onChange={(e) => setSeriesForm({ ...seriesForm, rating: Number(e.target.value) })}
-                    className="w-full px-3 py-2 rounded-xl bg-[#090e1a] border border-slate-700 text-white"
+                    className="w-full px-3 py-2 rounded-lg bg-[#0b121e] border border-slate-700 text-white"
                   />
                 </div>
               </div>
@@ -3405,27 +3414,27 @@ export default function VodPage({ onPreview }) {
                 <button
                   type="button"
                   onClick={() => setSeriesModalOpen(false)}
-                  className="px-4 py-2 rounded-xl bg-slate-800 text-slate-300"
+                  className="px-4 py-2 rounded-lg bg-slate-800 text-slate-300"
                 >
                   Cancelar
                 </button>
                 <button
                   type="submit"
-                  className="px-5 py-2 rounded-xl bg-violet-600 hover:bg-violet-500 text-white font-semibold"
+                  className="px-5 py-2 rounded-lg bg-violet-600 hover:bg-violet-500 text-white font-semibold"
                 >
                   Guardar Serie
                 </button>
               </div>
             </form>
           </div>
-        </div>
+        </AdminOverlay>
       )}
 
       {/* ==================== MODAL: TEMPORADAS & EPISODIOS ==================== */}
       {episodesModalSeries && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-4">
-          <div className="w-full max-w-2xl rounded-2xl bg-[#0e1526] border border-slate-800 overflow-hidden">
-            <div className="px-5 py-4 bg-[#131c31] border-b border-slate-800 flex items-center justify-between">
+        <AdminOverlay onClose={() => setEpisodesModalSeries(null)} className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-4">
+          <div className="w-full max-w-2xl rounded-lg bg-[#101824] border border-slate-800 overflow-hidden">
+            <div className="px-5 py-4 bg-[#141e2c] border-b border-slate-800 flex items-center justify-between">
               <h3 className="font-semibold text-white text-sm">
                 Temporadas & Episodios — {episodesModalSeries.title}
               </h3>
@@ -3435,7 +3444,7 @@ export default function VodPage({ onPreview }) {
             </div>
 
             <div className="p-5 space-y-4 max-h-[82vh] overflow-y-auto text-xs">
-              <form onSubmit={handleAddEpisode} className="p-4 rounded-xl bg-[#090e1a] border border-slate-800 space-y-3">
+              <form onSubmit={handleAddEpisode} className="p-4 rounded-lg bg-[#0b121e] border border-slate-800 space-y-3">
                 <div className="font-semibold text-violet-300">+ Agregar Episodio a Temporada</div>
                 <div className="grid grid-cols-2 sm:grid-cols-6 gap-2">
                   <div>
@@ -3446,7 +3455,7 @@ export default function VodPage({ onPreview }) {
                       required
                       value={epForm.season_num}
                       onChange={(e) => setEpForm({ ...epForm, season_num: Number(e.target.value) })}
-                      className="w-full px-2.5 py-1.5 rounded-lg bg-[#0e1526] border border-slate-700 text-white"
+                      className="w-full px-2.5 py-1.5 rounded-lg bg-[#101824] border border-slate-700 text-white"
                     />
                   </div>
                   <div>
@@ -3457,29 +3466,29 @@ export default function VodPage({ onPreview }) {
                       required
                       value={epForm.episode_num}
                       onChange={(e) => setEpForm({ ...epForm, episode_num: Number(e.target.value) })}
-                      className="w-full px-2.5 py-1.5 rounded-lg bg-[#0e1526] border border-slate-700 text-white"
+                      className="w-full px-2.5 py-1.5 rounded-lg bg-[#101824] border border-slate-700 text-white"
                     />
                   </div>
                   <div className="sm:col-span-4">
                     <label className="block text-slate-400 mb-1">Título del Episodio *</label>
-                    <input
+                    <input aria-label="Ej. El Comienzo"
                       type="text"
                       required
                       value={epForm.title}
                       onChange={(e) => setEpForm({ ...epForm, title: e.target.value })}
                       placeholder="Ej. El Comienzo"
-                      className="w-full px-2.5 py-1.5 rounded-lg bg-[#0e1526] border border-slate-700 text-white"
+                      className="w-full px-2.5 py-1.5 rounded-lg bg-[#101824] border border-slate-700 text-white"
                     />
                   </div>
                 </div>
                 <div className="grid grid-cols-1 sm:grid-cols-12 gap-2">
-                  <input
+                  <input aria-label="Ruta local /mnt/... o URL MP4 / MKV / M3U8 del episodio *"
                     type="text"
                     required
                     value={epForm.source_url}
                     onChange={(e) => setEpForm({ ...epForm, source_url: e.target.value })}
                     placeholder="Ruta local /mnt/... o URL MP4 / MKV / M3U8 del episodio *"
-                    className="sm:col-span-9 px-2.5 py-1.5 rounded-lg bg-[#0e1526] border border-slate-700 text-white font-mono"
+                    className="sm:col-span-9 px-2.5 py-1.5 rounded-lg bg-[#101824] border border-slate-700 text-white font-mono"
                   />
                   <button
                     type="submit"
@@ -3497,7 +3506,7 @@ export default function VodPage({ onPreview }) {
                   episodesModalSeries.episodes.map((ep) => (
                     <div
                       key={ep.id}
-                      className="p-3 rounded-xl bg-[#090e1a] border border-slate-800 flex items-center justify-between gap-2"
+                      className="p-3 rounded-lg bg-[#0b121e] border border-slate-800 flex items-center justify-between gap-2"
                     >
                       <div className="min-w-0">
                         <span className="px-2 py-0.5 rounded bg-violet-500/20 text-violet-300 font-mono font-bold mr-2">
@@ -3507,7 +3516,7 @@ export default function VodPage({ onPreview }) {
                         <div className="text-[11px] font-mono text-slate-500 truncate mt-0.5">{ep.source_url}</div>
                       </div>
                       <div className="flex items-center gap-1.5 shrink-0">
-                        <button
+                        <button aria-label="Reproducir Episodio"
                           onClick={() =>
                             onPreview({
                               id: ep.id,
@@ -3516,7 +3525,7 @@ export default function VodPage({ onPreview }) {
                               url: ep.source_url
                             })
                           }
-                          className="p-1.5 rounded-lg bg-indigo-600/25 hover:bg-indigo-600 text-indigo-300 hover:text-white"
+                          className="p-1.5 rounded-lg bg-emerald-600/25 hover:bg-emerald-700 text-emerald-300 hover:text-white"
                           title="Reproducir Episodio"
                         >
                           <Play className="w-3.5 h-3.5" />
@@ -3534,7 +3543,7 @@ export default function VodPage({ onPreview }) {
               </div>
             </div>
           </div>
-        </div>
+        </AdminOverlay>
       )}
     </div>
   );

@@ -132,7 +132,7 @@ const click = (el) =>
     await new Promise((r) => setTimeout(r, 200));
   });
 
-const tab = byText('button', 'Nodos Edge Load Balancer');
+const tab = byText('button', 'Servidores y balanceo');
 ok(!!tab, 'existe la pestaña de nodos');
 if (tab) await click(tab);
 

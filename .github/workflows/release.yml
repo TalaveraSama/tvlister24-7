@@ -13,8 +13,6 @@ name: Release
 
 on:
   push:
-    branches:
-      - 'arena/dfbc0db6-tvlister24-7'
     tags:
       - 'v*'
   workflow_dispatch:

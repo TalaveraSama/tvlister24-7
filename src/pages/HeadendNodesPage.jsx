@@ -1,3 +1,5 @@
+import AdminOverlay from '../components/AdminOverlay.jsx';
+import { PageHeading } from '../components/AdminWorkspace.jsx';
 import React, { useEffect, useState } from 'react';
 import {
   Cpu,
@@ -399,18 +401,10 @@ export default function HeadendNodesPage({ onPreview }) {
     : 0;
 
   return (
-    <div className="space-y-5">
+    <div className="xui-workspace space-y-5">
       {/* Top Header & Node Selector */}
-      <div className="rounded-2xl bg-[#0e1526] border border-slate-800/80 p-5 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
-        <div>
-          <h1 className="text-base font-bold text-white flex items-center gap-2">
-            <Cpu className="w-5 h-5 text-cyan-400" />
-            Nodo Cabecera Remoto (Cesbo Astra / Transcoder ProLiant)
-          </h1>
-          <p className="text-xs text-slate-400 mt-0.5">
-            Nivela audio, desentrelaza 1080i y comprime a 1M / 2.5M / 3M localmente en tu HP ProLiant antes de subir 1 solo flujo limpio a la Nube
-          </p>
-        </div>
+      <div className="xui-page-heading flex flex-wrap items-start justify-between gap-4">
+        <PageHeading eyebrow="Infraestructura / Contribución" title="Nodos de cabecera" description="Gestiona la contribución de canales, el procesamiento local y la conexión entre cabeceras y el panel." />
 
         <div className="flex flex-wrap items-center gap-2">
           {nodes.length > 0 && (
@@ -420,7 +414,7 @@ export default function HeadendNodesPage({ onPreview }) {
                 setSelectedNodeId(Number(e.target.value));
                 setSettingsForm(null);
               }}
-              className="px-3 py-2 rounded-xl bg-[#090e1a] border border-slate-700 text-xs text-white font-semibold"
+              className="px-3 py-2 rounded-lg bg-[#0b121e] border border-slate-700 text-xs text-white font-semibold"
             >
               {nodes.map((n) => (
                 <option key={n.id} value={n.id}>
@@ -433,7 +427,7 @@ export default function HeadendNodesPage({ onPreview }) {
           {selectedNode && (
             <button
               onClick={() => setImportOpen(true)}
-              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold transition shadow-lg shadow-emerald-950/50"
+              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-emerald-700 hover:bg-emerald-600 text-white text-xs font-bold transition shadow-lg shadow-emerald-950/50"
             >
               <Upload className="w-4 h-4" />
               Cargar / Migrar Canales Astra
@@ -442,7 +436,7 @@ export default function HeadendNodesPage({ onPreview }) {
 
           <button
             onClick={() => setCreateOpen(true)}
-            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold transition"
+            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-emerald-700 hover:bg-emerald-600 text-white text-xs font-bold transition"
           >
             <Plus className="w-4 h-4" />
             Registrar Nodo ProLiant
@@ -451,13 +445,13 @@ export default function HeadendNodesPage({ onPreview }) {
       </div>
 
       {notice && (
-        <div className="p-3.5 rounded-xl bg-emerald-500/15 border border-emerald-500/40 text-xs text-emerald-200 font-medium">
+        <div className="p-3.5 rounded-lg bg-emerald-500/15 border border-emerald-500/40 text-xs text-emerald-200 font-medium">
           {notice}
         </div>
       )}
 
       {!selectedNode ? (
-        <div className="rounded-2xl bg-[#0e1526] border border-slate-800/80 p-10 text-center space-y-4">
+        <div className="rounded-lg bg-[#101824] border border-slate-800/80 p-10 text-center space-y-4">
           <Server className="w-12 h-12 text-cyan-400 mx-auto opacity-80" />
           <div className="space-y-1 max-w-xl mx-auto">
             <h2 className="text-sm font-bold text-white">
@@ -469,7 +463,7 @@ export default function HeadendNodesPage({ onPreview }) {
           </div>
           <button
             onClick={() => setCreateOpen(true)}
-            className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold"
+            className="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg bg-emerald-700 hover:bg-emerald-600 text-white text-xs font-bold"
           >
             <Plus className="w-4 h-4" />
             Registrar Mi HP ProLiant G9 Ahora
@@ -478,7 +472,7 @@ export default function HeadendNodesPage({ onPreview }) {
       ) : (
         <>
           {/* 1-Line SSH Installer Box */}
-          <div className="rounded-2xl bg-[#0e1526] border border-indigo-500/35 p-4 space-y-2.5">
+          <div className="rounded-lg bg-[#101824] border border-emerald-500/35 p-4 space-y-2.5">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
               <div className="flex items-center gap-2 text-xs">
                 <span
@@ -497,7 +491,7 @@ export default function HeadendNodesPage({ onPreview }) {
                 </span>
               </div>
               <div className="flex items-center gap-3 self-end sm:self-auto">
-                <button
+                <button aria-label="Actualiza el demonio headend-agent.js en el ProLiant automáticamente (o re-ejecuta el comando SSH de abajo una sola vez si tu agente es anterior)"
                   type="button"
                   onClick={handleSelfUpdateAgent}
                   className="text-[11px] text-cyan-300 hover:text-cyan-200 inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-cyan-500/15 border border-cyan-500/30 font-semibold"
@@ -517,7 +511,7 @@ export default function HeadendNodesPage({ onPreview }) {
             </div>
 
             <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2">
-              <pre className="flex-1 px-3.5 py-2.5 rounded-xl bg-[#070b13] border border-slate-800 text-[11px] font-mono text-cyan-300 overflow-x-auto">
+              <pre className="flex-1 px-3.5 py-2.5 rounded-lg bg-[#070b13] border border-slate-800 text-[11px] font-mono text-cyan-300 overflow-x-auto">
                 {buildInstallCommand()}
               </pre>
               <button
@@ -526,7 +520,7 @@ export default function HeadendNodesPage({ onPreview }) {
                   setCopiedCmd(true);
                   setTimeout(() => setCopiedCmd(false), 2000);
                 }}
-                className="inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold shrink-0"
+                className="inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-lg bg-emerald-700 hover:bg-emerald-600 text-white text-xs font-bold shrink-0"
               >
                 {copiedCmd ? <Check className="w-4 h-4" /> : <Copy className="w-4 h-4" />}
                 {copiedCmd ? 'Copiado' : 'Copiar Comando SSH'}
@@ -537,7 +531,7 @@ export default function HeadendNodesPage({ onPreview }) {
           {/* ESXi-Style Live ProLiant Telemetry Gauges (Idea 1 + Idea 2) */}
           <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-4">
             {/* CPU GHz Card */}
-            <div className="rounded-2xl bg-[#0e1526] border border-slate-800/80 p-4 space-y-2.5">
+            <div className="rounded-lg bg-[#101824] border border-slate-800/80 p-4 space-y-2.5">
               <div className="flex items-center justify-between text-xs">
                 <span className="font-bold text-slate-300">CPU PROLIANT</span>
                 <span className="font-mono text-emerald-300 font-semibold">
@@ -557,7 +551,7 @@ export default function HeadendNodesPage({ onPreview }) {
             </div>
 
             {/* RAM + RAMDisk Card */}
-            <div className="rounded-2xl bg-[#0e1526] border border-slate-800/80 p-4 space-y-2.5">
+            <div className="rounded-lg bg-[#101824] border border-slate-800/80 p-4 space-y-2.5">
               <div className="flex items-center justify-between text-xs">
                 <span className="font-bold text-slate-300">MEMORIA RAM</span>
                 <span className="font-mono text-cyan-300 font-semibold">
@@ -579,13 +573,13 @@ export default function HeadendNodesPage({ onPreview }) {
             </div>
 
             {/* Upload ProLiant -> Cloud */}
-            <div className="rounded-2xl bg-[#0e1526] border border-slate-800/80 p-4 space-y-2">
+            <div className="rounded-lg bg-[#101824] border border-slate-800/80 p-4 space-y-2">
               <div className="flex items-center justify-between text-xs">
                 <span className="font-bold text-slate-300 flex items-center gap-1.5">
-                  <Wifi className="w-3.5 h-3.5 text-indigo-400" />
+                  <Wifi className="w-3.5 h-3.5 text-emerald-400" />
                   SUBIDA PROLIANT → NUBE
                 </span>
-                <span className="px-2 py-0.5 rounded bg-indigo-500/20 text-indigo-300 font-mono text-[10px] font-bold">
+                <span className="px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300 font-mono text-[10px] font-bold">
                   1 FLUJO / CANAL
                 </span>
               </div>
@@ -598,7 +592,7 @@ export default function HeadendNodesPage({ onPreview }) {
             </div>
 
             {/* Hybrid VIP 24/7 vs On-Demand Savings */}
-            <div className="rounded-2xl bg-[#0e1526] border border-slate-800/80 p-4 space-y-2">
+            <div className="rounded-lg bg-[#101824] border border-slate-800/80 p-4 space-y-2">
               <div className="text-xs font-bold text-slate-300">ESTADO HÍBRIDO (200+ CANALES)</div>
               <div className="grid grid-cols-3 gap-1.5 text-center pt-0.5">
                 <div className="p-1.5 rounded-lg bg-amber-500/15 border border-amber-500/30">
@@ -623,7 +617,7 @@ export default function HeadendNodesPage({ onPreview }) {
           {settingsForm && (
             <form
               onSubmit={handleSaveNodeSettings}
-              className="rounded-2xl bg-[#0e1526] border border-slate-800/80 p-5 space-y-4"
+              className="rounded-lg bg-[#101824] border border-slate-800/80 p-5 space-y-4"
             >
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-slate-800 pb-3">
                 <h2 className="text-sm font-bold text-white flex items-center gap-2">
@@ -633,7 +627,7 @@ export default function HeadendNodesPage({ onPreview }) {
                 <button
                   type="submit"
                   disabled={savingSettings}
-                  className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-cyan-600 hover:bg-cyan-500 text-white text-xs font-bold transition"
+                  className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-cyan-600 hover:bg-cyan-500 text-white text-xs font-bold transition"
                 >
                   <Save className="w-3.5 h-3.5" />
                   {savingSettings ? 'Enviando al ProLiant...' : 'Guardar y Enviar al ProLiant'}
@@ -642,7 +636,7 @@ export default function HeadendNodesPage({ onPreview }) {
 
               <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                 {/* Auto Resolution on ProLiant */}
-                <div className="p-3.5 rounded-xl bg-[#090e1a] border border-slate-800 space-y-2.5">
+                <div className="p-3.5 rounded-lg bg-[#0b121e] border border-slate-800 space-y-2.5">
                   <label className="flex items-center justify-between cursor-pointer">
                     <span className="text-xs font-bold text-emerald-300 flex items-center gap-1.5">
                       <Monitor className="w-4 h-4" />
@@ -666,7 +660,7 @@ export default function HeadendNodesPage({ onPreview }) {
                         onChange={(e) =>
                           setSettingsForm({ ...settingsForm, sd_kbps: Number(e.target.value) })
                         }
-                        className="w-full px-2 py-1 rounded bg-[#0e1526] border border-slate-700 text-white font-mono"
+                        className="w-full px-2 py-1 rounded bg-[#101824] border border-slate-700 text-white font-mono"
                       />
                     </div>
                     <div>
@@ -677,7 +671,7 @@ export default function HeadendNodesPage({ onPreview }) {
                         onChange={(e) =>
                           setSettingsForm({ ...settingsForm, hd_kbps: Number(e.target.value) })
                         }
-                        className="w-full px-2 py-1 rounded bg-[#0e1526] border border-slate-700 text-white font-mono"
+                        className="w-full px-2 py-1 rounded bg-[#101824] border border-slate-700 text-white font-mono"
                       />
                     </div>
                     <div>
@@ -688,14 +682,14 @@ export default function HeadendNodesPage({ onPreview }) {
                         onChange={(e) =>
                           setSettingsForm({ ...settingsForm, fhd_kbps: Number(e.target.value) })
                         }
-                        className="w-full px-2 py-1 rounded bg-[#0e1526] border border-slate-700 text-white font-mono"
+                        className="w-full px-2 py-1 rounded bg-[#101824] border border-slate-700 text-white font-mono"
                       />
                     </div>
                   </div>
                 </div>
 
                 {/* Audio Leveling on ProLiant */}
-                <div className="p-3.5 rounded-xl bg-[#090e1a] border border-slate-800 space-y-2.5">
+                <div className="p-3.5 rounded-lg bg-[#0b121e] border border-slate-800 space-y-2.5">
                   <label className="flex items-center justify-between cursor-pointer">
                     <span className="text-xs font-bold text-amber-300 flex items-center gap-1.5">
                       <Volume2 className="w-4 h-4" />
@@ -719,7 +713,7 @@ export default function HeadendNodesPage({ onPreview }) {
                       onChange={(e) =>
                         setSettingsForm({ ...settingsForm, audio_preset: e.target.value })
                       }
-                      className="px-2 py-1.5 rounded bg-[#0e1526] border border-slate-700 text-white text-[11px]"
+                      className="px-2 py-1.5 rounded bg-[#101824] border border-slate-700 text-white text-[11px]"
                     >
                       <option value="standard">Estándar TV (-13dB)</option>
                       <option value="voice">Voz & Deportes</option>
@@ -730,7 +724,7 @@ export default function HeadendNodesPage({ onPreview }) {
                       onChange={(e) =>
                         setSettingsForm({ ...settingsForm, audio_bitrate: e.target.value })
                       }
-                      className="px-2 py-1.5 rounded bg-[#0e1526] border border-slate-700 text-white text-[11px]"
+                      className="px-2 py-1.5 rounded bg-[#101824] border border-slate-700 text-white text-[11px]"
                     >
                       <option value="96k">96k AAC</option>
                       <option value="128k">128k AAC</option>
@@ -740,7 +734,7 @@ export default function HeadendNodesPage({ onPreview }) {
                 </div>
 
                 {/* Cesbo Astra Special Deinterlacer & Local LAN Link */}
-                <div className="p-3.5 rounded-xl bg-[#090e1a] border border-slate-800 space-y-2.5">
+                <div className="p-3.5 rounded-lg bg-[#0b121e] border border-slate-800 space-y-2.5">
                   <label className="flex items-center justify-between cursor-pointer">
                     <span className="text-xs font-bold text-cyan-300">
                       📺 Anti-Rayas Astra (1080i → Progresivo)
@@ -755,14 +749,14 @@ export default function HeadendNodesPage({ onPreview }) {
                     />
                   </label>
                   <div className="grid grid-cols-1 gap-1.5 text-[11px]">
-                    <input
+                    <input aria-label="URL Interna Astra (ej. http://192.168.1.50:8000)"
                       type="text"
                       value={settingsForm.astra_url}
                       onChange={(e) =>
                         setSettingsForm({ ...settingsForm, astra_url: e.target.value })
                       }
                       placeholder="URL Interna Astra (ej. http://192.168.1.50:8000)"
-                      className="w-full px-2.5 py-1 rounded bg-[#0e1526] border border-slate-700 text-white font-mono"
+                      className="w-full px-2.5 py-1 rounded bg-[#101824] border border-slate-700 text-white font-mono"
                     />
                   </div>
                 </div>
@@ -771,20 +765,20 @@ export default function HeadendNodesPage({ onPreview }) {
           )}
 
           {/* Headend Streams Table (24/7 Constante Copy+Anti-Rayas+Audio vs VIP Transcode vs On-Demand) */}
-          <div className="rounded-2xl bg-[#0e1526] border border-slate-800/80 p-5 space-y-4">
+          <div className="rounded-lg bg-[#101824] border border-slate-800/80 p-5 space-y-4">
             <div className="flex flex-col xl:flex-row xl:items-center justify-between gap-3">
               <div className="flex flex-wrap items-center gap-2">
-                <input
+                <input aria-label="Buscar canal o IP local Astra..."
                   type="text"
                   value={search}
                   onChange={(e) => setSearch(e.target.value)}
                   placeholder="Buscar canal o IP local Astra..."
-                  className="px-3 py-2 rounded-xl bg-[#090e1a] border border-slate-700 text-xs text-white min-w-[220px]"
+                  className="px-3 py-2 rounded-lg bg-[#0b121e] border border-slate-700 text-xs text-white min-w-[220px]"
                 />
                 <select
                   value={modeFilter}
                   onChange={(e) => setModeFilter(e.target.value)}
-                  className="px-3 py-2 rounded-xl bg-[#090e1a] border border-slate-700 text-xs text-slate-200"
+                  className="px-3 py-2 rounded-lg bg-[#0b121e] border border-slate-700 text-xs text-slate-200"
                 >
                   <option value="all">Todos en ProLiant ({nodeStreams.length})</option>
                   <option value="copy_audio">⚡🛡️ 24/7 Copy + Anti-Rayas + Nivelador Audio</option>
@@ -794,10 +788,10 @@ export default function HeadendNodesPage({ onPreview }) {
                   <option value="awake">🟢 Transmitiendo ahora mismo</option>
                 </select>
                 {nodeStreams.length > 0 && (
-                  <button
+                  <button aria-label="Pone TODOS los canales 24/7 constantes (nunca On-Demand) con Copy Video + Anti-Rayas automático en entrelazados + Nivelador de Audio"
                     type="button"
                     onClick={() => handleChangeStreamMode([], 'copy_audio', 'all')}
-                    className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-gradient-to-r from-cyan-600 to-indigo-600 hover:from-cyan-500 hover:to-indigo-500 text-white text-xs font-bold shadow-md shadow-cyan-950/50 transition"
+                    className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-gradient-to-r from-cyan-600 to-emerald-600 hover:from-cyan-500 hover:to-emerald-500 text-white text-xs font-bold shadow-md shadow-cyan-950/50 transition"
                     title="Pone TODOS los canales 24/7 constantes (nunca On-Demand) con Copy Video + Anti-Rayas automático en entrelazados + Nivelador de Audio"
                   >
                     <Zap className="w-3.5 h-3.5" />
@@ -811,7 +805,7 @@ export default function HeadendNodesPage({ onPreview }) {
                   type="button"
                   disabled={selectedStreamIds.length === 0}
                   onClick={() => handleChangeStreamMode(selectedStreamIds, 'copy_audio')}
-                  className="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-cyan-500/20 hover:bg-cyan-500/30 disabled:opacity-40 text-cyan-200 border border-cyan-500/35 font-semibold"
+                  className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-cyan-500/20 hover:bg-cyan-500/30 disabled:opacity-40 text-cyan-200 border border-cyan-500/35 font-semibold"
                 >
                   <Zap className="w-3.5 h-3.5 text-cyan-400" />
                   24/7 Copy + Anti-Rayas + Audio ({selectedStreamIds.length})
@@ -820,7 +814,7 @@ export default function HeadendNodesPage({ onPreview }) {
                   type="button"
                   disabled={selectedStreamIds.length === 0}
                   onClick={() => handleChangeStreamMode(selectedStreamIds, 'vip_247')}
-                  className="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-amber-500/20 hover:bg-amber-500/30 disabled:opacity-40 text-amber-200 border border-amber-500/35 font-semibold"
+                  className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-amber-500/20 hover:bg-amber-500/30 disabled:opacity-40 text-amber-200 border border-amber-500/35 font-semibold"
                 >
                   <Flame className="w-3.5 h-3.5 text-amber-400" />
                   24/7 Transcode ({selectedStreamIds.length})
@@ -829,16 +823,16 @@ export default function HeadendNodesPage({ onPreview }) {
                   type="button"
                   disabled={selectedStreamIds.length === 0}
                   onClick={() => handleChangeStreamMode(selectedStreamIds, 'ondemand')}
-                  className="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-emerald-500/20 hover:bg-emerald-500/30 disabled:opacity-40 text-emerald-200 border border-emerald-500/35 font-semibold"
+                  className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-emerald-500/20 hover:bg-emerald-600/30 disabled:opacity-40 text-emerald-200 border border-emerald-500/35 font-semibold"
                 >
                   <Leaf className="w-3.5 h-3.5 text-emerald-400" />
                   On-Demand ({selectedStreamIds.length})
                 </button>
-                <button
+                <button aria-label="Desvincula del ProLiant y restaura su URL pública original intacta"
                   type="button"
                   disabled={selectedStreamIds.length === 0}
                   onClick={() => handleDetachStreams(selectedStreamIds, 'selected')}
-                  className="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 disabled:opacity-40 text-slate-200 border border-slate-600 font-semibold"
+                  className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 disabled:opacity-40 text-slate-200 border border-slate-600 font-semibold"
                   title="Desvincula del ProLiant y restaura su URL pública original intacta"
                 >
                   ↩️ Regresar a Pública ({selectedStreamIds.length})
@@ -846,9 +840,9 @@ export default function HeadendNodesPage({ onPreview }) {
               </div>
             </div>
 
-            <div className="overflow-x-auto rounded-xl border border-slate-800">
-              <table className="w-full text-left text-xs">
-                <thead className="bg-[#090e1a] text-slate-400 uppercase">
+            <div className="overflow-x-auto rounded-lg border border-slate-800">
+              <table className="xui-data-table w-full text-left text-xs">
+                <thead className="bg-[#0b121e] text-slate-400 uppercase">
                   <tr>
                     <th className="px-3 py-2.5 w-10">
                       <input
@@ -864,7 +858,7 @@ export default function HeadendNodesPage({ onPreview }) {
                             allIn ? prev.filter((id) => !fIds.includes(id)) : Array.from(new Set([...prev, ...fIds]))
                           );
                         }}
-                        className="rounded accent-indigo-500"
+                        className="rounded accent-emerald-500"
                       />
                     </th>
                     <th className="px-3 py-2.5">#</th>
@@ -903,7 +897,7 @@ export default function HeadendNodesPage({ onPreview }) {
                                   prev.includes(s.id) ? prev.filter((x) => x !== s.id) : [...prev, s.id]
                                 )
                               }
-                              className="rounded accent-indigo-500"
+                              className="rounded accent-emerald-500"
                             />
                           </td>
                           <td className="px-3 py-2.5 font-mono text-sky-300 font-bold">#{idx + 1}</td>
@@ -970,7 +964,7 @@ export default function HeadendNodesPage({ onPreview }) {
                             )}
                           </td>
                           <td className="px-3 py-2.5 text-right">
-                            <button
+                            <button aria-label="Previsualizar señal nivelada desde la Nube"
                               onClick={() =>
                                 onPreview &&
                                 onPreview({
@@ -980,7 +974,7 @@ export default function HeadendNodesPage({ onPreview }) {
                                   url: s.source_url
                                 })
                               }
-                              className="p-1.5 rounded-lg bg-indigo-600/25 hover:bg-indigo-600 text-indigo-300 hover:text-white transition"
+                              className="p-1.5 rounded-lg bg-emerald-600/25 hover:bg-emerald-700 text-emerald-300 hover:text-white transition"
                               title="Previsualizar señal nivelada desde la Nube"
                             >
                               <Play className="w-3.5 h-3.5" />
@@ -999,8 +993,8 @@ export default function HeadendNodesPage({ onPreview }) {
 
       {/* Modal: Register New Headend Node */}
       {createOpen && (
-        <div className="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
-          <div className="w-full max-w-lg rounded-2xl bg-[#0e1526] border border-indigo-500/40 p-6 space-y-4">
+        <AdminOverlay onClose={() => setCreateOpen(false)} className="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+          <div className="w-full max-w-lg rounded-lg bg-[#101824] border border-emerald-500/40 p-6 space-y-4">
             <div className="flex items-center justify-between border-b border-slate-800 pb-3">
               <h3 className="text-sm font-bold text-white">Registrar Nodo Cabecera (HP ProLiant / Astra)</h3>
               <button onClick={() => setCreateOpen(false)} className="text-slate-400 hover:text-white">
@@ -1015,53 +1009,53 @@ export default function HeadendNodesPage({ onPreview }) {
                   required
                   value={createForm.name}
                   onChange={(e) => setCreateForm({ ...createForm, name: e.target.value })}
-                  className="w-full px-3 py-2 rounded-xl bg-[#090e1a] border border-slate-700 text-white"
+                  className="w-full px-3 py-2 rounded-lg bg-[#0b121e] border border-slate-700 text-white"
                 />
               </div>
               <div>
                 <label className="block text-slate-300 font-semibold mb-1">
                   IP Pública y Puerto del VPS en tu HP ProLiant G9
                 </label>
-                <input
+                <input aria-label="ej. http://190.x.x.x:8097"
                   type="text"
                   required
                   value={createForm.public_url}
                   onChange={(e) => setCreateForm({ ...createForm, public_url: e.target.value })}
                   placeholder="ej. http://190.x.x.x:8097"
-                  className="w-full px-3 py-2 rounded-xl bg-[#090e1a] border border-slate-700 text-white font-mono"
+                  className="w-full px-3 py-2 rounded-lg bg-[#0b121e] border border-slate-700 text-white font-mono"
                 />
               </div>
               <div>
                 <label className="block text-slate-300 font-semibold mb-1">
                   URL Interna Local de tu Cesbo Astra (LAN 10Gbps dentro del ProLiant)
                 </label>
-                <input
+                <input aria-label="ej. http://192.168.1.50:8000 o http://127.0.0.1:8000"
                   type="text"
                   value={createForm.astra_url}
                   onChange={(e) => setCreateForm({ ...createForm, astra_url: e.target.value })}
                   placeholder="ej. http://192.168.1.50:8000 o http://127.0.0.1:8000"
-                  className="w-full px-3 py-2 rounded-xl bg-[#090e1a] border border-slate-700 text-white font-mono"
+                  className="w-full px-3 py-2 rounded-lg bg-[#0b121e] border border-slate-700 text-white font-mono"
                 />
               </div>
               <div className="grid grid-cols-2 gap-2">
                 <div>
                   <label className="block text-slate-400 mb-1">Usuario:Clave Astra (Opcional)</label>
-                  <input
+                  <input aria-label="admin:admin"
                     type="text"
                     value={createForm.astra_auth}
                     onChange={(e) => setCreateForm({ ...createForm, astra_auth: e.target.value })}
                     placeholder="admin:admin"
-                    className="w-full px-3 py-2 rounded-xl bg-[#090e1a] border border-slate-700 text-white font-mono"
+                    className="w-full px-3 py-2 rounded-lg bg-[#0b121e] border border-slate-700 text-white font-mono"
                   />
                 </div>
                 <div>
                   <label className="block text-slate-400 mb-1">Blindar solo para IP Nube (Opcional)</label>
-                  <input
+                  <input aria-label="ej. 69.30.212.194"
                     type="text"
                     value={createForm.allowed_cloud_ip}
                     onChange={(e) => setCreateForm({ ...createForm, allowed_cloud_ip: e.target.value })}
                     placeholder="ej. 69.30.212.194"
-                    className="w-full px-3 py-2 rounded-xl bg-[#090e1a] border border-slate-700 text-white font-mono"
+                    className="w-full px-3 py-2 rounded-lg bg-[#0b121e] border border-slate-700 text-white font-mono"
                   />
                 </div>
               </div>
@@ -1069,26 +1063,26 @@ export default function HeadendNodesPage({ onPreview }) {
                 <button
                   type="button"
                   onClick={() => setCreateOpen(false)}
-                  className="px-4 py-2 rounded-xl bg-slate-800 text-slate-300 font-semibold"
+                  className="px-4 py-2 rounded-lg bg-slate-800 text-slate-300 font-semibold"
                 >
                   Cancelar
                 </button>
                 <button
                   type="submit"
-                  className="px-5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-bold"
+                  className="px-5 py-2 rounded-lg bg-emerald-700 hover:bg-emerald-600 text-white font-bold"
                 >
                   Crear Nodo y Generar Instalador
                 </button>
               </div>
             </form>
           </div>
-        </div>
+        </AdminOverlay>
       )}
 
       {/* Modal: Migrate Existing / Scan Local Astra / Paste Astra M3U-JSON */}
       {importOpen && selectedNode && (
-        <div className="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
-          <div className="w-full max-w-3xl rounded-2xl bg-[#0e1526] border border-emerald-500/40 p-6 space-y-4 max-h-[90vh] overflow-y-auto">
+        <AdminOverlay onClose={() => setImportOpen(false)} className="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+          <div className="w-full max-w-3xl rounded-lg bg-[#101824] border border-emerald-500/40 p-6 space-y-4 max-h-[90vh] overflow-y-auto">
             <div className="flex items-center justify-between border-b border-slate-800 pb-3">
               <h3 className="text-sm font-bold text-white">
                 Vincular o Importar Canales de Cesbo Astra → {selectedNode.name}
@@ -1102,7 +1096,7 @@ export default function HeadendNodesPage({ onPreview }) {
               <button
                 type="button"
                 onClick={() => setImportTab('migrate')}
-                className={`px-3.5 py-2 rounded-xl font-bold border ${
+                className={`px-3.5 py-2 rounded-lg font-bold border ${
                   importTab === 'migrate'
                     ? 'bg-emerald-500/20 text-emerald-200 border-emerald-400/50'
                     : 'bg-[#090e1a] text-slate-400 border-slate-800'
@@ -1113,7 +1107,7 @@ export default function HeadendNodesPage({ onPreview }) {
               <button
                 type="button"
                 onClick={() => setImportTab('scan')}
-                className={`px-3.5 py-2 rounded-xl font-bold border ${
+                className={`px-3.5 py-2 rounded-lg font-bold border ${
                   importTab === 'scan'
                     ? 'bg-cyan-500/20 text-cyan-200 border-cyan-400/50'
                     : 'bg-[#090e1a] text-slate-400 border-slate-800'
@@ -1124,9 +1118,9 @@ export default function HeadendNodesPage({ onPreview }) {
               <button
                 type="button"
                 onClick={() => setImportTab('paste')}
-                className={`px-3.5 py-2 rounded-xl font-bold border ${
+                className={`px-3.5 py-2 rounded-lg font-bold border ${
                   importTab === 'paste'
-                    ? 'bg-indigo-500/20 text-indigo-200 border-indigo-400/50'
+                    ? 'bg-emerald-500/20 text-emerald-200 border-emerald-400/50'
                     : 'bg-[#090e1a] text-slate-400 border-slate-800'
                 }`}
               >
@@ -1135,14 +1129,14 @@ export default function HeadendNodesPage({ onPreview }) {
             </div>
 
             {importTab === 'migrate' && (
-              <div className="p-4 rounded-xl bg-[#090e1a] border border-slate-800 space-y-3.5 text-xs">
+              <div className="p-4 rounded-lg bg-[#0b121e] border border-slate-800 space-y-3.5 text-xs">
                 <p className="text-slate-300 leading-relaxed">
                   <strong>¡No importes canales nuevos ni los dupliques!</strong> Como tus{' '}
                   <strong>{totalCloudStreams} canales actuales</strong> ya son los mismos del Astra (saliendo por IP pública), este asistente los pasa al <strong>HP ProLiant</strong> cambiando automáticamente su IP pública por la IP interna LAN de tu Astra y <strong>conservando intactos cada puerto (:8000, :8001…), IDs de clientes, logos, EPG y tu orden #</strong>.
                 </p>
 
                 {existingSummary.hosts?.length > 0 && (
-                  <div className="p-3 rounded-xl bg-[#0e1526] border border-cyan-500/30 space-y-2">
+                  <div className="p-3 rounded-lg bg-[#101824] border border-cyan-500/30 space-y-2">
                     <div className="flex flex-wrap items-center justify-between gap-2">
                       <span className="text-[11px] font-bold text-cyan-300">
                         🔍 IP Pública detectada en tus canales actuales:
@@ -1180,12 +1174,12 @@ export default function HeadendNodesPage({ onPreview }) {
                     <label className="block text-slate-300 font-semibold mb-1">
                       IP Interna LAN de tu Astra dentro del ProLiant
                     </label>
-                    <input
+                    <input aria-label="ej. 192.168.1.50  (o 127.0.0.1 si es la misma VM)"
                       type="text"
                       value={migrateRewriteHost}
                       onChange={(e) => setMigrateRewriteHost(e.target.value)}
                       placeholder="ej. 192.168.1.50  (o 127.0.0.1 si es la misma VM)"
-                      className="w-full px-3 py-2 rounded-xl bg-[#0e1526] border border-emerald-500/40 text-white font-mono"
+                      className="w-full px-3 py-2 rounded-lg bg-[#101824] border border-emerald-500/40 text-white font-mono"
                     />
                     <span className="text-[10px] text-emerald-300/90">
                       Escribe solo la IP interna (sin puerto) para conservar los puertos :8000, :8001, etc. de cada canal.
@@ -1201,7 +1195,7 @@ export default function HeadendNodesPage({ onPreview }) {
                       max={300}
                       value={migrateVipCount}
                       onChange={(e) => setMigrateVipCount(e.target.value)}
-                      className="w-full px-3 py-2 rounded-xl bg-[#0e1526] border border-slate-700 text-white font-mono"
+                      className="w-full px-3 py-2 rounded-lg bg-[#101824] border border-slate-700 text-white font-mono"
                     />
                     <span className="text-[10px] text-slate-400">
                       El resto quedará en 🌱 On-Demand Remoto (0 Mbps cuando nadie los mira).
@@ -1214,7 +1208,7 @@ export default function HeadendNodesPage({ onPreview }) {
                     type="button"
                     disabled={totalCloudStreams === 0}
                     onClick={() => handleMigrateExistingCloudStreams(1)}
-                    className="px-4 py-2.5 rounded-xl bg-cyan-600/25 hover:bg-cyan-600/40 border border-cyan-400/40 disabled:opacity-40 text-cyan-200 font-bold"
+                    className="px-4 py-2.5 rounded-lg bg-cyan-600/25 hover:bg-cyan-600/40 border border-cyan-400/40 disabled:opacity-40 text-cyan-200 font-bold"
                   >
                     🧪 Probar Primero con 1 Solo Canal Piloto
                   </button>
@@ -1222,7 +1216,7 @@ export default function HeadendNodesPage({ onPreview }) {
                     type="button"
                     disabled={totalCloudStreams === 0}
                     onClick={() => handleMigrateExistingCloudStreams(0)}
-                    className="px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 disabled:opacity-40 text-white font-bold"
+                    className="px-5 py-2.5 rounded-lg bg-emerald-700 hover:bg-emerald-600 disabled:opacity-40 text-white font-bold"
                   >
                     🚀 Migrar Todos ({totalCloudStreams}) al ProLiant
                   </button>
@@ -1231,7 +1225,7 @@ export default function HeadendNodesPage({ onPreview }) {
             )}
 
             {importTab === 'scan' && (
-              <div className="p-4 rounded-xl bg-[#090e1a] border border-slate-800 space-y-3 text-xs">
+              <div className="p-4 rounded-lg bg-[#0b121e] border border-slate-800 space-y-3 text-xs">
                 <p className="text-slate-300">
                   El Agente instalado en tu ProLiant consultará internamente{' '}
                   <code className="text-cyan-300">{settingsForm?.astra_url || selectedNode.astra_url}</code> por la red local de 10 Gbps sin exponer Astra a internet.
@@ -1240,7 +1234,7 @@ export default function HeadendNodesPage({ onPreview }) {
                   type="button"
                   disabled={scanningAstra}
                   onClick={handleDiscoverFromProliantLan}
-                  className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-cyan-600 hover:bg-cyan-500 text-white font-bold"
+                  className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-cyan-600 hover:bg-cyan-500 text-white font-bold"
                 >
                   <RefreshCw className={`w-4 h-4 ${scanningAstra ? 'animate-spin' : ''}`} />
                   {scanningAstra ? 'Escaneando Astra...' : 'Escanear Cesbo Astra Ahora'}
@@ -1254,7 +1248,7 @@ export default function HeadendNodesPage({ onPreview }) {
                   <span className="text-slate-300">
                     Sube tu <code className="text-cyan-300">playlist.txt / .m3u</code> de Astra o pégalo abajo (si los canales ya existen en el panel por su clave <code className="text-cyan-300">/play/a0ek</code>, se enlazan sin duplicarse):
                   </span>
-                  <label className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-cyan-600 hover:bg-cyan-500 text-white font-bold cursor-pointer shrink-0">
+                  <label className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-cyan-600 hover:bg-cyan-500 text-white font-bold cursor-pointer shrink-0">
                     <Upload className="w-3.5 h-3.5" />
                     📂 Subir archivo .txt / .m3u
                     <input
@@ -1265,17 +1259,17 @@ export default function HeadendNodesPage({ onPreview }) {
                     />
                   </label>
                 </div>
-                <textarea
+                <textarea aria-label="Pega aquí el contenido de playlist.txt (ej. http://192.168.88.10:8000/play/a0ek?ts)..."
                   rows={5}
                   value={pastedAstra}
                   onChange={(e) => setPastedAstra(e.target.value)}
                   placeholder="Pega aquí el contenido de playlist.txt (ej. http://192.168.88.10:8000/play/a0ek?ts)..."
-                  className="w-full p-3 rounded-xl bg-[#090e1a] border border-slate-700 text-white font-mono text-[11px]"
+                  className="w-full p-3 rounded-lg bg-[#0b121e] border border-slate-700 text-white font-mono text-[11px]"
                 />
                 <button
                   type="button"
                   onClick={handleParsePastedAstra}
-                  className="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-bold"
+                  className="px-4 py-2 rounded-lg bg-emerald-700 hover:bg-emerald-600 text-white font-bold"
                 >
                   Analizar Canales de Astra
                 </button>
@@ -1292,14 +1286,14 @@ export default function HeadendNodesPage({ onPreview }) {
                     <select
                       value={importDefaultMode}
                       onChange={(e) => setImportDefaultMode(e.target.value)}
-                      className="px-3 py-1.5 rounded-xl bg-[#090e1a] border border-slate-700 text-white"
+                      className="px-3 py-1.5 rounded-lg bg-[#0b121e] border border-slate-700 text-white"
                     >
                       <option value="ondemand">🌱 On-Demand Remoto + Top VIP</option>
                       <option value="vip_247">🔥 Todos en VIP 24/7</option>
                       <option value="copy_audio">⚡ Copy Video + Audio Igual</option>
                     </select>
                     {importDefaultMode === 'ondemand' && (
-                      <div className="flex items-center gap-1.5 bg-[#090e1a] border border-slate-700 rounded-xl px-2.5 py-1">
+                      <div className="flex items-center gap-1.5 bg-[#0b121e] border border-slate-700 rounded-lg px-2.5 py-1">
                         <span className="text-[11px] text-amber-300 font-semibold">VIP 24/7 primeros:</span>
                         <input
                           type="number"
@@ -1322,7 +1316,7 @@ export default function HeadendNodesPage({ onPreview }) {
                   />
                   Organizar automáticamente en categorías en español (Nacionales Nicaragua, Deportes, Cine & Series, Infantiles...) cuando Astra trae <code className="text-cyan-300">group-title=&quot;-&quot;</code>
                 </label>
-                <div className="max-h-48 overflow-y-auto rounded-xl bg-[#070b13] border border-slate-800 divide-y divide-slate-800/70">
+                <div className="max-h-48 overflow-y-auto rounded-lg bg-[#070b13] border border-slate-800 divide-y divide-slate-800/70">
                   {discoveredList.map((ch, i) => (
                     <div key={i} className="px-3 py-1.5 flex items-center justify-between text-[11px]">
                       <span className="text-white font-medium">{ch.name}</span>
@@ -1334,7 +1328,7 @@ export default function HeadendNodesPage({ onPreview }) {
                   <button
                     type="button"
                     onClick={handleCommitAstraImport}
-                    className="px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold"
+                    className="px-5 py-2.5 rounded-lg bg-emerald-700 hover:bg-emerald-600 text-white font-bold"
                   >
                     Aplicar {discoveredList.length} Canales y Enlazar ProLiant ↔ Nube
                   </button>
@@ -1342,7 +1336,7 @@ export default function HeadendNodesPage({ onPreview }) {
               </div>
             )}
           </div>
-        </div>
+        </AdminOverlay>
       )}
     </div>
   );

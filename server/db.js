@@ -442,21 +442,6 @@ function runInitDbBody() {
       created_at TEXT NOT NULL DEFAULT (datetime('now'))
     );
 
-    CREATE TABLE IF NOT EXISTS wk2500_units (
-      id INTEGER PRIMARY KEY AUTOINCREMENT,
-      name TEXT NOT NULL,
-      ip_mode TEXT NOT NULL DEFAULT 'multicast',
-      dest_ip TEXT NOT NULL DEFAULT '239.25.0.0',
-      base_port INTEGER NOT NULL DEFAULT 5000,
-      local_interface_ip TEXT NOT NULL DEFAULT '',
-      ttl INTEGER NOT NULL DEFAULT 16,
-      ch_start INTEGER NOT NULL DEFAULT 2,
-      ch_end INTEGER NOT NULL DEFAULT 125,
-      default_output_mode TEXT NOT NULL DEFAULT 'direct_spts',
-      created_at TEXT NOT NULL DEFAULT (datetime('now')),
-      updated_at TEXT
-    );
-
     CREATE TABLE IF NOT EXISTS access_codes (
       id INTEGER PRIMARY KEY AUTOINCREMENT,
       code TEXT NOT NULL UNIQUE COLLATE NOCASE,
@@ -468,69 +453,10 @@ function runInitDbBody() {
       created_at TEXT NOT NULL DEFAULT (datetime('now'))
     );
 
-    CREATE TABLE IF NOT EXISTS wk2500_channels (
-      catv_ch INTEGER PRIMARY KEY CHECK (catv_ch >= 1 AND catv_ch <= 125),
-      freq_mhz REAL NOT NULL,
-      band_label TEXT NOT NULL DEFAULT '',
-      stream_id INTEGER DEFAULT NULL,
-      custom_name TEXT NOT NULL DEFAULT '',
-      custom_source_url TEXT NOT NULL DEFAULT '',
-      unit_id INTEGER DEFAULT NULL,
-      udp_host TEXT NOT NULL DEFAULT '',
-      udp_port INTEGER NOT NULL DEFAULT 5002,
-      local_interface_ip TEXT NOT NULL DEFAULT '',
-      ttl INTEGER NOT NULL DEFAULT 16,
-      output_mode TEXT NOT NULL DEFAULT 'direct_spts',
-      muxrate_kbps INTEGER NOT NULL DEFAULT 0,
-      service_id INTEGER NOT NULL DEFAULT 1,
-      enabled INTEGER NOT NULL DEFAULT 0,
-      updated_at TEXT NOT NULL DEFAULT (datetime('now'))
-    );
   `);
 
-  // ---- Migración: permitir el canal 1 (portadora de 44–50 MHz) -------------
-  // SQLite no deja alterar un CHECK. La tabla se reconstruye a partir de su
-  // propio DDL, cambiando SÓLO la restricción del canal: así se conservan todas
-  // las columnas que se hayan añadido después (pkt_size, rtp, freq_locked…).
-  // La versión anterior escribía a mano la lista de columnas y fallaba en bases
-  // ya migradas con "table wk2500_channels_new has no column named pkt_size",
-  // dejando el canal 1 deshabilitado para siempre.
-  const rebuildWk2500ForChannel1 = () => {
-    const ddl =
-      db.prepare("SELECT sql FROM sqlite_master WHERE type='table' AND name='wk2500_channels'").get()?.sql || '';
-    if (!ddl || !/catv_ch\s*>=\s*2\b/.test(ddl)) return false;
-
-    const cols = db.prepare('PRAGMA table_info(wk2500_channels)').all().map((c) => c.name);
-    if (!cols.length) return false;
-    const list = cols.map((c) => `"${c}"`).join(', ');
-
-    const rebuiltDdl = ddl
-      .replace(
-        /^CREATE\s+TABLE\s+(?:IF\s+NOT\s+EXISTS\s+)?["`[]?wk2500_channels["`\]]?/i,
-        'CREATE TABLE wk2500_channels_rebuilt'
-      )
-      .replace(/CHECK\s*\(\s*[^)]*catv_ch[^)]*\)/i, 'CHECK (catv_ch >= 1 AND catv_ch <= 125)');
-    if (!/wk2500_channels_rebuilt/.test(rebuiltDdl)) return false;
-
-    db.exec('PRAGMA foreign_keys = OFF;');
-    db.exec('BEGIN IMMEDIATE;');
-    try {
-      db.exec('DROP TABLE IF EXISTS wk2500_channels_rebuilt;');
-      db.exec(rebuiltDdl);
-      db.exec(`INSERT INTO wk2500_channels_rebuilt (${list}) SELECT ${list} FROM wk2500_channels;`);
-      db.exec('DROP TABLE wk2500_channels;');
-      db.exec('ALTER TABLE wk2500_channels_rebuilt RENAME TO wk2500_channels;');
-      db.exec('COMMIT;');
-      console.log('[db] Migración: canal 1 habilitado en wk2500_channels (reconstruida con sus columnas).');
-      return true;
-    } catch (err) {
-      db.exec('ROLLBACK;');
-      throw err;
-    } finally {
-      db.exec('PRAGMA foreign_keys = ON;');
-    }
-  };
-
+  // WK2500 was retired. Existing legacy tables are intentionally left untouched
+  // for backups/rollback; fresh databases do not create them.
   const ensureColumn = (table, column, def) => {
     const cols = db.prepare(`PRAGMA table_info(${table})`).all().map((c) => c.name);
     if (!cols.includes(column)) {
@@ -588,14 +514,6 @@ function runInitDbBody() {
   ensureColumn('streams', 'headend_interlaced', 'INTEGER NOT NULL DEFAULT 0');
   ensureColumn('streams', 'headend_audio_in', "TEXT DEFAULT ''");
   ensureColumn('streams', 'original_source_url', "TEXT DEFAULT ''");
-  // Quién genera el UDP hacia el modulador: 'local' (TVLister) o 'flussonic'
-  // (el stream de Flussonic empuja por su API). Por defecto, local: lo de siempre.
-  ensureColumn('wk2500_channels', 'udp_engine', "TEXT NOT NULL DEFAULT 'local'");
-  ensureColumn('wk2500_channels', 'flussonic_stream', "TEXT NOT NULL DEFAULT ''");
-  ensureColumn('wk2500_channels', 'flussonic_server_id', 'INTEGER');
-  // Última salida UDP escrita en Flussonic, para poder retirarla al cambiar
-  // de puerto o volver al motor local sin tocar las demás salidas del stream.
-  ensureColumn('wk2500_channels', 'flussonic_output_url', "TEXT NOT NULL DEFAULT ''");
   ensureColumn('streams', 'flussonic_server_id', 'INTEGER');
   // El Flussonic troncal (el que recibe los canales y alimenta a VARIOS paneles)
   // no se toca nunca: no se le cambian salidas porque afectaría al otro panel.
@@ -669,34 +587,6 @@ function runInitDbBody() {
   ensureColumn('vod_watch_folders', 'category_mode', "TEXT NOT NULL DEFAULT 'subfolders'");
   ensureColumn('series_episodes', 'xui_id', 'INTEGER');
   ensureColumn('categories', 'xui_id', 'INTEGER');
-  // WK2500: cada equipo declara su modelo real (32 / 64 / 125 canales de salida).
-  // El rango [ch_start..ch_end] nunca puede superar la capacidad del modelo.
-  ensureColumn('wk2500_units', 'model_channels', 'INTEGER NOT NULL DEFAULT 125');
-  ensureColumn('wk2500_units', 'enabled', 'INTEGER NOT NULL DEFAULT 1');
-  ensureColumn('wk2500_units', 'notes', "TEXT NOT NULL DEFAULT ''");
-  ensureColumn('wk2500_units', 'updated_at', 'TEXT');
-  // Perfil de modulador: marca/modelo, estándar de TV y transporte aceptado por el equipo
-  ensureColumn('wk2500_units', 'brand_model', "TEXT NOT NULL DEFAULT 'generic_2500'");
-  ensureColumn('wk2500_units', 'tv_standard', "TEXT NOT NULL DEFAULT 'ntsc_m'");
-  ensureColumn('wk2500_units', 'pkt_size', 'INTEGER NOT NULL DEFAULT 1316');
-  ensureColumn('wk2500_units', 'rtp', 'INTEGER NOT NULL DEFAULT 0');
-  // Lista explícita de canales por equipo (orden = orden de portadora). NULL = rango contiguo.
-  ensureColumn('wk2500_units', 'channels_json', 'TEXT');
-  // CSV que exporta el propio modulador, guardado como plantilla (JSON) para que
-  // el archivo que descargamos tenga EXACTAMENTE su estructura y el equipo lo acepte.
-  ensureColumn('wk2500_units', 'csv_template', "TEXT NOT NULL DEFAULT ''");
-  // Overrides por canal: 0 = hereda del equipo, 1 = valor propio
-  ensureColumn('wk2500_channels', 'pkt_size', 'INTEGER NOT NULL DEFAULT 0');
-  ensureColumn('wk2500_channels', 'rtp', 'INTEGER NOT NULL DEFAULT -1');
-  ensureColumn('wk2500_channels', 'freq_locked', 'INTEGER NOT NULL DEFAULT 0');
-  // Con todas las columnas ya presentes, se puede reconstruir la tabla sin
-  // perder ninguna (y sin el error de "no column named pkt_size").
-  try {
-    rebuildWk2500ForChannel1();
-  } catch (err) {
-    console.error('[db] No se pudo habilitar el canal 1:', err?.message || err);
-  }
-
   ensureColumn('bouquets', 'series_ids_json', "TEXT NOT NULL DEFAULT '[]'");
   ensureColumn('bouquets', 'xui_id', 'INTEGER');
   ensureColumn('lines', 'xui_id', 'INTEGER');
@@ -1180,8 +1070,6 @@ export function resetPanelCatalog({ wipeCategories = true, wipeResellers = true 
       DELETE FROM vod_watch_folders;
       DELETE FROM channels_247;
       DELETE FROM ingest_endpoints;
-      DELETE FROM wk2500_channels;
-      DELETE FROM wk2500_units;
       DELETE FROM mnf_trunks;
       DELETE FROM streams;
       DELETE FROM lines;

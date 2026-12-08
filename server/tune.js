@@ -68,13 +68,10 @@ function streamStats() {
       transcode: transcode.length,
       copyOnly: copyOnly.length,
       reencode: reencode.length,
-      audioLeveled: leveled.length,
-      catvSlots: db.prepare('SELECT COUNT(*) AS c FROM wk2500_channels').get()?.c || 0,
-      catvEnabled: db.prepare('SELECT COUNT(*) AS c FROM wk2500_channels WHERE enabled = 1').get()?.c || 0,
-      units: db.prepare('SELECT COUNT(*) AS c FROM wk2500_units WHERE enabled = 1').get()?.c || 0
+      audioLeveled: leveled.length
     };
   } catch {
-    return { total: 0, transcode: 0, copyOnly: 0, reencode: 0, audioLeveled: 0, catvSlots: 0, catvEnabled: 0, units: 0 };
+    return { total: 0, transcode: 0, copyOnly: 0, reencode: 0, audioLeveled: 0 };
   }
 }
 

@@ -1,33 +1,44 @@
-import React, { useEffect, useState } from 'react';
+import React, { lazy, useEffect, useState } from 'react';
+import PageBoundary from './components/PageBoundary.jsx';
+import { getNavigation } from './lib/navigation.js';
+import { requestNavigation } from './lib/useUnsavedChanges.js';
 import { apiFetch, getToken, setToken } from './lib/api.js';
 import Layout from './components/Layout.jsx';
-import VideoModal from './components/VideoModal.jsx';
+const VideoModal = lazy(() => import('./components/VideoModal.jsx'));
 
-import LoginPage from './pages/LoginPage.jsx';
-import DashboardPage from './pages/DashboardPage.jsx';
-import LiveStreamsPage from './pages/LiveStreamsPage.jsx';
-import HeadendNodesPage from './pages/HeadendNodesPage.jsx';
-import Flussonic2312Page from './pages/Flussonic2312Page.jsx';
-import Wk2500CatvPage from './pages/Wk2500CatvPage.jsx';
-import Channels247Page from './pages/Channels247Page.jsx';
-import VodPage from './pages/VodPage.jsx';
-import UsersDevicesPage from './pages/UsersDevicesPage.jsx';
-import BouquetsPage from './pages/BouquetsPage.jsx';
-import ResellersPage from './pages/ResellersPage.jsx';
-import EpgMessagesPage from './pages/EpgMessagesPage.jsx';
-import ServersSecurityPage from './pages/ServersSecurityPage.jsx';
-import FfmpegEnginePage from './pages/FfmpegEnginePage.jsx';
-import XuiImportPage from './pages/XuiImportPage.jsx';
-import IngestProtocolsPage from './pages/IngestProtocolsPage.jsx';
-import WebTvPortal from './pages/WebTvPortal.jsx';
-import AccessCodesPage from './pages/AccessCodesPage.jsx';
+const LoginPage = lazy(() => import('./pages/LoginPage.jsx'));
+const DashboardPage = lazy(() => import('./pages/DashboardPage.jsx'));
+const LiveStreamsPage = lazy(() => import('./pages/LiveStreamsPage.jsx'));
+const HeadendNodesPage = lazy(() => import('./pages/HeadendNodesPage.jsx'));
+const Flussonic2312Page = lazy(() => import('./pages/Flussonic2312Page.jsx'));
+const Channels247Page = lazy(() => import('./pages/Channels247Page.jsx'));
+const VodPage = lazy(() => import('./pages/VodPage.jsx'));
+const UsersDevicesPage = lazy(() => import('./pages/UsersDevicesPage.jsx'));
+const BouquetsPage = lazy(() => import('./pages/BouquetsPage.jsx'));
+const ResellersPage = lazy(() => import('./pages/ResellersPage.jsx'));
+const EpgMessagesPage = lazy(() => import('./pages/EpgMessagesPage.jsx'));
+const ServersSecurityPage = lazy(() => import('./pages/ServersSecurityPage.jsx'));
+const FfmpegEnginePage = lazy(() => import('./pages/FfmpegEnginePage.jsx'));
+const XuiImportPage = lazy(() => import('./pages/XuiImportPage.jsx'));
+const IngestProtocolsPage = lazy(() => import('./pages/IngestProtocolsPage.jsx'));
+const WebTvPortal = lazy(() => import('./pages/WebTvPortal.jsx'));
+const AccessCodesPage = lazy(() => import('./pages/AccessCodesPage.jsx'));
 
 export default function App() {
   const [user, setUser] = useState(null);
   const [checkingAuth, setCheckingAuth] = useState(true);
-  const [activeTab, setActiveTab] = useState('dashboard');
+  const [activeTab, updateActiveTab] = useState('dashboard');
+  const setActiveTab = (tab) => {
+    if (tab !== activeTab && requestNavigation()) updateActiveTab(tab);
+  };
+  const openWebTv = () => { if (requestNavigation()) setWebTvMode(true); };
   const [previewItem, setPreviewItem] = useState(null);
   const [webTvMode, setWebTvMode] = useState(false);
+
+  useEffect(() => {
+    const item = getNavigation(user?.role).flatMap((group) => group.items).find((entry) => entry.id === activeTab);
+    document.title = `${webTvMode ? 'WebTV' : user ? (item?.label || 'Panel') : 'Acceso'} · TVLister 24/7`;
+  }, [activeTab, webTvMode, user?.role]);
 
   const refreshUser = async () => {
     if (!getToken()) {
@@ -50,13 +61,14 @@ export default function App() {
   }, []);
 
   const handleLogout = () => {
+    if (!requestNavigation()) return;
     setToken('');
     setUser(null);
-    setActiveTab('dashboard');
+    updateActiveTab('dashboard');
   };
 
   if (webTvMode) {
-    return <WebTvPortal onBackToAdmin={() => setWebTvMode(false)} />;
+    return <PageBoundary><WebTvPortal onBackToAdmin={() => setWebTvMode(false)} /></PageBoundary>;
   }
 
   if (checkingAuth) {
@@ -69,13 +81,13 @@ export default function App() {
 
   if (!user) {
     return (
-      <LoginPage
+      <PageBoundary><LoginPage
         onLoginSuccess={(u) => {
           setUser(u);
           setActiveTab('dashboard');
         }}
-        onOpenWebTv={() => setWebTvMode(true)}
-      />
+        onOpenWebTv={openWebTv}
+      /></PageBoundary>
     );
   }
 
@@ -86,8 +98,9 @@ export default function App() {
         activeTab={activeTab}
         setActiveTab={setActiveTab}
         onLogout={handleLogout}
-        onOpenWebTv={() => setWebTvMode(true)}
+        onOpenWebTv={openWebTv}
       >
+        <PageBoundary key={activeTab}>
         {activeTab === 'dashboard' && (
           <DashboardPage user={user} onPreview={setPreviewItem} setActiveTab={setActiveTab} />
         )}
@@ -99,9 +112,6 @@ export default function App() {
         )}
         {activeTab === 'flussonic-2312' && user.role === 'admin' && (
           <Flussonic2312Page onPreview={setPreviewItem} />
-        )}
-        {activeTab === 'wk2500-catv' && user.role === 'admin' && (
-          <Wk2500CatvPage setActiveTab={setActiveTab} />
         )}
         {activeTab === 'channels247' && user.role === 'admin' && (
           <Channels247Page onPreview={setPreviewItem} />
@@ -124,9 +134,10 @@ export default function App() {
         {activeTab === 'ffmpeg-engine' && user.role === 'admin' && <FfmpegEnginePage />}
         {activeTab === 'access-codes' && user.role === 'admin' && <AccessCodesPage />}
         {activeTab === 'system' && user.role === 'admin' && <ServersSecurityPage />}
+        </PageBoundary>
       </Layout>
 
-      <VideoModal item={previewItem} onClose={() => setPreviewItem(null)} />
+      {previewItem && <PageBoundary><VideoModal item={previewItem} onClose={() => setPreviewItem(null)} /></PageBoundary>}
     </>
   );
 }

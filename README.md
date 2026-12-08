@@ -1,11 +1,9 @@
-> **Migración a Rust (experimental y opcional):** se añade un worker nativo para
-> salida CATV UDP de bitrate fijo. El panel y el resto del backend siguen en
-> JavaScript. Compilación, activación, límites y plan en
-> [docs/MIGRACION_RUST.md](docs/MIGRACION_RUST.md).
-
 # Panel TVLister 24/7 — Servidor IPTV / OTT / VOD (v2.3 Producción Total)
 
-Plataforma auto-hospedada para la gestión profesional de **Canales en Vivo**, **Canales Lineales 24/7 (Playout Continuo)**, **Películas y Series VOD**, **Importación Nativa desde Base de Datos XUI.one**, **Blindaje Stream Shield Proxy (TS + HLS)**, **Líneas M3U / Xtream API / MAG Stalker / Enigma2**, **Módulo de Resellers con Créditos**, **Salida UDP/CATV para moduladores WK2500 (modelos de 32, 64 y 125 canales)** y **Portal Cliente WebTV HTML5**.
+Plataforma auto-hospedada para la gestión profesional de **Canales en Vivo**, **Canales Lineales 24/7 (Playout Continuo)**, **Películas y Series VOD**, **Importación Nativa desde Base de Datos XUI.one**, **Blindaje Stream Shield Proxy (TS + HLS)**, **Líneas M3U / Xtream API / MAG Stalker / Enigma2**, **Módulo de Resellers con Créditos** y **Portal Cliente WebTV HTML5**.
+
+🧭 **[Rediseño administrativo y retiro de WK2500](docs/REDISENO_PANEL.md)** —
+15 destinos administrativos, navegación por roles y ventanas compartidas.
 
 📖 **[Guía de instalación y de usuarios (`docs/INSTALACION_Y_USUARIOS.md`)](docs/INSTALACION_Y_USUARIOS.md)** —
 qué hace falta en el servidor, los comandos exactos, **dónde se entra** y **con qué usuario y contraseña**
@@ -28,48 +26,6 @@ según la ficha de TMDB, con prioridad y renombrado configurables (una comedia r
 «Románticas»). Para el catálogo que ya está importado hay **vista previa** (sin tocar nada) y un
 botón **Aplicar** que lo recoloca por lotes, creando las categorías que falten. Si TMDB no encuentra
 un título, se queda en la categoría que tenía y no se repite la consulta.
-
-🧭 **La página CATV, ordenada en dos pestañas (v2.6.49)**: **1 · Nativo TVLister** (moduladores de 32/64/125,
-armado rápido, interfaz dedicada, nombres de las portadoras, grilla de canales y plantillas CSV) · **2 · Flussonic ·
-quién emite** (enviar, verificar y volver sin dos emisores). La pestaña **«Flussonic UDP · push»** se retiró del
-panel: el tema UDP/Flussonic queda para después y la página se queda con lo que hace falta hoy, las plantillas de
-los WK2500.
-
-🧪 **Si Flussonic sigue rechazando el cuerpo (v2.6.41)**: el panel prueba las formas conocidas de escritura
-(`outputs`, `push`, stream completo; con objetos y con texto) y se queda con la que el servidor **acepta y
-guarda** (lo comprueba releyendo). Si ninguna funciona, el aviso trae la respuesta exacta de cada intento y
-el comando `tvlister-admin catv flussonic probe <stream>` para verlo todo y dejarlo como estaba. Si el
-servidor tiene `config_external` (los streams los define un backend externo) el panel lo detecta y lo dice:
-en ese modo Flussonic rechaza cualquier cambio por API.
-
-🛠️ **La salida UDP se escribe bien en Flussonic 23.12 (v2.6.39 + v2.6.40)**: Flussonic actualiza con **PUT** y JSON merge
-patch, y rechaza el cuerpo entero si le llegan `inputs` con sus campos de estado (`stats`, `id`). El panel
-mandaba PATCH y, al fallar, reenviaba el stream entero: de ahí el `HTTP 400 · parsing_parameters` y los
-canales «sin salida». Ahora manda **sólo** `{"outputs":[…]}` y **relee** el stream para confirmar que la
-salida quedó puesta; si Flussonic no la guarda, el canal **no** se pasa a Flussonic y se avisa. Los que se
-hayan quedado sin salida tienen un botón **Devolver a TVLister** (v2.6.40: también los que no tienen stream
-mapeado; los que no tienen fuente local se avisan, no se arrancan en vacío).
-
-⚡ **El panel no emite cuando manda Flussonic (v2.6.37)**: al guardar la salida UDP de un canal en Flussonic, el
-canal pasa a Flussonic y **TVLister cierra su emisor** en ese mismo momento (cero datagramas, comprobado
-midiendo). El panel sólo **escribe el texto de la salida** en Flussonic y vigila que siga puesta. Vale también
-para canales cuya fuente vive sólo en Flussonic (sin stream local). `--keep-local` queda como excepción a
-propósito, con aviso de dos emisores.
-
-🔌 **El push UDP de Flussonic se retiró del panel (v2.6.49)**: la pantalla que escribía la salida UDP de cada canal
-en Flussonic ya no está, ni su API (`/api/wk2500/flussonic-push…`), ni sus pruebas. Se queda el emparejamiento
-automático de **quién emite** (pestaña 2) y la plantilla de los WK2500 (pestaña 1). El tema UDP/Flussonic se retoma
-después; el diagnóstico `tvlister-admin catv flussonic probe <stream>` sigue disponible y no deja nada cambiado.
-
-🔀 **Control de quién emite (v2.6.33)**: la tarjeta de control **detecta** qué stream de Flussonic corresponde a
-cada canal, los **pasa a Flussonic** con un clic y muestra por canal si está **emitiendo**, si el stream está
-**caído** o si **perdió la salida**. «Volver a TVLister» quita primero la salida de Flussonic, así nunca hay dos
-emisores al mismo destino. También: `tvlister-admin catv flussonic status|map|apply|verify|local`.
-
-📡 **El UDP nativo va como siempre (v2.6.33)**: el estabilizador de la v2.6.32 provocaba micro-tirones con vídeo
-VBR (un I-frame grande esperaba en la cola), así que quedó **apagado por defecto**: la salida es la de siempre,
-sin tocar el flujo. Sigue disponible con `TVLISTER_CATV_PACER=on` para orígenes CBR. La estabilización definitiva
-se hará sobre el **muxer** (CBR/PCR), no troceando el socket.
 
 🎭 **«Sólo sale Movies» al separar por género (v2.6.31)**: si juntaste todo en la categoría maestra, la
 separación por género de TMDB no reconstruía Acción, Comedia, Terror… porque sólo miraba los títulos **sin**
@@ -317,41 +273,17 @@ ssh root@TU_IP 'curl -fsSL https://github.com/TalaveraSama/tvlister24-7/releases
 ```
 
 ---
-## Salida UDP / CATV analógica (WK2500)
+## WK2500 retirado
 
-El módulo *UDP / CATV* genera un SPTS MPEG-TS por número de canal (2 al 125) y lo entrega por una NIC
-dedicada a los moduladores **WK2500**. Soporta **uno o varios equipos**, cada uno con su modelo real:
+El módulo WK2500/CATV y sus comandos específicos ya no forman parte de este
+panel. Sus antiguas API responden HTTP 410. Se conservan los datos históricos
+en instalaciones actualizadas, pero no se inician emisores WK2500.
+Flussonic 23.12 independiente, las cabeceras y FFmpeg continúan disponibles.
+Si existían salidas UDP configuradas en un Flussonic externo, revíselas allí:
+retirar el módulo no reconfigura equipos remotos.
 
-| Modelo | Canales de salida | Ejemplo de rango |
-| --- | --- | --- |
-| WK2500-32 | 32 | CH 2–33 |
-| WK2500-64 | 64 | CH 2–65 |
-| WK2500-125 | 124 | CH 2–125 |
-
-Con **4 equipos de 32 canales** el panel reparte la grilla completa en un clic: CH 2–33, 34–65, 66–97 y
-98–125 (capacidad 128 para 124 canales), con su IP/puerto UDP y su NIC por equipo. La API rechaza rangos
-que excedan la capacidad del modelo o que se solapen con otro equipo, y avisa si algún canal queda sin
-modulador. Ver `docs/DOCUMENTACION_SISTEMA.md` §8.22.
-
-### Salida UDP puesta por Flussonic (opt-in, por canal)
-
-En *Canales* cada canal puede quedar **controlado por Flussonic**: el panel escribe la salida UDP con la API
-(`PUT /streamer/api/v3/streams/<stream>`) y **deja de emitir** por su cuenta, así que nunca hay dos emisores en
-el mismo grupo. La forma del cuerpo la dicta el propio servidor: si el `PUT` normal devuelve `400`, el panel lee
-su OpenAPI (`GET /streamer/api/v3/schema`), escribe con el campo y el tipo que declara y, como última baza,
-reenvía el stream del `GET` recortado a las propiedades que su esquema admite (`schema:full`). El cambio de
-motor es seguro: primero se verifica la salida en Flussonic y sólo entonces TVLister suelta el canal.
-
-Diagnóstico en el servidor: `sudo /opt/tvlister24-7/scripts/tvlister-admin.sh catv flussonic probe a0ed`
-(deja el stream como estaba y enseña la respuesta exacta de cada intento).
-
-Cada equipo se declara con **su marca y modelo** — `CATVSCOPE CSP-2500C` (32 en 1, el más común),
-`Wolck WK-2500C`, `Softel SFT2500C`, `SKD1709B`, `CatCast`, `Ustarlink`, `Shineco` o **genérico** — y con
-**estándar de TV** (`NTSC-M` por defecto en Nicaragua, más PAL B/G, D/K, I, N y M) y **transporte**
-(UDP o UDP+RTP, datagramas de 1316 o 188 bytes). El plan de frecuencias cambia automáticamente con el
-estándar y cualquier canal puede forzar su MHz (HRC/IRC). Ver §8.23.
-
----
+El pacer Rust/JS permanece como componente experimental aislado, no como módulo
+CATV operativo. Más detalles en [el rediseño del panel](docs/REDISENO_PANEL.md).
 
 ## Instalación con Docker Compose
 

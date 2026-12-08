@@ -26,6 +26,7 @@ import {
   Gauge
 } from 'lucide-react';
 import { apiFetch, getToken } from '../lib/api.js';
+import { PageHeading, SummaryStrip } from '../components/AdminWorkspace.jsx';
 
 export default function ServersSecurityPage() {
   const [subTab, setSubTab] = useState('sysadmin'); // sysadmin | cluster | security
@@ -50,7 +51,8 @@ export default function ServersSecurityPage() {
     flood_limit_per_min: '240',
     lb_routing_mode: 'load',
     master_max_bandwidth_mbps: '800',
-    lb_master_offload_pct: '0'
+    lb_master_offload_pct: '0',
+    public_stream_base: ''
   });
 
   // Instalador de balancers: se piden los datos del VPS y el panel entra por SSH.
@@ -467,25 +469,25 @@ export default function ServersSecurityPage() {
   const originBase = typeof window !== 'undefined' ? window.location.origin : `http://127.0.0.1:${sys.listenPort}`;
 
   return (
-    <div className="space-y-5">
+    <div className="xui-workspace space-y-5">
+      <PageHeading eyebrow="Infraestructura / Administración" title="Servidores y seguridad"
+        description="Configura tu infraestructura, los accesos del panel y las políticas de distribución.">
+        <SummaryStrip items={[{ label: 'Servidores registrados', value: sys.servers?.length ?? 0 }, { label: 'Perfiles de transcodificación', value: sys.profiles?.length ?? 0 }, { label: 'Reglas de firewall', value: sys.firewall?.length ?? 0 }]} />
+      </PageHeading>
       {/* Sub-navigation */}
-      <div className="flex flex-wrap items-center gap-2 bg-[#0e1526] p-3 rounded-2xl border border-slate-800/80">
+      <div className="xui-section-switch overflow-x-auto">
         {[
-          { id: 'sysadmin', label: 'Admin del Sistema, SSL & Producción', icon: ShieldCheck },
-          { id: 'cluster', label: 'Nodos Edge Load Balancer & FFmpeg', icon: Server },
-          { id: 'security', label: 'Firewall, Stalker MAG & Snapshots', icon: ShieldAlert }
+          { id: 'sysadmin', label: 'Sistema y SSL', icon: ShieldCheck },
+          { id: 'cluster', label: 'Servidores y balanceo', icon: Server },
+          { id: 'security', label: 'Seguridad y respaldos', icon: ShieldAlert }
         ].map((tab) => {
           const Icon = tab.icon;
           const active = subTab === tab.id;
           return (
             <button
               key={tab.id}
+              aria-pressed={active}
               onClick={() => setSubTab(tab.id)}
-              className={`inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-semibold transition ${
-                active
-                  ? 'bg-indigo-600 text-white shadow'
-                  : 'bg-[#090e1a] text-slate-400 hover:text-white border border-slate-800'
-              }`}
             >
               <Icon className="w-4 h-4" />
               {tab.label}
@@ -495,12 +497,12 @@ export default function ServersSecurityPage() {
       </div>
 
       {notice && (
-        <div className="p-3 rounded-xl bg-emerald-500/15 border border-emerald-500/30 text-xs text-emerald-300 font-medium">
+        <div role="status" className="p-3 rounded-lg bg-emerald-500/15 border border-emerald-500/30 text-xs text-emerald-300 font-medium">
           {notice}
         </div>
       )}
       {errMsg && (
-        <div className="p-3 rounded-xl bg-rose-500/15 border border-rose-500/30 text-xs text-rose-300 font-medium">
+        <div role="alert" className="p-3 rounded-lg bg-rose-500/15 border border-rose-500/30 text-xs text-rose-300 font-medium">
           {errMsg}
         </div>
       )}
@@ -510,7 +512,7 @@ export default function ServersSecurityPage() {
         <div className="space-y-6">
           {/* Production Readiness Live Audit */}
           {readiness && (
-            <div className="rounded-2xl bg-[#0e1526] border border-slate-800/80 p-5 space-y-3">
+            <div className="rounded-lg bg-[#101824] border border-slate-800/80 p-5 space-y-3">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <h2 className="text-sm font-bold text-white flex items-center gap-2">
                   <ShieldCheck className="w-4 h-4 text-emerald-400" />
@@ -528,7 +530,7 @@ export default function ServersSecurityPage() {
                         flash(r.message);
                         loadAll();
                       }}
-                      className="px-3.5 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold shadow transition"
+                      className="px-3.5 py-1.5 rounded-lg bg-emerald-700 hover:bg-emerald-600 text-white text-xs font-bold shadow transition"
                     >
                       Activar Blindaje Producción Total (1 Clic)
                     </button>
@@ -551,7 +553,7 @@ export default function ServersSecurityPage() {
                 {readiness.checks.map((chk) => (
                   <div
                     key={chk.id}
-                    className={`p-3 rounded-xl border flex items-start gap-2.5 ${
+                    className={`p-3 rounded-lg border flex items-start gap-2.5 ${
                       chk.severity === 'warn'
                         ? 'bg-amber-500/10 border-amber-500/30'
                         : 'bg-[#090e1a] border-slate-800'
@@ -574,32 +576,32 @@ export default function ServersSecurityPage() {
 
           {/* Diagnostics & Quick Maintenance */}
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
-            <div className="lg:col-span-7 rounded-2xl bg-[#0e1526] border border-slate-800/80 p-5 space-y-4">
+            <div className="lg:col-span-7 rounded-lg bg-[#101824] border border-slate-800/80 p-5 space-y-4">
               <h2 className="text-sm font-bold text-white flex items-center gap-2">
-                <Terminal className="w-4 h-4 text-indigo-400" />
+                <Terminal className="w-4 h-4 text-emerald-400" />
                 Diagnóstico del Servidor & Operaciones de Producción
               </h2>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
-                <div className="p-3 rounded-xl bg-[#090e1a] border border-slate-800">
+                <div className="p-3 rounded-lg bg-[#0b121e] border border-slate-800">
                   <div className="text-slate-400">Hostname & Kernel</div>
                   <div className="font-mono text-white font-semibold mt-0.5">
                     {t.hostname} ({t.platform})
                   </div>
                 </div>
-                <div className="p-3 rounded-xl bg-[#090e1a] border border-slate-800">
+                <div className="p-3 rounded-lg bg-[#0b121e] border border-slate-800">
                   <div className="text-slate-400">Motor Node.js & Puerto</div>
                   <div className="font-mono text-emerald-300 font-semibold mt-0.5">
                     {t.nodeVersion || 'v22.x'} • Puerto TCP {sys.listenPort}
                   </div>
                 </div>
-                <div className="p-3 rounded-xl bg-[#090e1a] border border-slate-800">
+                <div className="p-3 rounded-lg bg-[#0b121e] border border-slate-800">
                   <div className="text-slate-400">Binario FFmpeg Activo</div>
                   <div className="font-mono text-cyan-300 text-[11px] truncate mt-0.5" title={t.ffmpegBin}>
                     {t.ffmpegBin}
                   </div>
                 </div>
-                <div className="p-3 rounded-xl bg-[#090e1a] border border-slate-800">
+                <div className="p-3 rounded-lg bg-[#0b121e] border border-slate-800">
                   <div className="text-slate-400">Base de Datos SQLite (WAL)</div>
                   <div className="font-mono text-white font-semibold mt-0.5">
                     {sys.dbSizeKb} KB • {t.xuiCoexistence ? 'Coexistencia XUI.one Activa' : 'Modo Dedicado'}
@@ -615,27 +617,27 @@ export default function ServersSecurityPage() {
                 <div className="flex flex-wrap gap-2 text-xs">
                   <button
                     onClick={() => runMaintenance('restart_streams')}
-                    className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-indigo-600/25 hover:bg-indigo-600 text-indigo-200 hover:text-white border border-indigo-500/35 font-semibold transition"
+                    className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-emerald-600/25 hover:bg-emerald-700 text-emerald-200 hover:text-white border border-emerald-500/35 font-semibold transition"
                   >
                     <RefreshCw className="w-3.5 h-3.5" />
                     Reiniciar Motor Live & 24/7 (Reinicio Real)
                   </button>
                   <button
                     onClick={() => runMaintenance('clear_connections')}
-                    className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-amber-500/15 hover:bg-amber-500/30 text-amber-300 border border-amber-500/30 font-semibold transition"
+                    className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-amber-500/15 hover:bg-amber-500/30 text-amber-300 border border-amber-500/30 font-semibold transition"
                   >
                     Purgar Conexiones Fantasma
                   </button>
                   <button
                     onClick={() => runMaintenance('vacuum_db')}
-                    className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/30 text-emerald-300 border border-emerald-500/30 font-semibold transition"
+                    className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-emerald-500/15 hover:bg-emerald-600/30 text-emerald-300 border border-emerald-500/30 font-semibold transition"
                   >
                     <Database className="w-3.5 h-3.5" />
                     Optimizar SQLite (VACUUM)
                   </button>
                   <button
                     onClick={() => runMaintenance('purge_demo_data')}
-                    className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-rose-500/20 hover:bg-rose-600 text-rose-200 hover:text-white border border-rose-500/40 font-semibold transition"
+                    className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-rose-500/20 hover:bg-rose-600 text-rose-200 hover:text-white border border-rose-500/40 font-semibold transition"
                   >
                     <Trash2 className="w-3.5 h-3.5" />
                     Purgar Datos Demo (Modo Limpio)
@@ -645,7 +647,7 @@ export default function ServersSecurityPage() {
             </div>
 
             {/* General Panel Settings */}
-            <div className="lg:col-span-5 rounded-2xl bg-[#0e1526] border border-slate-800/80 p-5 space-y-4">
+            <div className="lg:col-span-5 rounded-lg bg-[#101824] border border-slate-800/80 p-5 space-y-4">
               <h2 className="text-sm font-bold text-white flex items-center gap-2">
                 <Sliders className="w-4 h-4 text-cyan-400" />
                 Ajustes Globales & Algoritmo Load Balancer
@@ -658,7 +660,7 @@ export default function ServersSecurityPage() {
                     type="text"
                     value={settingsForm.panel_name}
                     onChange={(e) => setSettingsForm({ ...settingsForm, panel_name: e.target.value })}
-                    className="w-full px-3 py-2 rounded-xl bg-[#090e1a] border border-slate-700 text-white"
+                    className="w-full px-3 py-2 rounded-lg bg-[#0b121e] border border-slate-700 text-white"
                   />
                 </div>
 
@@ -668,7 +670,7 @@ export default function ServersSecurityPage() {
                     <select
                       value={settingsForm.default_output_format}
                       onChange={(e) => setSettingsForm({ ...settingsForm, default_output_format: e.target.value })}
-                      className="w-full px-3 py-2 rounded-xl bg-[#090e1a] border border-slate-700 text-white"
+                      className="w-full px-3 py-2 rounded-lg bg-[#0b121e] border border-slate-700 text-white"
                     >
                       <option value="hls">HLS (.m3u8)</option>
                       <option value="ts">MPEG-TS (.ts)</option>
@@ -679,7 +681,7 @@ export default function ServersSecurityPage() {
                     <select
                       value={settingsForm.lb_routing_mode}
                       onChange={(e) => setSettingsForm({ ...settingsForm, lb_routing_mode: e.target.value })}
-                      className="w-full px-3 py-2 rounded-xl bg-[#090e1a] border border-slate-700 text-white"
+                      className="w-full px-3 py-2 rounded-lg bg-[#0b121e] border border-slate-700 text-white"
                     >
                       <option value="load">Menor Carga CPU/Conns</option>
                       <option value="geoip">GeoIP por País</option>
@@ -694,7 +696,7 @@ export default function ServersSecurityPage() {
                       onChange={(e) =>
                         setSettingsForm({ ...settingsForm, master_max_bandwidth_mbps: e.target.value })
                       }
-                      className="w-full px-3 py-2 rounded-xl bg-[#090e1a] border border-slate-700 text-white font-mono"
+                      className="w-full px-3 py-2 rounded-lg bg-[#0b121e] border border-slate-700 text-white font-mono"
                     />
                     <p className="text-[10px] text-slate-500 mt-1">
                       Tope de salida de este panel para el reparto (800 = 1 Gbps con margen).
@@ -711,7 +713,7 @@ export default function ServersSecurityPage() {
                         onChange={(e) =>
                           setSettingsForm({ ...settingsForm, lb_master_offload_pct: e.target.value })
                         }
-                        className="w-24 px-3 py-2 rounded-xl bg-[#090e1a] border border-slate-700 text-white font-mono"
+                        className="w-24 px-3 py-2 rounded-lg bg-[#0b121e] border border-slate-700 text-white font-mono"
                       />
                       <span className="text-[11px] text-slate-400">% del maestro</span>
                     </div>
@@ -726,7 +728,7 @@ export default function ServersSecurityPage() {
                   <select
                     value={settingsForm.proxy_direct_ts}
                     onChange={(e) => setSettingsForm({ ...settingsForm, proxy_direct_ts: e.target.value })}
-                    className="w-full px-3 py-2 rounded-xl bg-[#090e1a] border border-slate-700 text-white"
+                    className="w-full px-3 py-2 rounded-lg bg-[#0b121e] border border-slate-700 text-white"
                   >
                     <option value="true">Stream Shield Proxy Activo (Oculta URLs de Proveedor & Resuelve IP-Lock)</option>
                     <option value="false">Redirección Directa 302 (Ahorro de Ancho de Banda del VPS)</option>
@@ -740,7 +742,7 @@ export default function ServersSecurityPage() {
                       type="text"
                       value={settingsForm.server_timezone}
                       onChange={(e) => setSettingsForm({ ...settingsForm, server_timezone: e.target.value })}
-                      className="w-full px-3 py-2 rounded-xl bg-[#090e1a] border border-slate-700 text-white"
+                      className="w-full px-3 py-2 rounded-lg bg-[#0b121e] border border-slate-700 text-white"
                     />
                   </div>
                   <div>
@@ -749,21 +751,21 @@ export default function ServersSecurityPage() {
                       type="number"
                       value={settingsForm.flood_limit_per_min}
                       onChange={(e) => setSettingsForm({ ...settingsForm, flood_limit_per_min: e.target.value })}
-                      className="w-full px-3 py-2 rounded-xl bg-[#090e1a] border border-slate-700 text-white"
+                      className="w-full px-3 py-2 rounded-lg bg-[#0b121e] border border-slate-700 text-white"
                     />
                   </div>
                 </div>
 
-                <div className="rounded-xl border border-slate-800 bg-[#090e1a] p-3 space-y-2">
+                <div className="rounded-lg border border-slate-800 bg-[#0b121e] p-3 space-y-2">
                   <label className="block text-slate-400 mb-1">
                     Dominio de los streams / video (puerto de salida)
                   </label>
-                  <input
+                  <input aria-label="http://live-stream.midominio.com   (vacío = mismo dominio del panel)"
                     type="text"
                     value={settingsForm.public_stream_base}
                     onChange={(e) => setSettingsForm({ ...settingsForm, public_stream_base: e.target.value })}
                     placeholder="http://live-stream.midominio.com   (vacío = mismo dominio del panel)"
-                    className="w-full px-3 py-2 rounded-xl bg-[#0e1526] border border-slate-700 text-white font-mono text-[11px]"
+                    className="w-full px-3 py-2 rounded-lg bg-[#101824] border border-slate-700 text-white font-mono text-[11px]"
                   />
                   <div className="flex flex-wrap gap-1.5">
                     {[
@@ -805,7 +807,7 @@ export default function ServersSecurityPage() {
 
                 <button
                   type="submit"
-                  className="w-full py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-semibold inline-flex items-center justify-center gap-1.5"
+                  className="w-full py-2 rounded-lg bg-emerald-700 hover:bg-emerald-600 text-white font-semibold inline-flex items-center justify-center gap-1.5"
                 >
                   <Save className="w-3.5 h-3.5" /> Guardar Ajustes Globales
                 </button>
@@ -814,7 +816,7 @@ export default function ServersSecurityPage() {
           </div>
 
           {/* FFmpeg Efficiency Engine */}
-          <div className="rounded-2xl bg-[#0e1526] border border-slate-800/80 p-5 space-y-4">
+          <div className="rounded-lg bg-[#101824] border border-slate-800/80 p-5 space-y-4">
             <h3 className="text-sm font-bold text-white flex items-center gap-2">
               <Zap className="w-4 h-4 text-amber-400" />
               Optimización FFmpeg (Motor de Streaming Masivo)
@@ -839,7 +841,7 @@ export default function ServersSecurityPage() {
                 },
                 { label: 'Pipe TS', value: ffForm.tsPipeMode === 'always' ? 'Siempre' : ffForm.tsPipeMode === 'never' ? 'Nunca' : 'Auto (Troncal)' }
               ].map((box) => (
-                <div key={box.label} className="p-3 rounded-xl bg-[#090e1a] border border-slate-800">
+                <div key={box.label} className="p-3 rounded-lg bg-[#0b121e] border border-slate-800">
                   <div className="text-slate-400">{box.label}</div>
                   <div className={`font-mono font-semibold mt-0.5 ${box.good ? 'text-emerald-300' : 'text-white'}`}>
                     {String(box.value)}
@@ -856,7 +858,7 @@ export default function ServersSecurityPage() {
                 <select
                   value={ffForm.tsPipeMode}
                   onChange={(e) => setFfForm({ ...ffForm, tsPipeMode: e.target.value })}
-                  className="w-full px-3 py-2 rounded-xl bg-[#090e1a] border border-slate-700 text-white"
+                  className="w-full px-3 py-2 rounded-lg bg-[#0b121e] border border-slate-700 text-white"
                 >
                   <option value="auto">Auto — Solo canales troncales Flussonic (Recomendado · menos CPU)</option>
                   <option value="always">Siempre — Todos los canales (máxima compatibilidad .ts, más CPU)</option>
@@ -872,7 +874,7 @@ export default function ServersSecurityPage() {
                 <select
                   value={ffForm.h264Threads}
                   onChange={(e) => setFfForm({ ...ffForm, h264Threads: Number(e.target.value) })}
-                  className="w-full px-3 py-2 rounded-xl bg-[#090e1a] border border-slate-700 text-white"
+                  className="w-full px-3 py-2 rounded-lg bg-[#0b121e] border border-slate-700 text-white"
                 >
                   <option value={1}>1 hilo (máximo ahorro · 200+ canales)</option>
                   <option value={2}>2 hilos (equilibrado · recomendado)</option>
@@ -889,7 +891,7 @@ export default function ServersSecurityPage() {
             {(ffEff?.stalledStreams > 0 || (ffEff?.hlsIsRamDisk && ffEff?.hlsFreeMb < ffEff?.hlsNeededMb)) && (
               <div className="space-y-2">
                 {ffEff?.stalledStreams > 0 && (
-                  <div className="p-3 rounded-xl bg-rose-500/10 border border-rose-500/40 text-xs flex flex-wrap items-center justify-between gap-2">
+                  <div className="p-3 rounded-lg bg-rose-500/10 border border-rose-500/40 text-xs flex flex-wrap items-center justify-between gap-2">
                     <span className="text-rose-200 font-semibold flex items-center gap-1.5">
                       <AlertTriangle className="w-4 h-4" />
                       {ffEff.stalledStreams} canal(es) congelado(s): FFmpeg sin proceso o HLS sin avanzar más de 20 s
@@ -903,7 +905,7 @@ export default function ServersSecurityPage() {
                   </div>
                 )}
                 {ffEff?.hlsIsRamDisk && ffEff?.hlsFreeMb < ffEff?.hlsNeededMb && (
-                  <div className="p-3 rounded-xl bg-amber-500/10 border border-amber-500/40 text-xs text-amber-200">
+                  <div className="p-3 rounded-lg bg-amber-500/10 border border-amber-500/40 text-xs text-amber-200">
                     <b>Aviso de RAM para HLS:</b> el RAMDisk tiene {ffEff.hlsFreeMb} MB libres y la ventana HLS de tus
                     canales necesita ~{ffEff.hlsNeededMb} MB. Los canales excedentes pasan automáticamente a disco para
                     evitar cortes por falta de espacio (ENOSPC). Amplía <code>/dev/shm</code> o usa menos canales en
@@ -916,7 +918,7 @@ export default function ServersSecurityPage() {
             {Array.isArray(ffEff?.workers) && ffEff.workers.length > 0 && (
               <div className="text-xs">
                 <div className="text-slate-400 mb-1.5 font-semibold">Estado por Canal (los más atrasados primero)</div>
-                <div className="max-h-52 overflow-y-auto rounded-xl border border-slate-800 divide-y divide-slate-800/70">
+                <div className="max-h-52 overflow-y-auto rounded-lg border border-slate-800 divide-y divide-slate-800/70">
                   {ffEff.workers.slice(0, 25).map((w) => {
                     const bad = !w.pid || (w.hlsAgeSec !== null && w.hlsAgeSec > 20);
                     return (
@@ -957,13 +959,13 @@ export default function ServersSecurityPage() {
             <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
               <button
                 onClick={() => runMaintenance('restart_stalled_streams')}
-                className="py-2 rounded-xl bg-rose-600/20 hover:bg-rose-600 text-rose-200 hover:text-white border border-rose-500/40 font-semibold inline-flex items-center justify-center gap-1.5 text-xs"
+                className="py-2 rounded-lg bg-rose-600/20 hover:bg-rose-600 text-rose-200 hover:text-white border border-rose-500/40 font-semibold inline-flex items-center justify-center gap-1.5 text-xs"
               >
                 <AlertTriangle className="w-3.5 h-3.5" /> Reparar Canales Congelados
               </button>
               <button
                 onClick={() => runMaintenance('relay_direct_copy_streams')}
-                className="py-2 rounded-xl bg-cyan-600/20 hover:bg-cyan-600 text-cyan-200 hover:text-white border border-cyan-500/40 font-semibold inline-flex items-center justify-center gap-1.5 text-xs"
+                className="py-2 rounded-lg bg-cyan-600/20 hover:bg-cyan-600 text-cyan-200 hover:text-white border border-cyan-500/40 font-semibold inline-flex items-center justify-center gap-1.5 text-xs"
               >
                 <Zap className="w-3.5 h-3.5" /> Copy/Copy sin nivelador → Relay Directo (0 % CPU)
               </button>
@@ -971,29 +973,29 @@ export default function ServersSecurityPage() {
 
             <button
               onClick={handleSaveFfmpegEfficiency}
-              className="w-full py-2 rounded-xl bg-amber-600 hover:bg-amber-500 text-white font-semibold inline-flex items-center justify-center gap-1.5 text-xs"
+              className="w-full py-2 rounded-lg bg-amber-600 hover:bg-amber-500 text-white font-semibold inline-flex items-center justify-center gap-1.5 text-xs"
             >
               <Zap className="w-3.5 h-3.5" /> Aplicar Optimización y Reiniciar Motor FFmpeg (Escalonado)
             </button>
           </div>
 
           {/* Nginx + SSL Let's Encrypt Configurator */}
-          <div className="rounded-2xl bg-[#0e1526] border border-slate-800/80 p-5 space-y-4">
+          <div className="rounded-lg bg-[#101824] border border-slate-800/80 p-5 space-y-4">
             <h3 className="text-sm font-bold text-white flex items-center gap-2">
               <Lock className="w-4 h-4 text-emerald-400" />
               Configurador Automático Dominio HTTPS / SSL Let's Encrypt (Compatible XUI.one)
             </h3>
             <form onSubmit={generateSslConfig} className="flex flex-wrap gap-2 text-xs">
-              <input
+              <input aria-label="Ej. tv.midominio.com"
                 type="text"
                 value={sslDomain}
                 onChange={(e) => setSslDomain(e.target.value)}
                 placeholder="Ej. tv.midominio.com"
-                className="flex-1 min-w-[240px] px-3 py-2 rounded-xl bg-[#090e1a] border border-slate-700 text-white font-mono"
+                className="flex-1 min-w-[240px] px-3 py-2 rounded-lg bg-[#0b121e] border border-slate-700 text-white font-mono"
               />
               <button
                 type="submit"
-                className="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-semibold"
+                className="px-4 py-2 rounded-lg bg-emerald-700 hover:bg-emerald-600 text-white font-semibold"
               >
                 Generar Configuración HTTPS & Comando CLI
               </button>
@@ -1001,16 +1003,16 @@ export default function ServersSecurityPage() {
 
             {sslData && (
               <div className="space-y-3 text-xs">
-                <div className="p-3 rounded-xl bg-[#090e1a] border border-emerald-500/30 flex items-center justify-between gap-2">
+                <div className="p-3 rounded-lg bg-[#0b121e] border border-emerald-500/30 flex items-center justify-between gap-2">
                   <code className="text-emerald-300 font-mono break-all">{sslData.cliCommand}</code>
                   <button
                     onClick={() => copyText('ssl-cli', sslData.cliCommand)}
-                    className="px-3 py-1.5 rounded-lg bg-emerald-600 text-white font-semibold shrink-0"
+                    className="px-3 py-1.5 rounded-lg bg-emerald-700 text-white font-semibold shrink-0"
                   >
                     {copiedKey === 'ssl-cli' ? 'Copiado' : 'Copiar CLI'}
                   </button>
                 </div>
-                <pre className="p-3.5 rounded-xl bg-[#070b13] border border-slate-800 text-[11px] font-mono text-slate-300 overflow-x-auto">
+                <pre className="p-3.5 rounded-lg bg-[#070b13] border border-slate-800 text-[11px] font-mono text-slate-300 overflow-x-auto">
                   {sslData.nginxConf}
                 </pre>
               </div>
@@ -1019,7 +1021,7 @@ export default function ServersSecurityPage() {
 
           {/* System Administrators Management & Password Change */}
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
-            <div className="lg:col-span-6 rounded-2xl bg-[#0e1526] border border-slate-800/80 p-5 space-y-4">
+            <div className="lg:col-span-6 rounded-lg bg-[#101824] border border-slate-800/80 p-5 space-y-4">
               <h3 className="text-sm font-bold text-white flex items-center gap-2">
                 <Key className="w-4 h-4 text-amber-400" />
                 Cambiar Contraseña de Administrador
@@ -1031,7 +1033,7 @@ export default function ServersSecurityPage() {
                   <select
                     value={pwdTargetId}
                     onChange={(e) => setPwdTargetId(Number(e.target.value))}
-                    className="w-full px-3 py-2 rounded-xl bg-[#090e1a] border border-slate-700 text-white"
+                    className="w-full px-3 py-2 rounded-lg bg-[#0b121e] border border-slate-700 text-white"
                   >
                     {(sys.admins || []).map((a) => (
                       <option key={a.id} value={a.id}>
@@ -1042,58 +1044,58 @@ export default function ServersSecurityPage() {
                 </div>
                 <div>
                   <label className="block text-slate-400 mb-1">Nueva Contraseña Segura *</label>
-                  <input
+                  <input aria-label="Mínimo 5 caracteres..."
                     type="password"
                     required
                     minLength={5}
                     value={newPwd}
                     onChange={(e) => setNewPwd(e.target.value)}
                     placeholder="Mínimo 5 caracteres..."
-                    className="w-full px-3 py-2 rounded-xl bg-[#090e1a] border border-slate-700 text-white"
+                    className="w-full px-3 py-2 rounded-lg bg-[#0b121e] border border-slate-700 text-white"
                   />
                 </div>
                 <button
                   type="submit"
-                  className="px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold"
+                  className="px-4 py-2 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold"
                 >
                   Actualizar Contraseña Admin
                 </button>
               </form>
             </div>
 
-            <div className="lg:col-span-6 rounded-2xl bg-[#0e1526] border border-slate-800/80 p-5 space-y-4">
+            <div className="lg:col-span-6 rounded-lg bg-[#101824] border border-slate-800/80 p-5 space-y-4">
               <h3 className="text-sm font-bold text-white flex items-center gap-2">
                 <ShieldCheck className="w-4 h-4 text-emerald-400" />
                 Agregar Nuevo Administrador del Sistema
               </h3>
 
               <form onSubmit={handleCreateAdmin} className="grid grid-cols-2 gap-3 text-xs">
-                <input
+                <input aria-label="Usuario nuevo admin"
                   type="text"
                   required
                   placeholder="Usuario nuevo admin"
                   value={newAdmin.username}
                   onChange={(e) => setNewAdmin({ ...newAdmin, username: e.target.value })}
-                  className="px-3 py-2 rounded-xl bg-[#090e1a] border border-slate-700 text-white"
+                  className="px-3 py-2 rounded-lg bg-[#0b121e] border border-slate-700 text-white"
                 />
-                <input
+                <input aria-label="Contraseña"
                   type="password"
                   required
                   placeholder="Contraseña"
                   value={newAdmin.password}
                   onChange={(e) => setNewAdmin({ ...newAdmin, password: e.target.value })}
-                  className="px-3 py-2 rounded-xl bg-[#090e1a] border border-slate-700 text-white"
+                  className="px-3 py-2 rounded-lg bg-[#0b121e] border border-slate-700 text-white"
                 />
-                <input
+                <input aria-label="Correo (opcional)"
                   type="email"
                   placeholder="Correo (opcional)"
                   value={newAdmin.email}
                   onChange={(e) => setNewAdmin({ ...newAdmin, email: e.target.value })}
-                  className="px-3 py-2 rounded-xl bg-[#090e1a] border border-slate-700 text-white"
+                  className="px-3 py-2 rounded-lg bg-[#0b121e] border border-slate-700 text-white"
                 />
                 <button
                   type="submit"
-                  className="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-semibold"
+                  className="px-4 py-2 rounded-lg bg-emerald-700 hover:bg-emerald-600 text-white font-semibold"
                 >
                   + Crear Admin
                 </button>
@@ -1103,13 +1105,13 @@ export default function ServersSecurityPage() {
                 {(sys.admins || []).map((a) => (
                   <div
                     key={a.id}
-                    className="px-3 py-2 rounded-xl bg-[#090e1a] border border-slate-800 flex items-center justify-between"
+                    className="px-3 py-2 rounded-lg bg-[#0b121e] border border-slate-800 flex items-center justify-between"
                   >
                     <div>
                       <span className="font-semibold text-white">{a.username}</span>{' '}
                       <span className="text-slate-400">• {a.notes || 'Super Admin'}</span>
                     </div>
-                    <span className="px-2 py-0.5 rounded bg-indigo-500/20 text-indigo-300 text-[10px] font-bold">
+                    <span className="px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300 text-[10px] font-bold">
                       ROOT PANEL
                     </span>
                   </div>
@@ -1123,10 +1125,10 @@ export default function ServersSecurityPage() {
       {/* TAB 2: CLUSTER EDGE LB & FFMPEG PROFILES */}
       {subTab === 'cluster' && (
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
-          <div className="lg:col-span-7 rounded-2xl bg-[#0e1526] border border-slate-800/80 p-5 space-y-4">
+          <div className="lg:col-span-7 rounded-lg bg-[#101824] border border-slate-800/80 p-5 space-y-4">
             <div>
               <h2 className="text-sm font-bold text-white flex items-center gap-2">
-                <Server className="w-4 h-4 text-indigo-400" />
+                <Server className="w-4 h-4 text-emerald-400" />
                 Balancers con ancho de banda propio (caché de segmentos)
               </h2>
               <p className="text-xs text-slate-400 mt-0.5">
@@ -1135,7 +1137,7 @@ export default function ServersSecurityPage() {
                 reparte al que esté más libre (maestro incluido).
               </p>
               <div className="mt-2 flex flex-wrap items-center gap-2 text-[11px]">
-                <span className="px-2 py-1 rounded-lg bg-[#090e1a] border border-slate-800 font-mono text-slate-300">
+                <span className="px-2 py-1 rounded-lg bg-[#0b121e] border border-slate-800 font-mono text-slate-300">
                   Maestro: {Number(sys.egressMbps || 0).toFixed(1)} / {sys.masterMaxBandwidthMbps || 800} Mbps
                 </span>
                 <span className="text-slate-500">
@@ -1144,7 +1146,7 @@ export default function ServersSecurityPage() {
               </div>
             </div>
 
-            <div className="rounded-xl bg-[#090e1a] border border-slate-800 p-3 space-y-2 text-xs">
+            <div className="rounded-lg bg-[#0b121e] border border-slate-800 p-3 space-y-2 text-xs">
               <div className="flex items-center justify-between gap-2">
                 <div>
                   <div className="font-semibold text-white">Reparto de canales entre nodos</div>
@@ -1158,7 +1160,7 @@ export default function ServersSecurityPage() {
                     type="button"
                     disabled={assignBusy || (sys.servers || []).filter((x) => !x.is_main).length === 0}
                     onClick={autoBalanceStreams}
-                    className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-500 disabled:opacity-40 text-white font-semibold text-[11px]"
+                    className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-emerald-700 hover:bg-emerald-600 disabled:opacity-40 text-white font-semibold text-[11px]"
                   >
                     <RefreshCw className="w-3.5 h-3.5" /> Repartir automáticamente
                   </button>
@@ -1170,14 +1172,14 @@ export default function ServersSecurityPage() {
                   <span
                     key={n.id}
                     className={`px-2 py-1 rounded-lg border font-mono text-[11px] ${
-                      n.is_main ? 'border-slate-700 text-slate-300 bg-[#0b1120]' : 'border-indigo-500/30 text-indigo-200 bg-indigo-500/10'
+                      n.is_main ? 'border-slate-700 text-slate-300 bg-[#0b1120]' : 'border-emerald-500/30 text-emerald-200 bg-emerald-500/10'
                     }`}
                   >
                     {n.is_main ? 'Maestro' : n.name}: <b>{n.streams}</b> canal(es)
                     {!n.is_main && (
                       <>
                         {' '}
-                        <button
+                        <button aria-label="Poner todos los canales en este nodo"
                           type="button"
                           onClick={() => assignAllToNode(n.id)}
                           className="underline hover:text-white"
@@ -1186,7 +1188,7 @@ export default function ServersSecurityPage() {
                           todos
                         </button>
                         {' · '}
-                        <button
+                        <button aria-label="Devolver sus canales al maestro"
                           type="button"
                           onClick={() => releaseNodeStreams(n.id)}
                           className="underline hover:text-white"
@@ -1213,69 +1215,69 @@ export default function ServersSecurityPage() {
               )}
             </div>
 
-            <form onSubmit={installBalancer} className="rounded-xl bg-[#090e1a] border border-slate-800 p-3 space-y-2 text-xs">
+            <form onSubmit={installBalancer} className="rounded-lg bg-[#0b121e] border border-slate-800 p-3 space-y-2 text-xs">
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
-                <input
+                <input aria-label="Nombre (ej. Balancer MX-2)"
                   type="text"
                   placeholder="Nombre (ej. Balancer MX-2)"
                   value={balForm.name}
                   onChange={(e) => setBalForm({ ...balForm, name: e.target.value })}
-                  className="px-3 py-2 rounded-xl bg-[#070b13] border border-slate-700 text-white"
+                  className="px-3 py-2 rounded-lg bg-[#070b13] border border-slate-700 text-white"
                 />
-                <input
+                <input aria-label="IP o dominio del VPS"
                   type="text"
                   placeholder="IP o dominio del VPS"
                   value={balForm.host}
                   onChange={(e) => setBalForm({ ...balForm, host: e.target.value })}
-                  className="px-3 py-2 rounded-xl bg-[#070b13] border border-slate-700 text-white font-mono"
+                  className="px-3 py-2 rounded-lg bg-[#070b13] border border-slate-700 text-white font-mono"
                 />
-                <input
+                <input aria-label="Puerto del nodo"
                   type="number"
                   placeholder="Puerto del nodo"
                   value={balForm.port}
                   onChange={(e) => setBalForm({ ...balForm, port: Number(e.target.value) })}
-                  className="px-3 py-2 rounded-xl bg-[#070b13] border border-slate-700 text-white font-mono"
+                  className="px-3 py-2 rounded-lg bg-[#070b13] border border-slate-700 text-white font-mono"
                 />
-                <input
+                <input aria-label="Mbps del VPS"
                   type="number"
                   title="Capacidad de subida del VPS en Mbps (800 = 1 Gbps con margen)"
                   placeholder="Mbps del VPS"
                   value={balForm.max_bandwidth_mbps}
                   onChange={(e) => setBalForm({ ...balForm, max_bandwidth_mbps: Number(e.target.value) })}
-                  className="px-3 py-2 rounded-xl bg-[#070b13] border border-slate-700 text-white font-mono"
+                  className="px-3 py-2 rounded-lg bg-[#070b13] border border-slate-700 text-white font-mono"
                 />
               </div>
 
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
-                <input
+                <input aria-label="Puerto SSH"
                   type="number"
                   placeholder="Puerto SSH"
                   value={balForm.ssh_port}
                   onChange={(e) => setBalForm({ ...balForm, ssh_port: Number(e.target.value) })}
-                  className="px-3 py-2 rounded-xl bg-[#070b13] border border-slate-700 text-white font-mono"
+                  className="px-3 py-2 rounded-lg bg-[#070b13] border border-slate-700 text-white font-mono"
                 />
-                <input
+                <input aria-label="Usuario SSH (root)"
                   type="text"
                   placeholder="Usuario SSH (root)"
                   value={balForm.ssh_user}
                   onChange={(e) => setBalForm({ ...balForm, ssh_user: e.target.value })}
-                  className="px-3 py-2 rounded-xl bg-[#070b13] border border-slate-700 text-white font-mono"
+                  className="px-3 py-2 rounded-lg bg-[#070b13] border border-slate-700 text-white font-mono"
                 />
-                <input
+                <input aria-label="Contraseña SSH"
                   type="password"
                   placeholder="Contraseña SSH"
                   autoComplete="new-password"
                   value={balForm.ssh_password}
                   onChange={(e) => setBalForm({ ...balForm, ssh_password: e.target.value })}
-                  className="px-3 py-2 rounded-xl bg-[#070b13] border border-slate-700 text-white font-mono"
+                  className="px-3 py-2 rounded-lg bg-[#070b13] border border-slate-700 text-white font-mono"
                 />
-                <input
+                <input aria-label="Caché MB"
                   type="number"
                   title="RAM para la caché de segmentos del nodo"
                   placeholder="Caché MB"
                   value={balForm.cache_mb}
                   onChange={(e) => setBalForm({ ...balForm, cache_mb: Number(e.target.value) })}
-                  className="px-3 py-2 rounded-xl bg-[#070b13] border border-slate-700 text-white font-mono"
+                  className="px-3 py-2 rounded-lg bg-[#070b13] border border-slate-700 text-white font-mono"
                 />
               </div>
 
@@ -1283,7 +1285,7 @@ export default function ServersSecurityPage() {
                 <summary className="cursor-pointer text-[11px] text-slate-400">
                   Usar clave privada SSH en vez de contraseña (opcional)
                 </summary>
-                <textarea
+                <textarea aria-label="-----BEGIN OPENSSH PRIVATE KEY-----"
                   rows={3}
                   placeholder="-----BEGIN OPENSSH PRIVATE KEY-----"
                   value={balForm.ssh_key}
@@ -1296,7 +1298,7 @@ export default function ServersSecurityPage() {
                 <button
                   type="submit"
                   disabled={balBusy || !balForm.host.trim()}
-                  className="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 disabled:opacity-40 text-white font-semibold inline-flex items-center gap-1.5"
+                  className="px-4 py-2 rounded-lg bg-emerald-700 hover:bg-emerald-600 disabled:opacity-40 text-white font-semibold inline-flex items-center gap-1.5"
                 >
                   <Download className="w-3.5 h-3.5" />
                   {balBusy ? 'Conectando…' : 'Instalar y conectar el balancer'}
@@ -1342,7 +1344,7 @@ export default function ServersSecurityPage() {
                   <button
                     type="button"
                     onClick={() => copyText(`bal-manual-${balJob?.jobId || 'x'}`, balManual)}
-                    className="inline-flex items-center gap-1 px-2 py-1 rounded bg-slate-800 hover:bg-indigo-600 text-slate-200 hover:text-white shrink-0 font-semibold text-[10px]"
+                    className="inline-flex items-center gap-1 px-2 py-1 rounded bg-slate-800 hover:bg-emerald-700 text-slate-200 hover:text-white shrink-0 font-semibold text-[10px]"
                   >
                     <Copy className="w-3 h-3" /> Copiar comando
                   </button>
@@ -1356,13 +1358,13 @@ export default function ServersSecurityPage() {
                 return (
                   <div
                     key={s.id}
-                    className="p-3.5 rounded-xl bg-[#090e1a] border border-slate-800 space-y-2"
+                    className="p-3.5 rounded-lg bg-[#0b121e] border border-slate-800 space-y-2"
                   >
                     <div className="flex items-center justify-between gap-2">
                       <div>
                         <div className="font-semibold text-white flex items-center gap-2">
                           {s.name}
-                          <span className="px-2 py-0.5 rounded bg-indigo-500/20 text-indigo-300 text-[10px] font-bold uppercase">
+                          <span className="px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300 text-[10px] font-bold uppercase">
                             {s.is_main ? 'MASTER NODE' : `EDGE • ${s.status}`}
                           </span>
                         </div>
@@ -1397,7 +1399,7 @@ export default function ServersSecurityPage() {
                         <code className="text-[11px] text-cyan-300 font-mono truncate">{installCmd}</code>
                         <button
                           onClick={() => copyText(`edge-${s.id}`, installCmd)}
-                          className="inline-flex items-center gap-1 px-2.5 py-1 rounded bg-slate-800 hover:bg-indigo-600 text-slate-200 hover:text-white shrink-0 font-semibold"
+                          className="inline-flex items-center gap-1 px-2.5 py-1 rounded bg-slate-800 hover:bg-emerald-700 text-slate-200 hover:text-white shrink-0 font-semibold"
                         >
                           {copiedKey === `edge-${s.id}` ? <Check className="w-3.5 h-3.5" /> : <Copy className="w-3.5 h-3.5" />}
                           {copiedKey === `edge-${s.id}` ? 'Copiado' : '1-Click Install'}
@@ -1410,7 +1412,7 @@ export default function ServersSecurityPage() {
             </div>
           </div>
 
-          <div className="lg:col-span-5 rounded-2xl bg-[#0e1526] border border-slate-800/80 p-5 space-y-4">
+          <div className="lg:col-span-5 rounded-lg bg-[#101824] border border-slate-800/80 p-5 space-y-4">
             <div className="flex items-center justify-between">
               <h2 className="text-sm font-bold text-white flex items-center gap-2">
                 <Sliders className="w-4 h-4 text-cyan-400" />
@@ -1429,14 +1431,14 @@ export default function ServersSecurityPage() {
 
             <form
               onSubmit={addProfile}
-              className={`p-3.5 rounded-xl border space-y-2.5 text-xs ${
+              className={`p-3.5 rounded-lg border space-y-2.5 text-xs ${
                 editingProfId
-                  ? 'bg-indigo-950/25 border-indigo-500/40'
+                  ? 'bg-emerald-950/25 border-emerald-500/40'
                   : 'bg-[#090e1a]/60 border-slate-800'
               }`}
             >
               <div className="flex items-center justify-between text-[11px] font-semibold">
-                <span className={editingProfId ? 'text-indigo-300' : 'text-slate-300'}>
+                <span className={editingProfId ? 'text-emerald-300' : 'text-slate-300'}>
                   {editingProfId ? `Editando Perfil #${editingProfId}` : '+ Crear Perfil FFmpeg'}
                 </span>
                 <div className="flex items-center gap-1 flex-wrap">
@@ -1490,13 +1492,13 @@ export default function ServersSecurityPage() {
                 </div>
               </div>
 
-              <input
+              <input aria-label="Nombre perfil (ej. Copy / Copy Bitrate Original)"
                 type="text"
                 required
                 placeholder="Nombre perfil (ej. Copy / Copy Bitrate Original)"
                 value={profForm.name}
                 onChange={(e) => setProfForm({ ...profForm, name: e.target.value })}
-                className="w-full px-3 py-2 rounded-xl bg-[#090e1a] border border-slate-700 text-white"
+                className="w-full px-3 py-2 rounded-lg bg-[#0b121e] border border-slate-700 text-white"
               />
 
               <div className="grid grid-cols-3 gap-2">
@@ -1521,7 +1523,7 @@ export default function ServersSecurityPage() {
                           : profForm.extra_flags
                       });
                     }}
-                    className="w-full px-3 py-2 rounded-xl bg-[#090e1a] border border-slate-700 text-white"
+                    className="w-full px-3 py-2 rounded-lg bg-[#0b121e] border border-slate-700 text-white"
                   >
                     <option value="copy">Copy (Bitrate Original)</option>
                     <option value="libx264">CPU libx264</option>
@@ -1542,7 +1544,7 @@ export default function ServersSecurityPage() {
                         audio_bitrate: ac === 'copy' ? 'copy' : profForm.audio_bitrate === 'copy' ? '128k' : profForm.audio_bitrate
                       });
                     }}
-                    className="w-full px-3 py-2 rounded-xl bg-[#090e1a] border border-slate-700 text-white"
+                    className="w-full px-3 py-2 rounded-lg bg-[#0b121e] border border-slate-700 text-white"
                   >
                     <option value="copy">Copy (Original)</option>
                     <option value="aac">AAC Estéreo</option>
@@ -1554,16 +1556,16 @@ export default function ServersSecurityPage() {
                 <div>
                   <label className="block text-[10px] text-slate-400 mb-1">Bitrate Video</label>
                   {profForm.video_codec === 'copy' ? (
-                    <div className="w-full px-2.5 py-2 rounded-xl bg-emerald-500/10 border border-emerald-500/35 text-emerald-300 font-mono text-[11px] font-semibold">
+                    <div className="w-full px-2.5 py-2 rounded-lg bg-emerald-500/10 border border-emerald-500/35 text-emerald-300 font-mono text-[11px] font-semibold">
                       source (Original)
                     </div>
                   ) : (
-                    <input
+                    <input aria-label="2500k"
                       type="text"
                       value={profForm.video_bitrate}
                       onChange={(e) => setProfForm({ ...profForm, video_bitrate: e.target.value })}
                       placeholder="2500k"
-                      className="w-full px-3 py-2 rounded-xl bg-[#090e1a] border border-slate-700 text-white font-mono"
+                      className="w-full px-3 py-2 rounded-lg bg-[#0b121e] border border-slate-700 text-white font-mono"
                     />
                   )}
                 </div>
@@ -1576,7 +1578,7 @@ export default function ServersSecurityPage() {
                     value={profForm.resolution}
                     disabled={profForm.video_codec === 'copy'}
                     onChange={(e) => setProfForm({ ...profForm, resolution: e.target.value })}
-                    className="w-full px-2.5 py-2 rounded-xl bg-[#090e1a] border border-slate-700 text-white disabled:opacity-50"
+                    className="w-full px-2.5 py-2 rounded-lg bg-[#0b121e] border border-slate-700 text-white disabled:opacity-50"
                   >
                     <option value="source">Original (source)</option>
                     <option value="1280x720">HD 720p (1280x720)</option>
@@ -1591,7 +1593,7 @@ export default function ServersSecurityPage() {
                     value={profForm.preset}
                     disabled={profForm.video_codec === 'copy'}
                     onChange={(e) => setProfForm({ ...profForm, preset: e.target.value })}
-                    className="w-full px-2.5 py-2 rounded-xl bg-[#090e1a] border border-slate-700 text-white disabled:opacity-50"
+                    className="w-full px-2.5 py-2 rounded-lg bg-[#0b121e] border border-slate-700 text-white disabled:opacity-50"
                   >
                     <option value="none">none (Copy)</option>
                     <option value="ultrafast">ultrafast (Zero Latency)</option>
@@ -1609,7 +1611,7 @@ export default function ServersSecurityPage() {
                     value={profForm.audio_bitrate}
                     disabled={profForm.audio_codec === 'copy'}
                     onChange={(e) => setProfForm({ ...profForm, audio_bitrate: e.target.value })}
-                    className="w-full px-2.5 py-2 rounded-xl bg-[#090e1a] border border-slate-700 text-white font-mono disabled:opacity-50"
+                    className="w-full px-2.5 py-2 rounded-lg bg-[#0b121e] border border-slate-700 text-white font-mono disabled:opacity-50"
                   >
                     <option value="copy">copy (Original)</option>
                     <option value="96k">96k</option>
@@ -1626,19 +1628,19 @@ export default function ServersSecurityPage() {
                 <label className="block text-[10px] text-slate-400 mb-1">
                   Flags Extra FFmpeg (ej. -tune zerolatency -maxrate 2500k -bufsize 5000k)
                 </label>
-                <input
+                <input aria-label="-tune zerolatency -maxrate 2500k -bufsize 5000k"
                   type="text"
                   value={profForm.extra_flags}
                   onChange={(e) => setProfForm({ ...profForm, extra_flags: e.target.value })}
                   placeholder="-tune zerolatency -maxrate 2500k -bufsize 5000k"
-                  className="w-full px-3 py-1.5 rounded-xl bg-[#090e1a] border border-slate-700 text-white font-mono text-[11px]"
+                  className="w-full px-3 py-1.5 rounded-lg bg-[#0b121e] border border-slate-700 text-white font-mono text-[11px]"
                 />
               </div>
 
               <div className="flex justify-end pt-1">
                 <button
                   type="submit"
-                  className="w-full py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-semibold inline-flex items-center justify-center gap-1.5"
+                  className="w-full py-2 rounded-lg bg-emerald-700 hover:bg-emerald-600 text-white font-semibold inline-flex items-center justify-center gap-1.5"
                 >
                   <Save className="w-3.5 h-3.5" />
                   {editingProfId ? 'Guardar Cambios del Perfil FFmpeg' : 'Crear Perfil FFmpeg'}
@@ -1650,9 +1652,9 @@ export default function ServersSecurityPage() {
               {sys.profiles.map((p) => (
                 <div
                   key={p.id}
-                  className={`px-3 py-2.5 rounded-xl border flex items-center justify-between gap-2 ${
+                  className={`px-3 py-2.5 rounded-lg border flex items-center justify-between gap-2 ${
                     editingProfId === p.id
-                      ? 'bg-indigo-950/30 border-indigo-500/50'
+                      ? 'bg-emerald-950/30 border-emerald-500/50'
                       : 'bg-[#090e1a] border-slate-800'
                   }`}
                 >
@@ -1668,16 +1670,16 @@ export default function ServersSecurityPage() {
                     )}
                   </div>
                   <div className="flex items-center gap-1.5 shrink-0">
-                    <button
+                    <button aria-label="Editar Perfil FFmpeg"
                       type="button"
                       onClick={() => startEditProfile(p)}
                       title="Editar Perfil FFmpeg"
-                      className="p-1.5 rounded bg-slate-800 hover:bg-indigo-600 text-slate-200 hover:text-white transition"
+                      className="p-1.5 rounded bg-slate-800 hover:bg-emerald-700 text-slate-200 hover:text-white transition"
                     >
                       <Edit3 className="w-3.5 h-3.5" />
                     </button>
                     {p.id > 1 && (
-                      <button
+                      <button aria-label="Eliminar Perfil"
                         type="button"
                         onClick={async () => {
                           await apiFetch(`/api/profiles/${p.id}`, { method: 'DELETE' });
@@ -1701,7 +1703,7 @@ export default function ServersSecurityPage() {
       {/* TAB 3: FIREWALL, STALKER MAG & AUTOMATED SNAPSHOTS */}
       {subTab === 'security' && (
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
-          <div className="lg:col-span-6 rounded-2xl bg-[#0e1526] border border-slate-800/80 p-5 space-y-4">
+          <div className="lg:col-span-6 rounded-lg bg-[#101824] border border-slate-800/80 p-5 space-y-4">
             <h2 className="text-sm font-bold text-white flex items-center gap-2">
               <ShieldAlert className="w-4 h-4 text-rose-400" />
               Firewall IPv4 / IPv6 & Anti-Restreaming
@@ -1711,28 +1713,28 @@ export default function ServersSecurityPage() {
               <select
                 value={fwForm.rule_type}
                 onChange={(e) => setFwForm({ ...fwForm, rule_type: e.target.value })}
-                className="sm:col-span-3 px-3 py-2 rounded-xl bg-[#090e1a] border border-slate-700 text-white"
+                className="sm:col-span-3 px-3 py-2 rounded-lg bg-[#0b121e] border border-slate-700 text-white"
               >
                 <option value="ip">IPv4 / IPv6</option>
                 <option value="user_agent">User-Agent</option>
               </select>
-              <input
+              <input aria-label="Ej. 203.0.113.50 o scanner"
                 type="text"
                 placeholder="Ej. 203.0.113.50 o scanner"
                 value={fwForm.value}
                 onChange={(e) => setFwForm({ ...fwForm, value: e.target.value })}
-                className="sm:col-span-4 px-3 py-2 rounded-xl bg-[#090e1a] border border-slate-700 text-white font-mono"
+                className="sm:col-span-4 px-3 py-2 rounded-lg bg-[#0b121e] border border-slate-700 text-white font-mono"
               />
-              <input
+              <input aria-label="Motivo"
                 type="text"
                 placeholder="Motivo"
                 value={fwForm.description}
                 onChange={(e) => setFwForm({ ...fwForm, description: e.target.value })}
-                className="sm:col-span-3 px-3 py-2 rounded-xl bg-[#090e1a] border border-slate-700 text-white"
+                className="sm:col-span-3 px-3 py-2 rounded-lg bg-[#0b121e] border border-slate-700 text-white"
               />
               <button
                 type="submit"
-                className="sm:col-span-2 px-3 py-2 rounded-xl bg-rose-600 hover:bg-rose-500 text-white font-semibold"
+                className="sm:col-span-2 px-3 py-2 rounded-lg bg-rose-600 hover:bg-rose-500 text-white font-semibold"
               >
                 Bloquear
               </button>
@@ -1742,7 +1744,7 @@ export default function ServersSecurityPage() {
               {sys.firewall.map((r) => (
                 <div
                   key={r.id}
-                  className="p-3 rounded-xl bg-[#090e1a] border border-slate-800 flex items-center justify-between"
+                  className="p-3 rounded-lg bg-[#0b121e] border border-slate-800 flex items-center justify-between"
                 >
                   <div>
                     <span className="px-1.5 py-0.5 rounded bg-rose-500/20 text-rose-300 uppercase text-[10px] font-bold mr-2">
@@ -1765,13 +1767,13 @@ export default function ServersSecurityPage() {
             </div>
           </div>
 
-          <div className="lg:col-span-6 rounded-2xl bg-[#0e1526] border border-slate-800/80 p-5 space-y-4">
+          <div className="lg:col-span-6 rounded-lg bg-[#101824] border border-slate-800/80 p-5 space-y-4">
             <h2 className="text-sm font-bold text-white flex items-center gap-2">
               <Key className="w-4 h-4 text-amber-400" />
               Portal MAG Stalker (/c/) & Snapshots Diarios Automáticos
             </h2>
 
-            <div className="p-3 rounded-xl bg-[#090e1a] border border-slate-800 text-xs space-y-2">
+            <div className="p-3 rounded-lg bg-[#0b121e] border border-slate-800 text-xs space-y-2">
               <div className="flex items-center justify-between">
                 <span className="text-slate-400 font-semibold">Portal Nativo MAG / STBemu Activo:</span>
                 <a
@@ -1783,7 +1785,7 @@ export default function ServersSecurityPage() {
                   Probar /c/ <ExternalLink className="w-3.5 h-3.5" />
                 </a>
               </div>
-              <div className="font-mono text-indigo-300 break-all">{originBase}/c/</div>
+              <div className="font-mono text-emerald-300 break-all">{originBase}/c/</div>
               <div className="flex items-center justify-between pt-1 border-t border-slate-800/80">
                 <span className="text-slate-400">Stalker Key: {sys.settings?.stalker_key}</span>
                 <button
@@ -1798,14 +1800,14 @@ export default function ServersSecurityPage() {
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs">
               <a
                 href={`/api/backup/export?token=${encodeURIComponent(getToken())}`}
-                className="py-2.5 px-3 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-semibold flex items-center justify-center gap-2 transition"
+                className="py-2.5 px-3 rounded-lg bg-emerald-700 hover:bg-emerald-600 text-white font-semibold flex items-center justify-center gap-2 transition"
               >
                 <Download className="w-4 h-4" />
                 Exportar JSON Local
               </a>
 
-              <label className="py-2.5 px-3 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 font-semibold flex items-center justify-center gap-2 cursor-pointer transition">
-                <Upload className="w-4 h-4 text-indigo-400" />
+              <label className="py-2.5 px-3 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 font-semibold flex items-center justify-center gap-2 cursor-pointer transition">
+                <Upload className="w-4 h-4 text-emerald-400" />
                 Subir y Restaurar JSON
                 <input type="file" accept=".json" onChange={handleRestoreFile} className="hidden" />
               </label>
@@ -1818,7 +1820,7 @@ export default function ServersSecurityPage() {
                 </span>
                 <button
                   onClick={handleCreateSnapshot}
-                  className="px-3 py-1 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white font-semibold"
+                  className="px-3 py-1 rounded-lg bg-emerald-700 hover:bg-emerald-600 text-white font-semibold"
                 >
                   + Snapshot Ahora
                 </button>
@@ -1828,7 +1830,7 @@ export default function ServersSecurityPage() {
                 {(sys.snapshots || []).map((sn) => (
                   <div
                     key={sn.filename}
-                    className="px-3 py-2 rounded-xl bg-[#090e1a] border border-slate-800 flex items-center justify-between gap-2"
+                    className="px-3 py-2 rounded-lg bg-[#0b121e] border border-slate-800 flex items-center justify-between gap-2"
                   >
                     <div className="min-w-0">
                       <div className="font-mono text-slate-200 truncate">{sn.filename}</div>

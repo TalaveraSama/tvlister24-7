@@ -1,3 +1,4 @@
+import AdminOverlay from './AdminOverlay.jsx';
 import React from 'react';
 import { createPortal } from 'react-dom';
 import { Check, ChevronDown, ChevronLeft, ChevronRight, MoreHorizontal, X } from 'lucide-react';
@@ -99,7 +100,7 @@ export function Popover({ open, onClose, anchorRef, width = 264, maxHeight = 420
     <div
       ref={menuRef}
       style={{ position: 'fixed', left: pos.left, top: pos.top, width: pos.width, maxHeight: pos.maxHeight }}
-      className="z-[80] overflow-y-auto rounded-xl border border-slate-700/80 bg-[#121a2c] p-1.5 shadow-2xl shadow-black/70"
+      className="z-[80] overflow-y-auto rounded-lg border border-slate-700/80 bg-[#121a2c] p-1.5 shadow-2xl shadow-black/70"
     >
       {children}
     </div>,
@@ -146,13 +147,13 @@ export function Dropdown({ label, icon: Icon, tone = 'neutral', items, align = '
   const tones = {
     neutral:
       'bg-slate-800/80 hover:bg-slate-700 text-slate-200 border-slate-700 hover:border-slate-600',
-    primary: 'bg-indigo-600 hover:bg-indigo-500 text-white border-indigo-500/60',
+    primary: 'bg-emerald-600 hover:bg-emerald-500 text-white border-emerald-500/60',
     ghost: 'bg-transparent hover:bg-slate-800 text-slate-300 border-transparent hover:border-slate-700'
   };
 
   return (
     <>
-      <button
+      <button aria-label={title}
         ref={btnRef}
         type="button"
         title={title}
@@ -182,14 +183,14 @@ export function RowMenu({ items, label = 'Más acciones' }) {
 
   return (
     <>
-      <button
+      <button aria-label={label}
         ref={btnRef}
         type="button"
         title={label}
         onClick={() => setOpen((v) => !v)}
         className={`inline-flex h-[26px] w-[26px] items-center justify-center rounded-md border transition ${
           open
-            ? 'border-indigo-500/50 bg-indigo-500/20 text-indigo-200'
+            ? 'border-emerald-500/50 bg-emerald-500/20 text-emerald-200'
             : 'border-slate-700/70 bg-slate-800/60 text-slate-400 hover:border-slate-600 hover:text-white'
         }`}
       >
@@ -212,7 +213,7 @@ export function RowMenu({ items, label = 'Más acciones' }) {
 
 const CHIP_TONES = {
   sky: 'bg-sky-500/12 text-sky-300 border-sky-500/35',
-  indigo: 'bg-indigo-500/12 text-indigo-300 border-indigo-500/35',
+  indigo: 'bg-emerald-500/12 text-emerald-300 border-emerald-500/35',
   emerald: 'bg-emerald-500/12 text-emerald-300 border-emerald-500/35',
   amber: 'bg-amber-500/12 text-amber-300 border-amber-500/35',
   violet: 'bg-violet-500/12 text-violet-300 border-violet-500/35',
@@ -259,7 +260,7 @@ export function StatusPill({ status, uptimeStartedAt, now }) {
 }
 
 const ACTION_TONES = {
-  indigo: 'border-indigo-500/40 bg-indigo-500/15 text-indigo-300 hover:bg-indigo-500 hover:text-white',
+  indigo: 'border-emerald-500/40 bg-emerald-500/15 text-emerald-300 hover:bg-emerald-500 hover:text-white',
   emerald: 'border-emerald-500/40 bg-emerald-500/15 text-emerald-300 hover:bg-emerald-500 hover:text-slate-950',
   amber: 'border-amber-500/40 bg-amber-500/15 text-amber-300 hover:bg-amber-500 hover:text-slate-950',
   rose: 'border-rose-500/40 bg-rose-500/15 text-rose-300 hover:bg-rose-500 hover:text-white',
@@ -285,7 +286,7 @@ export function IconAction({ icon: Icon, label, onClick, tone = 'neutral', disab
 
 export function Segmented({ value, onChange, options }) {
   return (
-    <div className="inline-flex items-center gap-0.5 rounded-lg border border-slate-700/80 bg-[#090e1a] p-0.5">
+    <div className="inline-flex items-center gap-0.5 rounded-lg border border-slate-700/80 bg-[#0b121e] p-0.5">
       {options.map((opt) => {
         const active = value === opt.value;
         return (
@@ -309,7 +310,7 @@ export function Segmented({ value, onChange, options }) {
   );
 }
 
-export function Pager({ page, pageSize, total, onPage, onPageSize, showPageSize = true }) {
+export function Pager({ page, pageSize, total, onPage, onPageSize, showPageSize = true, itemLabel = 'canales' }) {
   const totalPages = Math.max(1, Math.ceil(total / pageSize));
   const from = total === 0 ? 0 : (page - 1) * pageSize + 1;
   const to = Math.min(total, page * pageSize);
@@ -321,9 +322,10 @@ export function Pager({ page, pageSize, total, onPage, onPageSize, showPageSize 
           <>
             <span className="text-slate-500">Mostrar</span>
             <select
+              aria-label="Registros por página"
               value={pageSize}
               onChange={(event) => onPageSize(Number(event.target.value))}
-              className="rounded-md border border-slate-700/80 bg-[#090e1a] px-1.5 py-[3px] font-mono text-[11px] text-slate-200 focus:outline-none focus:border-indigo-500"
+              className="rounded-md border border-slate-700/80 bg-[#0b121e] px-1.5 py-[3px] font-mono text-[11px] text-slate-200 focus:outline-none focus:border-emerald-500"
             >
               {[25, 50, 100, 250].map((n) => (
                 <option key={n} value={n}>
@@ -331,16 +333,16 @@ export function Pager({ page, pageSize, total, onPage, onPageSize, showPageSize 
                 </option>
               ))}
             </select>
-            <span className="text-slate-500">canales</span>
+            <span className="text-slate-500">{itemLabel}</span>
           </>
         ) : null}
-        <span className="hidden sm:inline text-slate-500">
+        <span role="status" className="text-slate-500">
           · {from}–{to} de {total}
         </span>
       </div>
 
       <div className="flex items-center gap-1">
-        <button
+        <button aria-label="Página anterior"
           type="button"
           onClick={() => onPage(Math.max(1, page - 1))}
           disabled={page <= 1}
@@ -352,7 +354,7 @@ export function Pager({ page, pageSize, total, onPage, onPageSize, showPageSize 
         <span className="px-1.5 font-mono text-[10.5px] text-slate-400">
           Página {page} / {totalPages}
         </span>
-        <button
+        <button aria-label="Página siguiente"
           type="button"
           onClick={() => onPage(Math.min(totalPages, page + 1))}
           disabled={page >= totalPages}
@@ -370,7 +372,7 @@ export function EmptyState({ colSpan, title, hint }) {
   return (
     <tr>
       <td colSpan={colSpan} className="px-4 py-14 text-center">
-        <div className="mx-auto mb-2 flex h-10 w-10 items-center justify-center rounded-xl border border-slate-700/70 bg-slate-800/60">
+        <div className="mx-auto mb-2 flex h-10 w-10 items-center justify-center rounded-lg border border-slate-700/70 bg-slate-800/60">
           <Check className="w-4 h-4 text-slate-500" />
         </div>
         <div className="text-xs font-semibold text-slate-300">{title}</div>
@@ -389,14 +391,14 @@ export function MenuPanel({ label, icon: Icon, children, width = 268, title, act
 
   return (
     <>
-      <button
+      <button aria-label={title || label}
         ref={btnRef}
         type="button"
         title={title || label}
         onClick={() => setOpen((v) => !v)}
         className={`inline-flex h-8 items-center gap-1.5 rounded-lg border px-2.5 text-[11.5px] font-semibold transition ${
           active || open
-            ? 'border-indigo-500/45 bg-indigo-500/12 text-indigo-200'
+            ? 'border-emerald-500/45 bg-emerald-500/12 text-emerald-200'
             : 'border-slate-700/80 bg-slate-800/60 text-slate-300 hover:text-white'
         }`}
       >
@@ -420,7 +422,7 @@ export function CheckRow({ checked, onChange, label, hint }) {
     >
       <span
         className={`inline-flex h-3.5 w-3.5 items-center justify-center rounded border ${
-          checked ? 'border-indigo-400 bg-indigo-500 text-white' : 'border-slate-600 bg-slate-800'
+          checked ? 'border-emerald-400 bg-emerald-500 text-white' : 'border-slate-600 bg-slate-800'
         }`}
       >
         {checked ? <Check className="h-2.5 w-2.5" /> : null}
@@ -432,7 +434,7 @@ export function CheckRow({ checked, onChange, label, hint }) {
 }
 
 const PROGRESS_TONES = {
-  indigo: 'bg-indigo-400',
+  indigo: 'bg-emerald-400',
   emerald: 'bg-emerald-400',
   amber: 'bg-amber-400',
   sky: 'bg-sky-400',
@@ -449,25 +451,16 @@ export function ProgressBar({ value = 0, tone = 'indigo', className = '' }) {
 }
 
 export function Drawer({ open, onClose, title, subtitle, badge, children, footer, width = 520 }) {
-  React.useEffect(() => {
-    if (!open) return undefined;
-    const onKey = (event) => {
-      if (event.key === 'Escape') onClose();
-    };
-    document.addEventListener('keydown', onKey);
-    return () => document.removeEventListener('keydown', onKey);
-  }, [open, onClose]);
-
   if (!open || typeof document === 'undefined') return null;
 
   return createPortal(
-    <div className="fixed inset-0 z-[90] flex justify-end">
+    <AdminOverlay onClose={onClose} className="fixed inset-0 z-[90] flex justify-end">
       <div className="absolute inset-0 bg-black/70 backdrop-blur-sm" onClick={onClose} />
       <aside
         style={{ width }}
         className="relative flex h-full max-w-[96vw] flex-col border-l border-slate-700/70 bg-[#0b1220] shadow-2xl shadow-black/80"
       >
-        <header className="flex items-start justify-between gap-3 border-b border-slate-800/80 bg-[#0e1526] px-4 py-3">
+        <header className="flex items-start justify-between gap-3 border-b border-slate-800/80 bg-[#101824] px-4 py-3">
           <div className="min-w-0">
             <div className="flex items-center gap-2">
               <h3 className="truncate text-sm font-bold text-white">{title}</h3>
@@ -475,7 +468,7 @@ export function Drawer({ open, onClose, title, subtitle, badge, children, footer
             </div>
             {subtitle ? <p className="mt-0.5 truncate text-[11px] text-slate-400">{subtitle}</p> : null}
           </div>
-          <button
+          <button aria-label="Cerrar"
             type="button"
             onClick={onClose}
             className="rounded-lg border border-slate-700/70 bg-slate-800/60 p-1.5 text-slate-400 transition hover:text-white"
@@ -485,9 +478,9 @@ export function Drawer({ open, onClose, title, subtitle, badge, children, footer
           </button>
         </header>
         <div className="flex-1 overflow-y-auto p-4">{children}</div>
-        {footer ? <footer className="border-t border-slate-800/80 bg-[#0e1526] px-4 py-2.5">{footer}</footer> : null}
+        {footer ? <footer className="border-t border-slate-800/80 bg-[#101824] px-4 py-2.5">{footer}</footer> : null}
       </aside>
-    </div>,
+    </AdminOverlay>,
     document.body
   );
 }
@@ -505,7 +498,7 @@ export function Tabs({ tabs, value, onChange }) {
             onClick={() => onChange(tab.value)}
             className={`inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-[11px] font-semibold transition ${
               active
-                ? 'bg-indigo-500/15 text-indigo-200 ring-1 ring-inset ring-indigo-500/40'
+                ? 'bg-emerald-500/15 text-emerald-200 ring-1 ring-inset ring-emerald-500/40'
                 : 'text-slate-400 hover:bg-slate-800/70 hover:text-slate-200'
             }`}
           >

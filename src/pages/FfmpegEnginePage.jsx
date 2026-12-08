@@ -1,3 +1,4 @@
+import { PageHeading } from '../components/AdminWorkspace.jsx';
 import React, { useEffect, useRef, useState } from 'react';
 import {
   Cpu,
@@ -172,7 +173,7 @@ const FIELDS = [
     max: 8000000,
     step: 100000,
     fmt: fmtUs,
-    hint: 'Para Astra / WK2500 en red local (1,5 s por defecto).'
+    hint: 'Para distribución en red local (1,5 s por defecto).'
   },
   {
     key: 'tailerIntervalMs',
@@ -431,7 +432,7 @@ export default function FfmpegEnginePage() {
 
     return (
       <div
-        className={`rounded-xl border p-3 transition ${
+        className={`rounded-lg border p-3 transition ${
           isChanged ? 'border-amber-500/50 bg-amber-500/5' : 'border-slate-800 bg-[#090e1a]'
         }`}
       >
@@ -461,7 +462,7 @@ export default function FfmpegEnginePage() {
         </div>
 
         {/* Recuadro informativo de la opción: lo que se modificó queda plasmado aquí */}
-        <div className="mt-2 rounded-lg border border-slate-800 bg-[#0e1526] px-2 py-1.5 text-[10px] leading-snug">
+        <div className="mt-2 rounded-lg border border-slate-800 bg-[#101824] px-2 py-1.5 text-[10px] leading-snug">
           {isChanged ? (
             <div className="text-amber-200">
               Cambiado de <span className="font-mono">{renderValue(field, def)}</span> a{' '}
@@ -481,7 +482,7 @@ export default function FfmpegEnginePage() {
               <select
                 value={value ?? ''}
                 onChange={(e) => setField(field.key, e.target.value)}
-                className="w-full rounded-lg border border-slate-700 bg-[#0e1526] px-2 py-1.5 text-[11px] text-white"
+                className="w-full rounded-lg border border-slate-700 bg-[#101824] px-2 py-1.5 text-[11px] text-white"
               >
                 {field.options.map((o) => (
                   <option key={o.value} value={o.value}>
@@ -509,11 +510,11 @@ export default function FfmpegEnginePage() {
                 step={field.step}
                 value={value ?? ''}
                 onChange={(e) => setField(field.key, Number(e.target.value))}
-                className="w-full rounded-lg border border-slate-700 bg-[#0e1526] px-2 py-1.5 font-mono text-[11px] text-white"
+                className="w-full rounded-lg border border-slate-700 bg-[#101824] px-2 py-1.5 font-mono text-[11px] text-white"
               />
             )}
             {isChanged ? (
-              <button
+              <button aria-label="Volver al valor de fábrica"
                 type="button"
                 title="Volver al valor de fábrica"
                 onClick={() => setField(field.key, def)}
@@ -532,16 +533,17 @@ export default function FfmpegEnginePage() {
   const advFields = FIELDS.filter((f) => f.group === 'adv');
 
   return (
-    <div className="space-y-4">
+    <div className="xui-workspace space-y-4">
+      <PageHeading eyebrow="Infraestructura / Procesamiento" title="Motor FFmpeg" description="Consulta y configura el motor de streaming. Desbloquea las opciones sólo cuando necesites cambiar su comportamiento." />
       {/* ================= Encabezado + estado ================= */}
-      <div className="rounded-2xl border border-slate-800/80 bg-gradient-to-br from-[#131c31] to-[#0e1526] p-5">
+      <div className="rounded-lg border border-slate-800/80 bg-gradient-to-br from-[#141e2c] to-[#101824] p-5">
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div className="flex items-start gap-3">
-            <div className="rounded-xl border border-amber-500/30 bg-amber-500/15 p-2.5">
+            <div className="rounded-lg border border-amber-500/30 bg-amber-500/15 p-2.5">
               <Cpu className="h-5 w-5 text-amber-400" />
             </div>
             <div>
-              <h2 className="text-base font-bold text-white">Motor FFmpeg</h2>
+              <h2 className="text-base font-bold text-white">Estado y configuración del motor</h2>
               <p className="mt-0.5 max-w-2xl text-xs text-slate-400">
                 Ajustes del motor de streaming. Las opciones están <b className="text-slate-200">fijas por defecto</b>: sólo
                 cambian si pulsas «Permitir cambios». Cada recuadro muestra su valor, su valor de fábrica y, si lo tocaste,
@@ -552,13 +554,13 @@ export default function FfmpegEnginePage() {
           <div className="flex items-center gap-2">
             <button
               onClick={() => load(true)}
-              className="inline-flex items-center gap-1.5 rounded-xl border border-slate-700 bg-slate-800 px-3 py-2 text-xs font-semibold text-slate-200 hover:bg-slate-700"
+              className="inline-flex items-center gap-1.5 rounded-lg border border-slate-700 bg-slate-800 px-3 py-2 text-xs font-semibold text-slate-200 hover:bg-slate-700"
             >
               <RefreshCw className="h-3.5 w-3.5" /> Actualizar
             </button>
             <button
               onClick={() => setEditMode((v) => !v)}
-              className={`inline-flex items-center gap-1.5 rounded-xl border px-3 py-2 text-xs font-semibold ${
+              className={`inline-flex items-center gap-1.5 rounded-lg border px-3 py-2 text-xs font-semibold ${
                 editMode
                   ? 'border-amber-500/50 bg-amber-500/15 text-amber-200 hover:bg-amber-500/25'
                   : 'border-slate-700 bg-slate-800 text-slate-200 hover:bg-slate-700'
@@ -589,7 +591,7 @@ export default function FfmpegEnginePage() {
               good: ramOk
             }
           ].map((box) => (
-            <div key={box.label} className="rounded-xl border border-slate-800 bg-[#090e1a] p-3">
+            <div key={box.label} className="rounded-lg border border-slate-800 bg-[#0b121e] p-3">
               <div className="text-slate-400">{box.label}</div>
               <div className={`mt-0.5 font-mono font-semibold ${box.good ? 'text-emerald-300' : 'text-amber-300'}`}>
                 {String(box.value)}
@@ -599,10 +601,10 @@ export default function FfmpegEnginePage() {
         </div>
 
         <div className="mt-2 flex flex-wrap items-center gap-2 text-[11px] text-slate-400">
-          <span className="rounded-lg border border-slate-800 bg-[#090e1a] px-2 py-1">
+          <span className="rounded-lg border border-slate-800 bg-[#0b121e] px-2 py-1">
             Binario: <span className="font-mono text-slate-200">{data?.binInfo?.version || 'sin detectar'}</span>
           </span>
-          <span className="rounded-lg border border-slate-800 bg-[#090e1a] px-2 py-1">
+          <span className="rounded-lg border border-slate-800 bg-[#0b121e] px-2 py-1">
             HLS en: <span className="font-mono text-slate-200">{data?.hlsIsRamDisk ? 'RAMDisk' : 'disco'}</span>
           </span>
           <span className={`rounded-lg border px-2 py-1 ${
@@ -623,26 +625,26 @@ export default function FfmpegEnginePage() {
       </div>
 
       {data && !data.ffmpegAvailable ? (
-        <div className="flex items-start gap-2 rounded-xl border border-amber-500/40 bg-amber-500/10 px-4 py-2.5 text-xs text-amber-200">
+        <div className="flex items-start gap-2 rounded-lg border border-amber-500/40 bg-amber-500/10 px-4 py-2.5 text-xs text-amber-200">
           <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" />
           No se pudo ejecutar ningún binario FFmpeg: el panel queda en Modo Direct Stream.
         </div>
       ) : null}
 
       {notice && (
-        <div className="flex items-center gap-2 rounded-xl border border-emerald-500/30 bg-emerald-500/15 px-4 py-2.5 text-xs text-emerald-200">
+        <div className="flex items-center gap-2 rounded-lg border border-emerald-500/30 bg-emerald-500/15 px-4 py-2.5 text-xs text-emerald-200">
           <CheckCircle2 className="h-4 w-4 shrink-0" /> {notice}
         </div>
       )}
       {errMsg && (
-        <div className="flex items-center gap-2 rounded-xl border border-rose-500/40 bg-rose-500/15 px-4 py-2.5 text-xs text-rose-200">
+        <div className="flex items-center gap-2 rounded-lg border border-rose-500/40 bg-rose-500/15 px-4 py-2.5 text-xs text-rose-200">
           <AlertTriangle className="h-4 w-4 shrink-0" /> {errMsg}
         </div>
       )}
 
       {/* ================= Recomendado para este servidor ================= */}
       {tune ? (
-        <div className="rounded-2xl border border-sky-500/30 bg-gradient-to-br from-[#0f1a2b] to-[#0e1526] p-4">
+        <div className="rounded-lg border border-sky-500/30 bg-gradient-to-br from-[#0f1a2b] to-[#101824] p-4">
           <div className="flex flex-wrap items-start justify-between gap-2">
             <div>
               <h3 className="flex items-center gap-2 text-sm font-bold text-white">
@@ -655,7 +657,7 @@ export default function FfmpegEnginePage() {
               </p>
             </div>
             <div className="flex items-center gap-2">
-              <span className="rounded-lg border border-slate-700 bg-[#090e1a] px-2 py-1 text-[10px] font-semibold text-slate-300">
+              <span className="rounded-lg border border-slate-700 bg-[#0b121e] px-2 py-1 text-[10px] font-semibold text-slate-300">
                 {tune.summary?.profile}
               </span>
               {tune.summary?.upToDate ? (
@@ -666,7 +668,7 @@ export default function FfmpegEnginePage() {
                 <button
                   onClick={applyTune}
                   disabled={tuneBusy}
-                  className="inline-flex items-center gap-1.5 rounded-xl bg-sky-600 px-3 py-2 text-xs font-semibold text-white hover:bg-sky-500 disabled:opacity-50"
+                  className="inline-flex items-center gap-1.5 rounded-lg bg-sky-600 px-3 py-2 text-xs font-semibold text-white hover:bg-sky-500 disabled:opacity-50"
                 >
                   <CheckCircle2 className="h-3.5 w-3.5" />
                   {tuneBusy ? 'Aplicando…' : `Aplicar ${tune.summary?.changed} ajuste(s)`}
@@ -682,7 +684,7 @@ export default function FfmpegEnginePage() {
                 .map((i) => (
                   <div
                     key={i.key}
-                    className="flex flex-wrap items-baseline gap-x-2 rounded-lg border border-slate-800 bg-[#090e1a] px-2.5 py-1.5 text-[11px]"
+                    className="flex flex-wrap items-baseline gap-x-2 rounded-lg border border-slate-800 bg-[#0b121e] px-2.5 py-1.5 text-[11px]"
                   >
                     <span className="font-semibold text-slate-200">{i.label}:</span>
                     <span className="font-mono text-slate-500 line-through">{String(i.current)}</span>
@@ -720,7 +722,7 @@ export default function FfmpegEnginePage() {
       ) : null}
 
       {/* ================= Perfiles rápidos ================= */}
-      <div className="rounded-2xl border border-slate-800/80 bg-[#0e1526] p-4">
+      <div className="rounded-lg border border-slate-800/80 bg-[#101824] p-4">
         <div className="mb-2 flex items-center justify-between">
           <h3 className="flex items-center gap-2 text-sm font-bold text-white">
             <Zap className="h-4 w-4 text-amber-400" /> Perfiles rápidos
@@ -732,7 +734,7 @@ export default function FfmpegEnginePage() {
             <button
               key={preset.key}
               onClick={() => applyPreset(preset)}
-              className="rounded-xl border border-slate-800 bg-[#090e1a] p-3 text-left transition hover:border-amber-500/40 hover:bg-amber-500/10"
+              className="rounded-lg border border-slate-800 bg-[#0b121e] p-3 text-left transition hover:border-amber-500/40 hover:bg-amber-500/10"
             >
               <div className="text-xs font-bold text-amber-200">{preset.label}</div>
               <div className="mt-1 font-mono text-[10px] leading-relaxed text-slate-400">
@@ -745,7 +747,7 @@ export default function FfmpegEnginePage() {
       </div>
 
       {/* ================= Opciones (recuadros estáticos) ================= */}
-      <div className="rounded-2xl border border-slate-800/80 bg-[#0e1526] p-4">
+      <div className="rounded-lg border border-slate-800/80 bg-[#101824] p-4">
         <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
           <h3 className="flex items-center gap-2 text-sm font-bold text-white">
             <SlidersHorizontal className="h-4 w-4 text-emerald-400" /> Opciones del motor
@@ -771,7 +773,7 @@ export default function FfmpegEnginePage() {
         <button
           type="button"
           onClick={() => setShowAdvanced((v) => !v)}
-          className="mt-3 inline-flex items-center gap-1.5 rounded-lg border border-slate-800 bg-[#090e1a] px-3 py-1.5 text-[11px] font-semibold text-slate-300 hover:bg-slate-800"
+          className="mt-3 inline-flex items-center gap-1.5 rounded-lg border border-slate-800 bg-[#0b121e] px-3 py-1.5 text-[11px] font-semibold text-slate-300 hover:bg-slate-800"
         >
           {showAdvanced ? <ChevronDown className="h-3.5 w-3.5" /> : <ChevronRight className="h-3.5 w-3.5" />}
           {showAdvanced ? 'Ocultar opciones avanzadas' : 'Mostrar opciones avanzadas (sonda, tailer, prebuffer)'}
@@ -784,7 +786,7 @@ export default function FfmpegEnginePage() {
                 <OptionCard key={field.key} field={field} />
               ))}
             </div>
-            <div className="mt-2.5 rounded-xl border border-slate-800 bg-[#090e1a] p-3">
+            <div className="mt-2.5 rounded-lg border border-slate-800 bg-[#0b121e] p-3">
               <div className="flex items-center gap-1.5 text-[11px] font-semibold text-slate-300">
                 <Activity className="h-3.5 w-3.5 text-sky-400" /> Prebuffer en los últimos 5 minutos
               </div>
@@ -795,7 +797,7 @@ export default function FfmpegEnginePage() {
                   { label: 'Tiempo agotado', value: data?.prebuffer?.timedOut ?? 0, tone: 'text-amber-300' },
                   { label: 'Espera media', value: `${data?.prebuffer?.avgMs ?? 0} ms`, tone: 'text-sky-300' }
                 ].map((row) => (
-                  <div key={row.label} className="rounded-lg border border-slate-800 bg-[#0e1526] px-2 py-1.5">
+                  <div key={row.label} className="rounded-lg border border-slate-800 bg-[#101824] px-2 py-1.5">
                     <div className="text-slate-500">{row.label}</div>
                     <div className={`font-mono font-semibold ${row.tone}`}>{row.value}</div>
                   </div>
@@ -807,11 +809,11 @@ export default function FfmpegEnginePage() {
       </div>
 
       {/* ================= Binario (compacto) ================= */}
-      <div className="rounded-2xl border border-slate-800/80 bg-[#0e1526] p-4">
+      <div className="rounded-lg border border-slate-800/80 bg-[#101824] p-4">
         <div className="flex flex-wrap items-start justify-between gap-2">
           <div>
             <h3 className="flex items-center gap-2 text-sm font-bold text-white">
-              <Binary className="h-4 w-4 text-indigo-400" /> Binario FFmpeg
+              <Binary className="h-4 w-4 text-emerald-400" /> Binario FFmpeg
             </h3>
             <p className="mt-1 max-w-2xl text-[11px] leading-relaxed text-slate-400">
               Se reutilizan los binarios ya instalados (incluidas las tres compilaciones de XUI.one). Cambiar de binario
@@ -821,7 +823,7 @@ export default function FfmpegEnginePage() {
           <button
             onClick={rescanBinaries}
             disabled={busy}
-            className="inline-flex items-center gap-1.5 rounded-xl border border-slate-700 bg-slate-800 px-3 py-2 text-xs font-semibold text-slate-200 hover:bg-slate-700 disabled:opacity-50"
+            className="inline-flex items-center gap-1.5 rounded-lg border border-slate-700 bg-slate-800 px-3 py-2 text-xs font-semibold text-slate-200 hover:bg-slate-700 disabled:opacity-50"
           >
             <RefreshCw className="h-3.5 w-3.5" /> Detectar
           </button>
@@ -833,7 +835,7 @@ export default function FfmpegEnginePage() {
             <select
               value={form?.binPreference || 'auto'}
               onChange={(e) => setField('binPreference', e.target.value)}
-              className="w-full rounded-xl border border-slate-700 bg-[#090e1a] px-3 py-2 text-xs text-white"
+              className="w-full rounded-lg border border-slate-700 bg-[#0b121e] px-3 py-2 text-xs text-white"
             >
               {binaries.map((b) => (
                 <option key={b.id} value={b.id}>
@@ -842,7 +844,7 @@ export default function FfmpegEnginePage() {
               ))}
             </select>
           </div>
-          <div className="rounded-xl border border-slate-800 bg-[#090e1a] p-3 text-[11px]">
+          <div className="rounded-lg border border-slate-800 bg-[#0b121e] p-3 text-[11px]">
             <div className="flex items-center gap-2">
               <span className={`h-2 w-2 rounded-full ${selectedBin?.ok ? 'bg-emerald-400' : 'bg-slate-600'}`} />
               <span className="font-semibold text-slate-200">{selectedBin?.label}</span>
@@ -857,7 +859,7 @@ export default function FfmpegEnginePage() {
       </div>
 
       {/* ================= Comando real (colapsado) ================= */}
-      <div className="rounded-2xl border border-slate-800/80 bg-[#0e1526] p-4">
+      <div className="rounded-lg border border-slate-800/80 bg-[#101824] p-4">
         <button
           type="button"
           onClick={() => setShowCommand((v) => !v)}
@@ -869,14 +871,14 @@ export default function FfmpegEnginePage() {
         </button>
         {showCommand ? (
           <>
-            <pre className="mt-2 overflow-x-auto whitespace-pre-wrap break-all rounded-xl border border-slate-800 bg-[#070b13] p-3 font-mono text-[11px] text-emerald-200/90">
+            <pre className="mt-2 overflow-x-auto whitespace-pre-wrap break-all rounded-lg border border-slate-800 bg-[#070b13] p-3 font-mono text-[11px] text-emerald-200/90">
               {data?.sampleCommand || 'Sin canales ni perfiles para generar el ejemplo.'}
             </pre>
             <div className="mt-2 flex flex-wrap gap-2 text-[11px] text-slate-400">
-              <span className="rounded-lg border border-slate-800 bg-[#090e1a] px-2 py-1">
+              <span className="rounded-lg border border-slate-800 bg-[#0b121e] px-2 py-1">
                 Binario: <span className="font-mono text-slate-200">{data?.ffmpegBin || 'no detectado'}</span>
               </span>
-              <span className="rounded-lg border border-slate-800 bg-[#090e1a] px-2 py-1">
+              <span className="rounded-lg border border-slate-800 bg-[#0b121e] px-2 py-1">
                 HLS en: <span className="font-mono text-slate-200">{data?.hlsRoot || '—'}</span>
               </span>
             </div>
@@ -885,33 +887,33 @@ export default function FfmpegEnginePage() {
       </div>
 
       {/* ================= Acciones ================= */}
-      <div className="rounded-2xl border border-slate-800/80 bg-[#0e1526] p-4">
+      <div className="rounded-lg border border-slate-800/80 bg-[#101824] p-4">
         <div className="flex flex-wrap items-center gap-2">
           <button
             onClick={save}
             disabled={busy || !dirty}
-            className="inline-flex items-center gap-1.5 rounded-xl bg-amber-600 px-4 py-2.5 text-xs font-semibold text-white hover:bg-amber-500 disabled:opacity-50"
+            className="inline-flex items-center gap-1.5 rounded-lg bg-amber-600 px-4 py-2.5 text-xs font-semibold text-white hover:bg-amber-500 disabled:opacity-50"
           >
             <Save className="h-4 w-4" /> {busy ? 'Aplicando…' : 'Guardar y reiniciar escalonado'}
           </button>
           <button
             onClick={restartAll}
             disabled={busy}
-            className="inline-flex items-center gap-1.5 rounded-xl border border-slate-700 bg-slate-800 px-4 py-2.5 text-xs font-semibold text-slate-200 hover:bg-slate-700 disabled:opacity-50"
+            className="inline-flex items-center gap-1.5 rounded-lg border border-slate-700 bg-slate-800 px-4 py-2.5 text-xs font-semibold text-slate-200 hover:bg-slate-700 disabled:opacity-50"
           >
             <RotateCw className="h-4 w-4" /> Reiniciar con lo guardado
           </button>
           <button
             onClick={discard}
             disabled={busy || !dirty}
-            className="inline-flex items-center gap-1.5 rounded-xl border border-slate-700 bg-slate-800 px-4 py-2.5 text-xs font-semibold text-slate-200 hover:bg-slate-700 disabled:opacity-50"
+            className="inline-flex items-center gap-1.5 rounded-lg border border-slate-700 bg-slate-800 px-4 py-2.5 text-xs font-semibold text-slate-200 hover:bg-slate-700 disabled:opacity-50"
           >
             <Undo2 className="h-4 w-4" /> Descartar cambios
           </button>
           <button
             onClick={restoreDefaults}
             disabled={busy}
-            className="inline-flex items-center gap-1.5 rounded-xl border border-slate-800 bg-slate-900 px-4 py-2.5 text-xs font-semibold text-slate-300 hover:bg-slate-800 disabled:opacity-50"
+            className="inline-flex items-center gap-1.5 rounded-lg border border-slate-800 bg-slate-900 px-4 py-2.5 text-xs font-semibold text-slate-300 hover:bg-slate-800 disabled:opacity-50"
           >
             <Layers className="h-4 w-4" /> Restaurar de fábrica
           </button>
@@ -931,7 +933,7 @@ export default function FfmpegEnginePage() {
       {/* ============ Barra flotante: guardar sin bajar hasta el final ============ */}
       {dirty ? (
         <div className="sticky bottom-3 z-30 mt-1">
-          <div className="flex flex-wrap items-center gap-2 rounded-2xl border border-amber-500/40 bg-[#12100a]/95 px-3 py-2 shadow-2xl backdrop-blur">
+          <div className="flex flex-wrap items-center gap-2 rounded-lg border border-amber-500/40 bg-[#12100a]/95 px-3 py-2 shadow-2xl backdrop-blur">
             <span className="inline-flex items-center gap-1.5 text-[11px] font-semibold text-amber-200">
               <Info className="h-3.5 w-3.5" /> {pendingKeys.length} cambio(s) sin guardar
             </span>
@@ -939,14 +941,14 @@ export default function FfmpegEnginePage() {
               <button
                 onClick={discard}
                 disabled={busy}
-                className="inline-flex items-center gap-1.5 rounded-xl border border-slate-700 bg-slate-800 px-3 py-2 text-[11px] font-semibold text-slate-200 hover:bg-slate-700 disabled:opacity-50"
+                className="inline-flex items-center gap-1.5 rounded-lg border border-slate-700 bg-slate-800 px-3 py-2 text-[11px] font-semibold text-slate-200 hover:bg-slate-700 disabled:opacity-50"
               >
                 <Undo2 className="h-3.5 w-3.5" /> Descartar
               </button>
               <button
                 onClick={save}
                 disabled={busy}
-                className="inline-flex items-center gap-1.5 rounded-xl bg-amber-600 px-3.5 py-2 text-[11px] font-bold text-white hover:bg-amber-500 disabled:opacity-50"
+                className="inline-flex items-center gap-1.5 rounded-lg bg-amber-600 px-3.5 py-2 text-[11px] font-bold text-white hover:bg-amber-500 disabled:opacity-50"
               >
                 <Save className="h-3.5 w-3.5" /> {busy ? 'Aplicando…' : 'Guardar y reiniciar escalonado'}
               </button>

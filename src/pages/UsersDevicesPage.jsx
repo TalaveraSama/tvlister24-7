@@ -1,3 +1,4 @@
+import AdminOverlay from '../components/AdminOverlay.jsx';
 import React, { useEffect, useState } from 'react';
 import {
   Users,
@@ -22,6 +23,9 @@ import {
   PowerOff
 } from 'lucide-react';
 import { apiFetch } from '../lib/api.js';
+import { PageHeading, SummaryStrip } from '../components/AdminWorkspace.jsx';
+import { Pager } from '../components/StreamsSkin.jsx';
+import { paginateRows } from '../lib/tablePaging.js';
 
 function formatSessionDuration(startedAt) {
   if (!startedAt) return 'recién conectado';
@@ -42,6 +46,9 @@ export default function UsersDevicesPage({ user, onRefreshUser, onOpenXuiImport 
   const [packages, setPackages] = useState([]);
   const [filterType, setFilterType] = useState('all');
   const [searchQuery, setSearchQuery] = useState('');
+  const [page, setPage] = useState(1);
+  const [pageSize, setPageSize] = useState(25);
+  const [compact, setCompact] = useState(true);
 
   const [modalOpen, setModalOpen] = useState(false);
   const [editingLine, setEditingLine] = useState(null);
@@ -56,6 +63,7 @@ export default function UsersDevicesPage({ user, onRefreshUser, onOpenXuiImport 
   const [copiedKey, setCopiedKey] = useState('');
   const [error, setError] = useState('');
   const [refreshing, setRefreshing] = useState(false);
+  const [loadError, setLoadError] = useState('');
 
   const [form, setForm] = useState({
     username: '',
@@ -93,6 +101,9 @@ export default function UsersDevicesPage({ user, onRefreshUser, onOpenXuiImport 
       setLines(ln);
       setBouquets(bq);
       setPackages(pk);
+      setLoadError('');
+    } catch (err) {
+      setLoadError(err.message || 'No se pudieron cargar las líneas.');
     } finally {
       setRefreshing(false);
     }
@@ -414,12 +425,24 @@ export default function UsersDevicesPage({ user, onRefreshUser, onOpenXuiImport 
     return inUser || inMac || inSessions;
   });
 
+  const pageRows = paginateRows(visibleLines, page, pageSize);
+
   const inspectedLine = sessionsLineId ? lines.find((l) => l.id === sessionsLineId) || null : null;
 
   return (
-    <div className="space-y-5">
+    <div className="xui-workspace space-y-5">
+      <PageHeading eyebrow="Clientes / Suscripciones" title="Líneas y dispositivos"
+        description="Administra accesos M3U, Xtream, MAG y Enigma2. Consulta conexiones y sesiones por cliente."
+        actions={<button type="button" className="xui-btn xui-btn-primary" onClick={() => openCreate('m3u')}><Plus size={15} />Crear línea</button>}>
+        <SummaryStrip items={[
+          { label: 'Líneas registradas', value: lines.length },
+          { label: 'Clientes conectados', value: onlineLinesCount, tone: 'success' },
+          { label: 'Sesiones activas', value: totalLiveSessions }
+        ]} />
+      </PageHeading>
+      {loadError && <div role="alert" className="xui-message xui-message-error">{loadError}<button type="button" className="ml-3 underline" onClick={loadAll} disabled={refreshing}>Reintentar</button></div>}
       {/* Top Filters & Actions Bar */}
-      <div className="flex flex-col gap-3 bg-[#0e1526] p-4 rounded-2xl border border-slate-800/80">
+      <div className="xui-card flex flex-col gap-3 p-4">
         <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
           <div className="flex flex-wrap items-center gap-2">
             {[
@@ -435,12 +458,13 @@ export default function UsersDevicesPage({ user, onRefreshUser, onOpenXuiImport 
             ].map((t) => (
               <button
                 key={t.id}
-                onClick={() => setFilterType(t.id)}
-                className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-medium transition ${
+                aria-pressed={filterType === t.id}
+                onClick={() => { setFilterType(t.id); setPage(1); }}
+                className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium transition ${
                   filterType === t.id
                     ? t.id === 'online'
                       ? 'bg-emerald-600 text-white shadow-lg shadow-emerald-900/40'
-                      : 'bg-indigo-600 text-white'
+                      : 'bg-emerald-400 text-emerald-950'
                     : t.highlight
                     ? 'bg-emerald-500/10 text-emerald-300 hover:bg-emerald-500/20 border border-emerald-500/30'
                     : 'bg-[#090e1a] text-slate-400 hover:text-white border border-slate-800'
@@ -459,33 +483,26 @@ export default function UsersDevicesPage({ user, onRefreshUser, onOpenXuiImport 
           </div>
 
           <div className="flex flex-wrap items-center gap-2">
-            <button
+            <button aria-label="Refrescar telemetría de conectados (auto cada 6s)"
               onClick={loadAll}
-              className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-[#090e1a] hover:bg-slate-800 text-slate-300 border border-slate-800 text-xs font-medium transition"
+              className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg bg-[#0b121e] hover:bg-slate-800 text-slate-300 border border-slate-800 text-xs font-medium transition"
               title="Refrescar telemetría de conectados (auto cada 6s)"
             >
-              <RefreshCw className={`w-3.5 h-3.5 ${refreshing ? 'animate-spin text-indigo-400' : ''}`} />
+              <RefreshCw className={`w-3.5 h-3.5 ${refreshing ? 'animate-spin text-emerald-400' : ''}`} />
               En vivo ({totalLiveSessions} ses.)
             </button>
             {onOpenXuiImport && (
               <button
                 onClick={onOpenXuiImport}
-                className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-300 border border-emerald-500/30 text-xs font-semibold transition"
+                className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-emerald-500/15 hover:bg-emerald-600/25 text-emerald-300 border border-emerald-500/30 text-xs font-semibold transition"
               >
                 <Database className="w-3.5 h-3.5" />
                 Importar Usuarios XUI.one
               </button>
             )}
             <button
-              onClick={() => openCreate('m3u')}
-              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold transition"
-            >
-              <Plus className="w-4 h-4" />
-              Nueva Línea M3U
-            </button>
-            <button
               onClick={() => openCreate('mag')}
-              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-cyan-300 border border-slate-700 text-xs font-semibold transition"
+              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-cyan-300 border border-slate-700 text-xs font-semibold transition"
             >
               <Tv className="w-3.5 h-3.5" />
               Agregar MAG
@@ -499,16 +516,17 @@ export default function UsersDevicesPage({ user, onRefreshUser, onOpenXuiImport 
           <input
             type="text"
             value={searchQuery}
-            onChange={(e) => setSearchQuery(e.target.value)}
+            aria-label="Buscar líneas y sesiones"
+            onChange={(e) => { setSearchQuery(e.target.value); setPage(1); }}
             placeholder="Buscar por usuario, IP pública, ISP (Claro, Tigo, Starlink...), Agente del Player (TiviMate, VLC, Smarters...) o canal..."
-            className="w-full pl-9 pr-4 py-2 rounded-xl bg-[#090e1a] border border-slate-800 text-xs text-slate-200 placeholder-slate-500 focus:outline-none focus:border-indigo-500/60"
+            className="w-full pl-9 pr-4 py-2 rounded-lg bg-[#0b121e] border border-slate-800 text-xs text-slate-200 placeholder-slate-500 focus:outline-none focus:border-emerald-500/60"
           />
         </div>
       </div>
 
       {/* Registro de aparatos por MAC (sustituye al DRM) */}
       {registry && (
-        <div className="flex flex-wrap items-center gap-3 px-4 py-3 rounded-2xl bg-[#0e1526] border border-slate-800/80 text-xs">
+        <div className="flex flex-wrap items-center gap-3 px-4 py-3 rounded-lg bg-[#101824] border border-slate-800/80 text-xs">
           <span className="flex items-center gap-1.5 font-semibold text-white">
             <Cpu className="w-4 h-4 text-cyan-400" /> Registro de aparatos
           </span>
@@ -569,10 +587,15 @@ export default function UsersDevicesPage({ user, onRefreshUser, onOpenXuiImport 
       )}
 
       {/* Lines Table with Real-Time IP, Player Agent & ISP */}
-      <div className="rounded-2xl bg-[#0e1526] border border-slate-800/80 overflow-hidden">
+      <div className="xui-card overflow-hidden">
+        <div className="xui-card-heading">
+          <div className="flex items-center gap-2"><Users size={15} className="text-emerald-400" /><h3>Directorio de clientes</h3><span className="xui-count">{visibleLines.length}</span></div>
+          <button type="button" className="xui-btn" aria-label={compact ? 'Cambiar a vista cómoda' : 'Cambiar a vista compacta'} onClick={() => setCompact(!compact)}>{compact ? 'Vista cómoda' : 'Vista compacta'}</button>
+        </div>
         <div className="overflow-x-auto">
-          <table className="w-full text-left text-xs">
-            <thead className="bg-[#090e1a] text-slate-400 uppercase tracking-wider">
+          <table className="xui-data-table w-full min-w-[1000px] text-left text-xs" data-density={compact ? 'compact' : 'comfortable'}>
+            <caption className="sr-only">Líneas, dispositivos y conexiones de los clientes</caption>
+            <thead className="bg-[#0b121e] text-slate-400 uppercase tracking-wider">
               <tr>
                 <th className="px-4 py-3">Usuario / Contraseña</th>
                 <th className="px-4 py-3">Dispositivo</th>
@@ -587,13 +610,13 @@ export default function UsersDevicesPage({ user, onRefreshUser, onOpenXuiImport 
               {visibleLines.length === 0 ? (
                 <tr>
                   <td colSpan={7} className="px-4 py-10 text-center text-slate-500">
-                    {filterType === 'online'
+                    {refreshing ? 'Cargando líneas…' : filterType === 'online'
                       ? 'Ningún suscriptor está reproduciendo contenido en este momento.'
                       : 'No se encontraron líneas con los filtros seleccionados.'}
                   </td>
                 </tr>
               ) : (
-                visibleLines.map((l) => {
+                pageRows.rows.map((l) => {
                   const sessions = l.active_sessions || [];
                   const primary = sessions[0] || null;
                   const isOnline = sessions.length > 0;
@@ -624,7 +647,7 @@ export default function UsersDevicesPage({ user, onRefreshUser, onOpenXuiImport 
                       </td>
 
                       <td className="px-4 py-3 align-top">
-                        <span className="px-2 py-0.5 rounded bg-slate-800 text-indigo-300 uppercase font-bold text-[10px]">
+                        <span className="px-2 py-0.5 rounded bg-slate-800 text-emerald-300 uppercase font-bold text-[10px]">
                           {l.device_type}
                         </span>
                         {l.mac_address && (
@@ -646,7 +669,7 @@ export default function UsersDevicesPage({ user, onRefreshUser, onOpenXuiImport 
                           {isOnline && (
                             <button
                               onClick={() => setSessionsLineId(l.id)}
-                              className="text-[10px] font-sans text-indigo-400 hover:text-indigo-300 underline"
+                              className="text-[10px] font-sans text-emerald-400 hover:text-emerald-300 underline"
                             >
                               Ver detalle ({sessions.length})
                             </button>
@@ -675,7 +698,7 @@ export default function UsersDevicesPage({ user, onRefreshUser, onOpenXuiImport 
 
                             {/* Client IP + Country + ISP */}
                             <div className="flex flex-wrap items-center gap-1.5 text-[11px]">
-                              <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-[#090e1a] border border-slate-800 font-mono text-amber-300">
+                              <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-[#0b121e] border border-slate-800 font-mono text-amber-300">
                                 <Globe className="w-3 h-3 text-amber-400" />
                                 {primary.ip_address}
                                 {primary.country && primary.country !== '--' && (
@@ -684,7 +707,7 @@ export default function UsersDevicesPage({ user, onRefreshUser, onOpenXuiImport 
                                   </span>
                                 )}
                               </span>
-                              <button
+                              <button aria-label="Copiar IP del cliente"
                                 onClick={() => copyText(`ip_${primary.id}`, primary.ip_address)}
                                 className="p-1 rounded bg-slate-800/80 hover:bg-slate-700 text-slate-300"
                                 title="Copiar IP del cliente"
@@ -750,15 +773,15 @@ export default function UsersDevicesPage({ user, onRefreshUser, onOpenXuiImport 
                         <div className="flex items-center justify-end gap-1.5">
                           {isOnline && (
                             <>
-                              <button
+                              <button aria-label="Inspeccionar IP, Agente del Player e ISP"
                                 onClick={() => setSessionsLineId(l.id)}
-                                className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-300 border border-emerald-500/30 font-semibold transition"
+                                className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-emerald-500/15 hover:bg-emerald-600/25 text-emerald-300 border border-emerald-500/30 font-semibold transition"
                                 title="Inspeccionar IP, Agente del Player e ISP"
                               >
                                 <Activity className="w-3.5 h-3.5" />
                                 IP / ISP
                               </button>
-                              <button
+                              <button aria-label="Desconectar sesiones activas (Kick)"
                                 onClick={() => handleKickAllLine(l)}
                                 className="p-1.5 rounded-lg bg-amber-500/15 hover:bg-amber-500/30 text-amber-300"
                                 title="Desconectar sesiones activas (Kick)"
@@ -767,15 +790,15 @@ export default function UsersDevicesPage({ user, onRefreshUser, onOpenXuiImport 
                               </button>
                             </>
                           )}
-                          <button
+                          <button aria-label="Descargar M3U / XMLTV / API Xtream"
                             onClick={() => setLinksLine(l)}
-                            className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-indigo-600/25 hover:bg-indigo-600 text-indigo-300 hover:text-white font-semibold transition"
+                            className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-emerald-600/25 hover:bg-emerald-700 text-emerald-300 hover:text-white font-semibold transition"
                             title="Descargar M3U / XMLTV / API Xtream"
                           >
                             <Link2 className="w-3.5 h-3.5" />
                             M3U / API
                           </button>
-                          <button
+                          <button aria-label={`Aparatos registrados por MAC (${l.device_count ?? 0})`}
                             onClick={() => openDevices(l)}
                             className={`p-1.5 rounded-lg ${
                               (l.device_count || 0) > 0
@@ -786,14 +809,14 @@ export default function UsersDevicesPage({ user, onRefreshUser, onOpenXuiImport 
                           >
                             <Smartphone className="w-3.5 h-3.5" />
                           </button>
-                          <button
+                          <button aria-label="Editar línea"
                             onClick={() => openEdit(l)}
                             className="p-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300"
                             title="Editar línea"
                           >
                             <Edit3 className="w-3.5 h-3.5" />
                           </button>
-                          <button
+                          <button aria-label="Eliminar línea"
                             onClick={() => handleDelete(l.id)}
                             className="p-1.5 rounded-lg bg-rose-500/15 hover:bg-rose-500/30 text-rose-300"
                             title="Eliminar línea"
@@ -809,13 +832,15 @@ export default function UsersDevicesPage({ user, onRefreshUser, onOpenXuiImport 
             </tbody>
           </table>
         </div>
+        <Pager page={pageRows.page} pageSize={pageRows.pageSize} total={visibleLines.length}
+          onPage={setPage} onPageSize={(size) => { setPageSize(size); setPage(1); }} itemLabel="líneas" />
       </div>
 
       {/* Live Sessions Inspector Modal (IP, Player Agent, ISP, Channel & Kick) */}
       {inspectedLine && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-4">
-          <div className="w-full max-w-3xl rounded-2xl bg-[#0e1526] border border-slate-800 overflow-hidden shadow-2xl">
-            <div className="px-5 py-4 bg-[#131c31] border-b border-slate-800 flex items-center justify-between">
+        <AdminOverlay onClose={() => setSessionsLineId(null)} className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-4">
+          <div className="w-full max-w-3xl rounded-lg bg-[#101824] border border-slate-800 overflow-hidden shadow-2xl">
+            <div className="px-5 py-4 bg-[#141e2c] border-b border-slate-800 flex items-center justify-between">
               <div>
                 <h3 className="text-sm font-bold text-white flex items-center gap-2">
                   <Activity className="w-4 h-4 text-emerald-400" />
@@ -832,14 +857,14 @@ export default function UsersDevicesPage({ user, onRefreshUser, onOpenXuiImport 
 
             <div className="p-5 space-y-3 max-h-[75vh] overflow-y-auto text-xs">
               {(inspectedLine.active_sessions || []).length === 0 ? (
-                <div className="p-8 text-center text-slate-400 bg-[#090e1a] rounded-xl border border-slate-800">
+                <div className="p-8 text-center text-slate-400 bg-[#0b121e] rounded-lg border border-slate-800">
                   El usuario ya no tiene reproducciones activas en este momento.
                 </div>
               ) : (
                 (inspectedLine.active_sessions || []).map((s, idx) => (
                   <div
                     key={s.id}
-                    className="p-4 rounded-xl bg-[#090e1a] border border-slate-800 space-y-3"
+                    className="p-4 rounded-lg bg-[#0b121e] border border-slate-800 space-y-3"
                   >
                     <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800/80 pb-2.5">
                       <div className="flex flex-wrap items-center gap-2">
@@ -847,7 +872,7 @@ export default function UsersDevicesPage({ user, onRefreshUser, onOpenXuiImport 
                           SESIÓN #{idx + 1} • EN LÍNEA
                         </span>
                         <span className="text-white font-semibold">▶ {s.target_name}</span>
-                        <span className="px-2 py-0.5 rounded bg-slate-800 text-indigo-300 font-mono text-[10px]">
+                        <span className="px-2 py-0.5 rounded bg-slate-800 text-emerald-300 font-mono text-[10px]">
                           {s.protocol}
                         </span>
                         <span className="text-slate-400 text-[11px]">
@@ -857,7 +882,7 @@ export default function UsersDevicesPage({ user, onRefreshUser, onOpenXuiImport 
 
                       <div className="flex items-center gap-2">
                         {isAdmin && s.ip_address && (
-                          <button
+                          <button aria-label="Bloquear esta IP en el Firewall"
                             onClick={() => handleBlockIpFirewall(s.ip_address, inspectedLine.username)}
                             className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-amber-500/15 hover:bg-amber-500/30 text-amber-300 border border-amber-500/30 text-[11px] font-medium transition"
                             title="Bloquear esta IP en el Firewall"
@@ -877,7 +902,7 @@ export default function UsersDevicesPage({ user, onRefreshUser, onOpenXuiImport 
                     </div>
 
                     <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
-                      <div className="p-3 rounded-xl bg-[#0e1526] border border-slate-800/80">
+                      <div className="p-3 rounded-lg bg-[#101824] border border-slate-800/80">
                         <div className="text-[10px] uppercase tracking-wider text-slate-400 mb-1 flex items-center gap-1">
                           <Globe className="w-3 h-3 text-amber-400" /> Dirección IP & País
                         </div>
@@ -889,7 +914,7 @@ export default function UsersDevicesPage({ user, onRefreshUser, onOpenXuiImport 
                             <span className="px-1.5 py-0.5 rounded bg-slate-800 text-[10px] font-bold text-white">
                               {s.country || '--'}
                             </span>
-                            <button
+                            <button aria-label="Copiar IP"
                               onClick={() => copyText(`modal_ip_${s.id}`, s.ip_address)}
                               className="p-1 rounded bg-slate-800 hover:bg-slate-700 text-slate-300"
                               title="Copiar IP"
@@ -904,7 +929,7 @@ export default function UsersDevicesPage({ user, onRefreshUser, onOpenXuiImport 
                         </div>
                       </div>
 
-                      <div className="p-3 rounded-xl bg-[#0e1526] border border-slate-800/80">
+                      <div className="p-3 rounded-lg bg-[#101824] border border-slate-800/80">
                         <div className="text-[10px] uppercase tracking-wider text-slate-400 mb-1 flex items-center gap-1">
                           <Wifi className="w-3 h-3 text-cyan-400" /> ISP / Proveedor de Internet
                         </div>
@@ -913,7 +938,7 @@ export default function UsersDevicesPage({ user, onRefreshUser, onOpenXuiImport 
                         </div>
                       </div>
 
-                      <div className="p-3 rounded-xl bg-[#0e1526] border border-slate-800/80">
+                      <div className="p-3 rounded-lg bg-[#101824] border border-slate-800/80">
                         <div className="text-[10px] uppercase tracking-wider text-slate-400 mb-1 flex items-center gap-1">
                           <Smartphone className="w-3 h-3 text-violet-400" /> Reproductor Detectado
                         </div>
@@ -923,7 +948,7 @@ export default function UsersDevicesPage({ user, onRefreshUser, onOpenXuiImport 
                       </div>
                     </div>
 
-                    <div className="p-2.5 rounded-lg bg-[#0e1526] border border-slate-800/70">
+                    <div className="p-2.5 rounded-lg bg-[#101824] border border-slate-800/70">
                       <span className="text-[10px] uppercase tracking-wider text-slate-400 block mb-0.5">
                         Agente del Player (User-Agent Completo):
                       </span>
@@ -936,11 +961,11 @@ export default function UsersDevicesPage({ user, onRefreshUser, onOpenXuiImport 
               )}
             </div>
 
-            <div className="px-5 py-3 bg-[#131c31] border-t border-slate-800 flex items-center justify-between">
+            <div className="px-5 py-3 bg-[#141e2c] border-t border-slate-800 flex items-center justify-between">
               {(inspectedLine.active_sessions || []).length > 1 ? (
                 <button
                   onClick={() => handleKickAllLine(inspectedLine)}
-                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-rose-500/20 hover:bg-rose-500/30 text-rose-300 text-xs font-semibold"
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-rose-500/20 hover:bg-rose-500/30 text-rose-300 text-xs font-semibold"
                 >
                   <PowerOff className="w-3.5 h-3.5" />
                   Desconectar Todas las Sesiones
@@ -950,20 +975,20 @@ export default function UsersDevicesPage({ user, onRefreshUser, onOpenXuiImport 
               )}
               <button
                 onClick={() => setSessionsLineId(null)}
-                className="px-4 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-medium"
+                className="px-4 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-medium"
               >
                 Cerrar
               </button>
             </div>
           </div>
-        </div>
+        </AdminOverlay>
       )}
 
       {/* Create / Edit Line Modal */}
       {modalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4">
-          <div className="w-full max-w-xl rounded-2xl bg-[#0e1526] border border-slate-800 overflow-hidden">
-            <div className="px-5 py-4 bg-[#131c31] border-b border-slate-800 flex items-center justify-between">
+        <AdminOverlay onClose={() => setModalOpen(false)} className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4">
+          <div className="w-full max-w-xl rounded-lg bg-[#101824] border border-slate-800 overflow-hidden">
+            <div className="px-5 py-4 bg-[#141e2c] border-b border-slate-800 flex items-center justify-between">
               <h3 className="text-sm font-semibold text-white">
                 {editingLine ? `Editar Línea: ${editingLine.username}` : 'Crear Nueva Línea / Dispositivo'}
               </h3>
@@ -974,7 +999,7 @@ export default function UsersDevicesPage({ user, onRefreshUser, onOpenXuiImport 
 
             <form onSubmit={handleSave} className="p-5 space-y-4 text-xs max-h-[82vh] overflow-y-auto">
               {error && (
-                <div className="p-3 rounded-xl bg-rose-500/15 border border-rose-500/30 text-rose-300">
+                <div className="p-3 rounded-lg bg-rose-500/15 border border-rose-500/30 text-rose-300">
                   {error}
                 </div>
               )}
@@ -988,7 +1013,7 @@ export default function UsersDevicesPage({ user, onRefreshUser, onOpenXuiImport 
                     disabled={Boolean(editingLine)}
                     value={form.username}
                     onChange={(e) => setForm({ ...form, username: e.target.value })}
-                    className="w-full px-3 py-2 rounded-xl bg-[#090e1a] border border-slate-700 text-white disabled:opacity-60"
+                    className="w-full px-3 py-2 rounded-lg bg-[#0b121e] border border-slate-700 text-white disabled:opacity-60"
                   />
                 </div>
                 <div>
@@ -998,7 +1023,7 @@ export default function UsersDevicesPage({ user, onRefreshUser, onOpenXuiImport 
                     required
                     value={form.password}
                     onChange={(e) => setForm({ ...form, password: e.target.value })}
-                    className="w-full px-3 py-2 rounded-xl bg-[#090e1a] border border-slate-700 text-white font-mono"
+                    className="w-full px-3 py-2 rounded-lg bg-[#0b121e] border border-slate-700 text-white font-mono"
                   />
                 </div>
               </div>
@@ -1009,7 +1034,7 @@ export default function UsersDevicesPage({ user, onRefreshUser, onOpenXuiImport 
                   <select
                     value={form.device_type}
                     onChange={(e) => setForm({ ...form, device_type: e.target.value })}
-                    className="w-full px-3 py-2 rounded-xl bg-[#090e1a] border border-slate-700 text-white"
+                    className="w-full px-3 py-2 rounded-lg bg-[#0b121e] border border-slate-700 text-white"
                   >
                     <option value="m3u">Línea M3U / Xtream / Smart TV</option>
                     <option value="mag">STB MAG (Stalker / Ministra)</option>
@@ -1020,12 +1045,12 @@ export default function UsersDevicesPage({ user, onRefreshUser, onOpenXuiImport 
                 {form.device_type !== 'm3u' ? (
                   <div>
                     <label className="block text-slate-300 mb-1">Dirección MAC (STB)</label>
-                    <input
+                    <input aria-label="00:1A:79:XX:XX:XX"
                       type="text"
                       value={form.mac_address}
                       onChange={(e) => setForm({ ...form, mac_address: e.target.value })}
                       placeholder="00:1A:79:XX:XX:XX"
-                      className="w-full px-3 py-2 rounded-xl bg-[#090e1a] border border-slate-700 text-cyan-300 font-mono"
+                      className="w-full px-3 py-2 rounded-lg bg-[#0b121e] border border-slate-700 text-cyan-300 font-mono"
                     />
                   </div>
                 ) : (
@@ -1034,7 +1059,7 @@ export default function UsersDevicesPage({ user, onRefreshUser, onOpenXuiImport 
                     <select
                       value={form.status}
                       onChange={(e) => setForm({ ...form, status: e.target.value })}
-                      className="w-full px-3 py-2 rounded-xl bg-[#090e1a] border border-slate-700 text-white"
+                      className="w-full px-3 py-2 rounded-lg bg-[#0b121e] border border-slate-700 text-white"
                     >
                       <option value="active">Activa</option>
                       <option value="banned">Suspendida / Bloqueada</option>
@@ -1051,7 +1076,7 @@ export default function UsersDevicesPage({ user, onRefreshUser, onOpenXuiImport 
                   <select
                     value={form.package_id}
                     onChange={(e) => setForm({ ...form, package_id: e.target.value })}
-                    className="w-full px-3 py-2 rounded-xl bg-[#090e1a] border border-slate-700 text-white"
+                    className="w-full px-3 py-2 rounded-lg bg-[#0b121e] border border-slate-700 text-white"
                   >
                     {!isReseller && <option value="">Fecha manual personalizada</option>}
                     {packages.map((p) => (
@@ -1071,7 +1096,7 @@ export default function UsersDevicesPage({ user, onRefreshUser, onOpenXuiImport 
                       type="date"
                       value={form.exp_date}
                       onChange={(e) => setForm({ ...form, exp_date: e.target.value })}
-                      className="w-full px-3 py-2 rounded-xl bg-[#090e1a] border border-slate-700 text-white"
+                      className="w-full px-3 py-2 rounded-lg bg-[#0b121e] border border-slate-700 text-white"
                     />
                   </div>
                   <div>
@@ -1082,7 +1107,7 @@ export default function UsersDevicesPage({ user, onRefreshUser, onOpenXuiImport 
                       max="50"
                       value={form.max_connections}
                       onChange={(e) => setForm({ ...form, max_connections: Number(e.target.value) })}
-                      className="w-full px-3 py-2 rounded-xl bg-[#090e1a] border border-slate-700 text-white"
+                      className="w-full px-3 py-2 rounded-lg bg-[#0b121e] border border-slate-700 text-white"
                     />
                   </div>
                 </div>
@@ -1094,13 +1119,13 @@ export default function UsersDevicesPage({ user, onRefreshUser, onOpenXuiImport 
                   {bouquets.map((b) => (
                     <label
                       key={b.id}
-                      className="flex items-center gap-2 p-2.5 rounded-xl bg-[#090e1a] border border-slate-800 cursor-pointer"
+                      className="flex items-center gap-2 p-2.5 rounded-lg bg-[#0b121e] border border-slate-800 cursor-pointer"
                     >
                       <input
                         type="checkbox"
                         checked={form.bouquet_ids.includes(b.id)}
                         onChange={() => toggleBouquet(b.id)}
-                        className="rounded accent-indigo-500"
+                        className="rounded accent-emerald-500"
                       />
                       <span className="text-slate-200">{b.name}</span>
                     </label>
@@ -1110,11 +1135,11 @@ export default function UsersDevicesPage({ user, onRefreshUser, onOpenXuiImport 
 
               <div>
                 <label className="block text-slate-300 mb-1">Notas del Cliente</label>
-                <input
+                <input aria-label="Ej. WhatsApp o habitación de hotel"
                   type="text"
                   value={form.notes}
                   onChange={(e) => setForm({ ...form, notes: e.target.value })}
-                  className="w-full px-3 py-2 rounded-xl bg-[#090e1a] border border-slate-700 text-white"
+                  className="w-full px-3 py-2 rounded-lg bg-[#0b121e] border border-slate-700 text-white"
                   placeholder="Ej. WhatsApp o habitación de hotel"
                 />
               </div>
@@ -1123,26 +1148,26 @@ export default function UsersDevicesPage({ user, onRefreshUser, onOpenXuiImport 
                 <button
                   type="button"
                   onClick={() => setModalOpen(false)}
-                  className="px-4 py-2 rounded-xl bg-slate-800 text-slate-300"
+                  className="px-4 py-2 rounded-lg bg-slate-800 text-slate-300"
                 >
                   Cancelar
                 </button>
                 <button
                   type="submit"
-                  className="px-5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-semibold"
+                  className="px-5 py-2 rounded-lg bg-emerald-700 hover:bg-emerald-600 text-white font-semibold"
                 >
                   {editingLine ? 'Guardar Cambios' : 'Crear Línea'}
                 </button>
               </div>
             </form>
           </div>
-        </div>
+        </AdminOverlay>
       )}
 
       {/* Aparatos vinculados (anti-compartición) */}
       {devicesLineId && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-4">
-          <div className="w-full max-w-4xl rounded-2xl bg-[#0e1526] border border-slate-800 overflow-hidden shadow-2xl">
+        <AdminOverlay onClose={() => setDevicesLineId(null)} className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-4">
+          <div className="w-full max-w-4xl rounded-lg bg-[#101824] border border-slate-800 overflow-hidden shadow-2xl">
             {(() => {
               const lineInfo = lines.find((x) => x.id === devicesLineId);
               const meta = devicesState.meta || {};
@@ -1154,7 +1179,7 @@ export default function UsersDevicesPage({ user, onRefreshUser, onOpenXuiImport 
               const maxConns = Number(meta.max_connections) || 1;
               return (
                 <>
-                  <div className="px-5 py-4 bg-[#131c31] border-b border-slate-800 flex items-center justify-between">
+                  <div className="px-5 py-4 bg-[#141e2c] border-b border-slate-800 flex items-center justify-between">
                     <div>
                       <h3 className="text-sm font-bold text-white flex items-center gap-2">
                         <Smartphone className="w-4 h-4 text-cyan-400" /> Aparatos de{' '}
@@ -1198,7 +1223,7 @@ export default function UsersDevicesPage({ user, onRefreshUser, onOpenXuiImport 
                   </div>
 
                   <div className="p-5 space-y-4 max-h-[75vh] overflow-y-auto text-xs">
-                    <div className="flex flex-wrap items-center gap-3 p-3 rounded-xl bg-[#090e1a] border border-slate-800">
+                    <div className="flex flex-wrap items-center gap-3 p-3 rounded-lg bg-[#0b121e] border border-slate-800">
                       <span className="text-slate-300 font-semibold">Cupo de aparatos de esta línea</span>
                       <div className="flex items-center gap-2">
                         <input
@@ -1207,7 +1232,7 @@ export default function UsersDevicesPage({ user, onRefreshUser, onOpenXuiImport 
                           max="20"
                           value={meta.device_limit ?? 0}
                           onChange={(e) => setDeviceLimit(e.target.value)}
-                          className="w-16 px-2 py-1 rounded-lg bg-[#0e1526] border border-slate-800 text-white"
+                          className="w-16 px-2 py-1 rounded-lg bg-[#101824] border border-slate-800 text-white"
                         />
                         <span className="text-[10px] text-slate-500">
                           {Number(meta.device_limit) > 0
@@ -1215,7 +1240,7 @@ export default function UsersDevicesPage({ user, onRefreshUser, onOpenXuiImport 
                             : `0 = usar las conexiones de la línea (${meta.max_connections || 1})`}
                         </span>
                       </div>
-                      <button
+                      <button aria-label="Junta los aparatos duplicados del mismo equipo (API + reproductor + segmentos) para que no gasten varios cupos"
                         onClick={dedupeDevices}
                         className="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 font-semibold border border-slate-700"
                         title="Junta los aparatos duplicados del mismo equipo (API + reproductor + segmentos) para que no gasten varios cupos"
@@ -1224,7 +1249,13 @@ export default function UsersDevicesPage({ user, onRefreshUser, onOpenXuiImport 
                       </button>
                       <div className="ml-auto flex items-center gap-2">
                         {['off', 'monitor', 'enforce'].map((m) => (
-                          <button
+                          <button aria-label={
+                              m === 'off'
+                                ? 'No se registra ni se corta a nadie'
+                                : m === 'monitor'
+                                  ? 'Se registra y se avisa, pero no se corta'
+                                  : 'Se corta al aparato que pase del cupo'
+                            }
                             key={m}
                             onClick={() => changeRegistryMode(m)}
                             disabled={savingMode || mode === m}
@@ -1253,7 +1284,7 @@ export default function UsersDevicesPage({ user, onRefreshUser, onOpenXuiImport 
                     </p>
 
                     {meta.device_lock && (
-                      <div className="flex flex-wrap items-center gap-3 p-3 rounded-xl bg-amber-500/5 border border-amber-500/30">
+                      <div className="flex flex-wrap items-center gap-3 p-3 rounded-lg bg-amber-500/5 border border-amber-500/30">
                         <span className="text-amber-200 font-semibold">
                           Esta línea exige el token de la app propia (bloqueo antiguo)
                         </span>
@@ -1276,19 +1307,19 @@ export default function UsersDevicesPage({ user, onRefreshUser, onOpenXuiImport 
                       </div>
                     )}
 
-                    <div className="flex flex-wrap items-center gap-2 p-3 rounded-xl bg-[#090e1a] border border-slate-800">
+                    <div className="flex flex-wrap items-center gap-2 p-3 rounded-lg bg-[#0b121e] border border-slate-800">
                       <span className="text-slate-300 font-semibold">Alta manual</span>
-                      <input
+                      <input aria-label="AA:BB:CC:DD:EE:FF"
                         value={newDeviceMac}
                         onChange={(e) => setNewDeviceMac(e.target.value)}
                         placeholder="AA:BB:CC:DD:EE:FF"
-                        className="w-48 px-2 py-1 rounded-lg bg-[#0e1526] border border-slate-800 text-white font-mono"
+                        className="w-48 px-2 py-1 rounded-lg bg-[#101824] border border-slate-800 text-white font-mono"
                       />
-                      <input
+                      <input aria-label="Nombre (TV salón)"
                         value={newDeviceName}
                         onChange={(e) => setNewDeviceName(e.target.value)}
                         placeholder="Nombre (TV salón)"
-                        className="w-40 px-2 py-1 rounded-lg bg-[#0e1526] border border-slate-800 text-white"
+                        className="w-40 px-2 py-1 rounded-lg bg-[#101824] border border-slate-800 text-white"
                       />
                       <button
                         onClick={addDevice}
@@ -1301,7 +1332,7 @@ export default function UsersDevicesPage({ user, onRefreshUser, onOpenXuiImport 
                     {devicesState.loading ? (
                       <div className="p-6 text-center text-slate-400">Cargando aparatos…</div>
                     ) : devicesState.list.length === 0 ? (
-                      <div className="p-8 text-center text-slate-400 bg-[#090e1a] rounded-xl border border-slate-800">
+                      <div className="p-8 text-center text-slate-400 bg-[#0b121e] rounded-lg border border-slate-800">
                         Esta línea todavía no tiene aparatos apuntados. En cuanto el cliente abra la
                         lista M3U o su app Xtream, el aparato se registra solo (MAC, tipo, marca,
                         modelo, sistema y reproductor).
@@ -1311,7 +1342,7 @@ export default function UsersDevicesPage({ user, onRefreshUser, onOpenXuiImport 
                         {devicesState.list.map((d) => (
                           <div
                             key={d.device_id}
-                            className={`p-3 rounded-xl border ${
+                            className={`p-3 rounded-lg border ${
                               d.blocked
                                 ? 'bg-[#090e1a] border-rose-500/40 opacity-80'
                                 : d.status === 'active'
@@ -1324,7 +1355,7 @@ export default function UsersDevicesPage({ user, onRefreshUser, onOpenXuiImport 
                                 {d.mac || d.device_id}
                               </span>
                               {d.auto_registered && (
-                                <span className="px-1.5 py-0.5 rounded bg-indigo-500/15 text-indigo-300 border border-indigo-500/30 text-[10px]">
+                                <span className="px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 text-[10px]">
                                   AUTO
                                 </span>
                               )}
@@ -1389,7 +1420,7 @@ export default function UsersDevicesPage({ user, onRefreshUser, onOpenXuiImport 
                               {d.blocked || d.status !== 'active' ? (
                                 <button
                                   onClick={() => allowDevice(d.device_id)}
-                                  className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-emerald-500/15 hover:bg-emerald-500/30 text-emerald-300 font-semibold"
+                                  className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-emerald-500/15 hover:bg-emerald-600/30 text-emerald-300 font-semibold"
                                 >
                                   <Check className="w-3.5 h-3.5" /> Permitir
                                 </button>
@@ -1401,7 +1432,7 @@ export default function UsersDevicesPage({ user, onRefreshUser, onOpenXuiImport 
                                   <ShieldAlert className="w-3.5 h-3.5" /> Bloquear
                                 </button>
                               )}
-                              <button
+                              <button aria-label="Borra la fila: el aparato se vuelve a registrar solo al conectar"
                                 onClick={() => removeDevice(d.device_id)}
                                 className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 font-semibold"
                                 title="Borra la fila: el aparato se vuelve a registrar solo al conectar"
@@ -1440,13 +1471,13 @@ export default function UsersDevicesPage({ user, onRefreshUser, onOpenXuiImport 
               );
             })()}
           </div>
-        </div>
+        </AdminOverlay>
       )}
 
       {/* M3U / XMLTV / Xtream API Modal */}
       {linksLine && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-4">
-          <div className="w-full max-w-2xl rounded-2xl bg-[#0e1526] border border-slate-800 p-5 space-y-4">
+        <AdminOverlay onClose={() => setLinksLine(null)} className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-4">
+          <div className="w-full max-w-2xl rounded-lg bg-[#101824] border border-slate-800 p-5 space-y-4">
             <div className="flex items-center justify-between border-b border-slate-800 pb-3">
               <div>
                 <h3 className="text-sm font-bold text-white">
@@ -1489,11 +1520,11 @@ export default function UsersDevicesPage({ user, onRefreshUser, onOpenXuiImport 
                   <input
                     readOnly
                     value={item.url}
-                    className="flex-1 px-3 py-2 rounded-xl bg-[#090e1a] border border-slate-800 font-mono text-indigo-300 text-[11px]"
+                    className="flex-1 px-3 py-2 rounded-lg bg-[#0b121e] border border-slate-800 font-mono text-emerald-300 text-[11px]"
                   />
                   <button
                     onClick={() => copyText(item.key, item.url)}
-                    className="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 inline-flex items-center gap-1"
+                    className="px-3 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 inline-flex items-center gap-1"
                   >
                     {copiedKey === item.key ? <Check className="w-3.5 h-3.5 text-emerald-400" /> : <Copy className="w-3.5 h-3.5" />}
                   </button>
@@ -1501,7 +1532,7 @@ export default function UsersDevicesPage({ user, onRefreshUser, onOpenXuiImport 
                     href={item.url}
                     target="_blank"
                     rel="noreferrer"
-                    className="px-3 py-2 rounded-xl bg-indigo-600/25 hover:bg-indigo-600 text-indigo-200 hover:text-white"
+                    className="px-3 py-2 rounded-lg bg-emerald-600/25 hover:bg-emerald-700 text-emerald-200 hover:text-white"
                     title="Abrir en nueva pestaña"
                   >
                     <ExternalLink className="w-3.5 h-3.5" />
@@ -1510,7 +1541,7 @@ export default function UsersDevicesPage({ user, onRefreshUser, onOpenXuiImport 
               </div>
             ))}
 
-            <div className="p-3 rounded-xl bg-[#090e1a] border border-slate-800 text-xs font-mono text-slate-300">
+            <div className="p-3 rounded-lg bg-[#0b121e] border border-slate-800 text-xs font-mono text-slate-300">
               <div className="text-slate-400 font-sans mb-1 flex items-center gap-1.5">
                 <Cpu className="w-3.5 h-3.5 text-cyan-400" /> Datos Xtream Codes Login:
               </div>
@@ -1519,7 +1550,7 @@ export default function UsersDevicesPage({ user, onRefreshUser, onOpenXuiImport 
               <span className="text-white">{linksLine.password}</span>
             </div>
           </div>
-        </div>
+        </AdminOverlay>
       )}
     </div>
   );
