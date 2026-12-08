@@ -13,6 +13,8 @@ name: Release
 
 on:
   push:
+    branches:
+      - 'arena/dfbc0db6-tvlister24-7'
     tags:
       - 'v*'
   workflow_dispatch:
@@ -40,6 +42,9 @@ jobs:
         run: |
           if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
             TAG="$INPUT_TAG"
+          elif [ "$GITHUB_REF_TYPE" = branch ]; then
+            TAG="v$(node -p "require('./package.json').version")"
+            [[ "$TAG" == *-* ]] || { echo "Las ramas sólo publican pre-releases"; exit 1; }
           else
             TAG="${GITHUB_REF_NAME}"
           fi
