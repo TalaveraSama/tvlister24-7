@@ -353,6 +353,19 @@ else
   chmod 600 "$SECRET_FILE"
 fi
 
+RUST_SERVICE_ENV=""
+if [ "${TVLISTER_INSTALL_RUST:-0}" = "1" ]; then
+  RUST_BIN="$APP_DIR/native/tvlister-udp-pacer-linux-x64"
+  [ -x "$RUST_BIN" ] || { echo "[ERROR] Falta el worker Rust del release."; exit 1; }
+  # Validar que el loader puede ejecutarlo: sin argumentos devuelve uso/código 1.
+  RUST_CHECK=0
+  "$RUST_BIN" >/dev/null 2>&1 || RUST_CHECK=$?
+  [ "$RUST_CHECK" = 1 ] || { echo "[ERROR] Worker Rust incompatible con este sistema."; exit 1; }
+  RUST_SERVICE_ENV="Environment=TVLISTER_CATV_PACER=on
+Environment=TVLISTER_CATV_PACER_ENGINE=rust
+Environment=TVLISTER_RUST_PACER_BIN=$RUST_BIN"
+fi
+
 cat >"$SERVICE_FILE" <<EOF
 [Unit]
 Description=TVLister 24/7 IPTV/OTT/VOD Streaming Panel
@@ -370,6 +383,7 @@ Environment=PORT=${FINAL_PORT}
 Environment=PANEL_SECRET=${PANEL_SECRET}
 Environment=PATH=${RUNTIME_BIN}:${NODE_DIR}/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
 Environment=FFMPEG_PATH=${RUNTIME_BIN}/ffmpeg
+${RUST_SERVICE_ENV}
 ExecStart=${NODE_DIR}/bin/node --no-warnings server/index.js
 Restart=always
 RestartSec=3

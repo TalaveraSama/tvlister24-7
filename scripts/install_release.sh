@@ -20,6 +20,7 @@
 #                    automático y, si hay 8095 libre, ese). El 443 lo abre el panel
 #                    con el certificado: tvlister-admin tls <cert> <clave>
 #   --dir <ruta>     Carpeta de instalación (por defecto /opt/tvlister24-7)
+#   --rust           Activar worker Rust experimental (Linux x86_64, bitrate fijo)
 #   --no-verify      No verificar el SHA256 del paquete (no recomendado)
 #   --help           Esta ayuda
 #
@@ -50,6 +51,7 @@ while [ $# -gt 0 ]; do
     --tag|--version) TAG="${2:-}"; shift 2 ;;
     --port)          PORT_ARG="${2:-}"; shift 2 ;;
     --dir|--path)    APP_DIR="${2:-}"; shift 2 ;;
+    --rust)          export TVLISTER_INSTALL_RUST=1; shift ;;
     --no-verify)     VERIFY=0; shift ;;
     -h|--help)
       cat <<'USAGE'
@@ -64,6 +66,7 @@ Opciones:
   --tag <vX.Y.Z>   Instala una versión exacta (por defecto: la última publicada)
   --port <n>       Puerto del panel (por defecto: 80 si está libre; si no, automático)
   --dir <ruta>     Carpeta de instalación (por defecto /opt/tvlister24-7)
+  --rust           Activar worker Rust experimental (Linux x86_64, bitrate fijo)
   --no-verify      No verificar el SHA256 del paquete (no recomendado)
   --help           Esta ayuda
 USAGE
@@ -72,6 +75,11 @@ USAGE
     *) fail "Opción desconocida: $1 (usa --help)" ;;
   esac
 done
+
+if [ "${TVLISTER_INSTALL_RUST:-0}" = "1" ]; then
+  [ "$(uname -s)" = Linux ] && [ "$(uname -m)" = x86_64 ] || fail "Esta prueba Rust requiere Linux x86_64."
+  command -v systemctl >/dev/null || fail "Se requiere systemd (en WSL2 hay que habilitarlo)."
+fi
 
 if [ "$(id -u)" -ne 0 ]; then
   fail "Ejecuta como root: curl -fsSL <install.sh> | sudo bash"
@@ -163,6 +171,10 @@ SRC_DIR=$(find "$TMP_DIR" -maxdepth 2 -name package.json -not -path '*/node_modu
 if [ "${SRC_TARBALL:-0}" = "1" ]; then
   printf '%s\n' "$TAG" > "${SRC_DIR}/VERSION"
   printf '%s\n' "tag-${TAG}" > "${SRC_DIR}/COMMIT"
+fi
+
+if [ "${TVLISTER_INSTALL_RUST:-0}" = "1" ]; then
+  [ -x "${SRC_DIR}/native/tvlister-udp-pacer-linux-x64" ] || fail "El paquete no incluye el worker Rust; no se instalará una prueba incompleta."
 fi
 
 export TVLISTER_SOURCE_DIR="$SRC_DIR"

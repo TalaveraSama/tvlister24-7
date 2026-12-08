@@ -18,7 +18,7 @@ on:
   workflow_dispatch:
     inputs:
       tag:
-        description: 'Tag a publicar (ej. v2.3.1). Debe existir en el repo.'
+        description: 'Tag a publicar (ej. v2.3.1). Se crea desde el commit seleccionado.'
         required: true
 
 permissions:
@@ -26,7 +26,7 @@ permissions:
 
 jobs:
   release:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-22.04
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -35,12 +35,15 @@ jobs:
 
       - name: Resolver versión
         id: version
+        env:
+          INPUT_TAG: ${{ inputs.tag }}
         run: |
           if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
-            TAG="${{ inputs.tag }}"
+            TAG="$INPUT_TAG"
           else
             TAG="${GITHUB_REF_NAME}"
           fi
+          [[ "$TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+(-[a-zA-Z0-9.]+)?$ ]] || exit 1
           echo "tag=$TAG" >> "$GITHUB_OUTPUT"
           echo "Publicando $TAG"
 
@@ -54,17 +57,31 @@ jobs:
           npm install --include=dev --no-audit --no-fund
           npm run build
 
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: clippy
+
+      - name: Verificar y compilar worker Rust
+        run: |
+          cargo clippy --manifest-path rust/udp-pacer/Cargo.toml --locked --all-targets -- -D warnings
+          npm run test:rust
+
       - name: Empaquetar release
+        env:
+          TVLISTER_RELEASE_RUST_BIN: rust/udp-pacer/target/release/tvlister-udp-pacer
         run: bash scripts/build_release.sh "${{ steps.version.outputs.tag }}"
 
       - name: Publicar en GitHub Releases
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          RELEASE_TAG: ${{ steps.version.outputs.tag }}
         run: |
-          TAG="${{ steps.version.outputs.tag }}"
+          TAG="$RELEASE_TAG"
           NAME="tvlister24-7-${TAG}"
           NOTES="docs/RELEASE_NOTES_${TAG}.md"
           TITLE="TVLister 24/7 ${TAG}"
+          FLAGS=(--latest)
+          if [[ "$TAG" == *-* ]]; then FLAGS=(--prerelease --latest=false); fi
           if gh release view "$TAG" >/dev/null 2>&1; then
             # El release ya existe (p. ej. creado a mano): sólo se refrescan los artefactos
             gh release upload "$TAG" \
@@ -76,10 +93,10 @@ jobs:
             if [ -f "$NOTES" ]; then
               gh release create "$TAG" \
                 "release/${NAME}.tar.gz" "release/install.sh" "release/uninstall.sh" "release/SHA256SUMS" \
-                --title "$TITLE" --notes-file "$NOTES" --latest
+                --title "$TITLE" --notes-file "$NOTES" --target "$GITHUB_SHA" "${FLAGS[@]}"
             else
               gh release create "$TAG" \
                 "release/${NAME}.tar.gz" "release/install.sh" "release/uninstall.sh" "release/SHA256SUMS" \
-                --title "$TITLE" --generate-notes --latest
+                --title "$TITLE" --generate-notes --target "$GITHUB_SHA" "${FLAGS[@]}"
             fi
           fi

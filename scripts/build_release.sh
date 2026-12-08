@@ -45,6 +45,14 @@ while IFS= read -r f; do
   cp -p "$f" "${OUT}/${NAME}/$f"
 done < "$FILES"
 
+# Worker nativo opcional, construido y probado por CI (Linux x86_64).
+if [ -n "${TVLISTER_RELEASE_RUST_BIN:-}" ]; then
+  [ -x "$TVLISTER_RELEASE_RUST_BIN" ] || { echo "Worker Rust ausente/no ejecutable" >&2; exit 1; }
+  mkdir -p "${OUT}/${NAME}/native"
+  cp "$TVLISTER_RELEASE_RUST_BIN" "${OUT}/${NAME}/native/tvlister-udp-pacer-linux-x64"
+  chmod 755 "${OUT}/${NAME}/native/tvlister-udp-pacer-linux-x64"
+fi
+
 # Metadatos del release dentro del paquete
 printf '%s\n' "$TAG" > "${OUT}/${NAME}/VERSION"
 git rev-parse --short HEAD > "${OUT}/${NAME}/COMMIT" 2>/dev/null || true

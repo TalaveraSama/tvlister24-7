@@ -32,6 +32,7 @@
  * ============================================================================
  */
 import dgram from 'node:dgram';
+import { RustCatvPacer, canUseRustPacer } from './rustCatvPacer.js';
 
 const TS_PACKET = 188;
 const NULL_PID = 0x1fff;
@@ -543,7 +544,7 @@ export function createCatvPacer({ slotRow = {}, transport = {}, bindIp = '', onS
   if (!pacerEnabled()) return null;
   const targetKbps = Math.max(0, Number(slotRow.muxrate_kbps) || 0);
   const queueMs = Number(process.env.TVLISTER_CATV_PACER_QUEUE_MS) || 4000;
-  const pacer = new CatvUdpPacer({
+  const options = {
     host: slotRow.udp_host,
     port: slotRow.udp_port,
     bindIp,
@@ -556,7 +557,8 @@ export function createCatvPacer({ slotRow = {}, transport = {}, bindIp = '', onS
     maxQueueMs: queueMs,
     send: onSend || null,
     autoStart: false
-  });
+  };
+  const pacer = canUseRustPacer(options) ? new RustCatvPacer(options) : new CatvUdpPacer(options);
   // Firma de la configuración: si el destino, el tamaño de datagrama, RTP o el
   // muxrate cambian, el motor recrea el pacer en vez de seguir con el viejo.
   pacer.key = `${slotRow.udp_host}:${slotRow.udp_port}:${transport.pktSize || 1316}:${transport.rtp ? 1 : 0}:${targetKbps}`;

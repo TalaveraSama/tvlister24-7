@@ -1,0 +1,21 @@
+name: Rust UDP worker
+on:
+  push:
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: rustfmt, clippy
+      - run: cargo clippy --manifest-path rust/udp-pacer/Cargo.toml --locked --all-targets -- -D warnings
+      - run: cargo test --manifest-path rust/udp-pacer/Cargo.toml --locked
+      - run: cargo build --manifest-path rust/udp-pacer/Cargo.toml --locked --release
+      - run: node --test tests/rust-pacer.test.mjs tests/rust-pacer-udp.test.mjs

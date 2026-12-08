@@ -18,3 +18,7 @@ release/
 # Restos de Python al ejecutar las herramientas
 __pycache__/
 *.pyc
+
+# Rust build artifacts
+/target/
+/rust/*/target/

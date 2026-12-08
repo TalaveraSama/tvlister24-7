@@ -1,3 +1,8 @@
+> **Migración a Rust (experimental y opcional):** se añade un worker nativo para
+> salida CATV UDP de bitrate fijo. El panel y el resto del backend siguen en
+> JavaScript. Compilación, activación, límites y plan en
+> [docs/MIGRACION_RUST.md](docs/MIGRACION_RUST.md).
+
 # Panel TVLister 24/7 — Servidor IPTV / OTT / VOD (v2.3 Producción Total)
 
 Plataforma auto-hospedada para la gestión profesional de **Canales en Vivo**, **Canales Lineales 24/7 (Playout Continuo)**, **Películas y Series VOD**, **Importación Nativa desde Base de Datos XUI.one**, **Blindaje Stream Shield Proxy (TS + HLS)**, **Líneas M3U / Xtream API / MAG Stalker / Enigma2**, **Módulo de Resellers con Créditos**, **Salida UDP/CATV para moduladores WK2500 (modelos de 32, 64 y 125 canales)** y **Portal Cliente WebTV HTML5**.
