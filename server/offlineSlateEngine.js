@@ -1,3 +1,4 @@
+import { createTsResponseWriter } from './tsDelivery.js';
 import crypto from 'node:crypto';
 import { execFileSync } from 'node:child_process';
 import fs from 'node:fs';
@@ -275,12 +276,10 @@ export function pipeSlateContinuousMpegTs(req, res, workerKey) {
     manifestPath: path.join(dir, 'index.m3u8'),
     intervalMs: 250,
     burstSegments: 2,
-    onChunk: (chunk) => {
-      if (!res.writableEnded) res.write(chunk);
-    }
+    onChunk: createTsResponseWriter(res)
   });
 
-  req.once('close', () => {
+  res.once('close', () => {
     clearInterval(touch);
     tailer.stop();
   });

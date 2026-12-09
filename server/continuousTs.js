@@ -4,9 +4,10 @@ import { spawn } from 'node:child_process';
 export function pipeContinuousTs(req, res, { bin, url, userAgent = 'TVLister', spawnProcess = spawn }) {
   if (res.destroyed || req.aborted) return null;
   const args = ['-nostdin', '-hide_banner', '-loglevel', 'error',
-    '-rw_timeout', '10000000', '-user_agent', userAgent, '-i', url,
+    '-fflags', '+genpts+discardcorrupt', '-rw_timeout', '10000000', '-user_agent', userAgent, '-i', url,
     '-map', '0:v:0?', '-map', '0:a:0?', '-c', 'copy',
-    '-f', 'mpegts', '-mpegts_flags', '+resend_headers', 'pipe:1'];
+    '-f', 'mpegts', '-mpegts_flags', '+resend_headers',
+    '-muxdelay', '0', '-muxpreload', '0', '-flush_packets', '1', 'pipe:1'];
   let child;
   try { child = spawnProcess(bin, args, { stdio: ['ignore', 'pipe', 'ignore'] }); }
   catch { res.status(502).end('No se pudo iniciar la entrega TS'); return null; }

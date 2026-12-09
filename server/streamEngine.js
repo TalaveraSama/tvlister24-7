@@ -1598,6 +1598,7 @@ export function createHlsSegmentTailer({
   let timer = null;
   let lastSentSeq = -1;
   let sentCount = 0;
+  let activeRead = null;
 
   const scanManifest = () => {
     let st;
@@ -1638,6 +1639,9 @@ export function createHlsSegmentTailer({
       // Si FFmpeg se reinició, EXT-X-MEDIA-SEQUENCE retrocede: sin este reenganche el
       // tailer creía que ya había enviado todo y el canal quedaba congelado para siempre.
       if (mediaSeq + names.length - 1 < lastSentSeq) {
+        // Old queued filenames may have been reused by a restarted worker.
+        // Never replay that queue into the new timeline.
+        queue.length = 0;
         lastSentSeq = mediaSeq - 1;
       }
       firstIdx = Math.max(0, lastSentSeq + 1 - mediaSeq);
@@ -1680,6 +1684,8 @@ export function createHlsSegmentTailer({
 
     const filePath = path.join(dir, name);
     const rs = fs.createReadStream(filePath, { highWaterMark: 64 * 1024 });
+    activeRead = rs;
+    let finished = false;
     let started = false;
     rs.on('open', () => {
       // 'open' no cambia el modo del stream (a diferencia de 'readable', que lo pausa)
@@ -1689,6 +1695,7 @@ export function createHlsSegmentTailer({
       }
     });
     rs.on('data', (chunk) => {
+      if (stopped) return;
       if (!started) {
         started = true;
         notifyStart();
@@ -1699,44 +1706,21 @@ export function createHlsSegmentTailer({
         // subscriber closed
       }
     });
-    // Si una lectura no termina (archivo reemplazado/truncado a media lectura),
-    // el tailer quedaría bloqueado para siempre y el canal se congelaría.
-    const readTimeout = setTimeout(() => {
-      if (!stopped && reading) {
-        try {
-          rs.destroy();
-        } catch {
-          // ignore
-        }
-        reading = false;
-        if (started) notifyEnd();
-        setImmediate(pump);
-      }
-    }, 20_000);
-    readTimeout.unref?.();
-    const finishRead = () => {
+    // A read ends once, even when Node emits end followed by close.
+    const complete = () => {
+      if (finished) return;
+      finished = true;
       clearTimeout(readTimeout);
-    };
-
-    rs.on('error', () => {
-      // Segmento ya borrado por delete_segments o escritura en curso: se salta sin cortar el flujo
-      finishRead();
+      if (activeRead === rs) activeRead = null;
       reading = false;
       if (started) notifyEnd();
-    });
-    rs.on('close', () => {
-      finishRead();
-      if (reading) {
-        reading = false;
-        if (started) notifyEnd();
-      }
-    });
-    rs.on('end', () => {
-      finishRead();
-      reading = false;
       if (!stopped && queue.length > 0) setImmediate(pump);
-      notifyEnd();
-    });
+    };
+    const readTimeout = setTimeout(() => rs.destroy(), 20_000);
+    readTimeout.unref?.();
+    rs.once('error', complete);
+    rs.once('close', complete);
+    rs.once('end', complete);
   };
 
   timer = setInterval(pump, intervalMs);
@@ -1748,6 +1732,8 @@ export function createHlsSegmentTailer({
       stopped = true;
       clearInterval(timer);
       queue.length = 0;
+      activeRead?.destroy();
+      activeRead = null;
     },
     get sentSegments() {
       return sentCount;
@@ -2064,6 +2050,9 @@ function subscribeTailer(state, onChunk, _tailer) {
 
   const detach = () => {
     state.tsSubscribers.delete(onChunk);
+    state.pendingTsSubscribers.delete(onChunk);
+    clearTimeout(onChunk.__promoteTimer);
+    delete onChunk.__promoteTimer;
     // Apaga el tailer tras 6 s sin suscriptores (ahorra lectura de segmentos y CPU)
     if (state.tsSubscribers.size === 0 && state.pendingTsSubscribers.size === 0 && !state.usesStdoutPipe && !state.stoppedManually) {
       state.tailerIdleTimer = setTimeout(() => {

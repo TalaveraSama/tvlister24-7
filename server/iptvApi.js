@@ -1,3 +1,4 @@
+import { createTsResponseWriter } from './tsDelivery.js';
 import { pipeContinuousTs } from './continuousTs.js';
 import { waitForPlaybackSlot } from './sessionAdmission.js';
 import { playbackSessionId, tagHlsManifest } from './playbackSession.js';
@@ -1730,9 +1731,7 @@ async function serveLiveForLine(req, res, { line, username, password, streamSpec
     res.setHeader('Cache-Control', 'no-store');
     res.setHeader('X-Accel-Buffering', 'no');
     res.setHeader('X-TVLister-Engine', 'ProLiant-Continuous-MPEGTS-247');
-    const unsub = subscribeWorkerMpegTsAuto(workerKey, (tsChunk) => {
-      if (!res.writableEnded) res.write(tsChunk);
-    });
+    const unsub = subscribeWorkerMpegTsAuto(workerKey, createTsResponseWriter(res));
     if (unsub) {
       attachLiveConnectionSocket(conn.connId, req, res, unsub);
       res.once('close', unsub);
@@ -1753,9 +1752,7 @@ async function serveLiveForLine(req, res, { line, username, password, streamSpec
       res.setHeader('Cache-Control', 'no-store');
       res.setHeader('X-Accel-Buffering', 'no');
       res.setHeader('X-TVLister-Engine', 'RAMDisk-HLS-to-Continuous-MPEGTS');
-      const tsUnsub = subscribeWorkerMpegTsAuto(workerKey, (tsChunk) => {
-        if (!res.writableEnded) res.write(tsChunk);
-      });
+      const tsUnsub = subscribeWorkerMpegTsAuto(workerKey, createTsResponseWriter(res));
       if (tsUnsub) {
         attachLiveConnectionSocket(conn.connId, req, res, tsUnsub);
         res.once('close', tsUnsub);

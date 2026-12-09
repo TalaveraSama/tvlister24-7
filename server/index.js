@@ -1,3 +1,4 @@
+import { startMonitoring, createMonitorRouter } from './monitoring.js';
 import { validLineOutput } from './lineOutput.js';
 import http from 'node:http';
 import path from 'node:path';
@@ -295,6 +296,10 @@ try {
 
 const app = express();
 app.set('trust proxy', true);
+
+// Opt-in local monitoring; never mounts public playback routes.
+const monitor = startMonitoring(db, DB_PATH, process.env.TVLISTER_MONITOR_ENABLED === '1');
+app.use('/api/monitor', requireAuth, requireAdmin, createMonitorRouter(db, monitor.enabled));
 
 // Cuánto está sirviendo el propio maestro: lo usa el balanceador para decidir
 // entre atender él mismo o mandar a un nodo (y para no mandar a un nodo lleno).
