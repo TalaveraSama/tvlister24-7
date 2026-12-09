@@ -1,3 +1,4 @@
+import { pipeContinuousTs } from './continuousTs.js';
 import { waitForPlaybackSlot } from './sessionAdmission.js';
 import { playbackSessionId, tagHlsManifest } from './playbackSession.js';
 import { resolveLineOutput } from './lineOutput.js';
@@ -53,6 +54,7 @@ import {
   getWorkerPid,
   getFfmpegEngineConfig,
   isFfmpegAvailable,
+  getFfmpegBin,
   isStreamAudioLeveled,
   HLS_ROOT,
   DISK_HLS_ROOT,
@@ -1572,9 +1574,12 @@ iptvRouter.get('/hls_proxy/:username/:password/:streamId', async (req, res) => {
 async function admitLiveConnection(req, res, line, targetType, targetId, targetName, protocol, serverId = 1) {
   const attempt = () => recordConnection(req, line, targetType, targetId, targetName, protocol, serverId);
   if (protocol !== 'MPEG-TS') return attempt();
-  return waitForPlaybackSlot(attempt, {
+  const result = await waitForPlaybackSlot(attempt, {
     cancelled: () => res.destroyed || req.aborted
   });
+  // Reserve and release even during upstream startup/errors, not only after its first byte.
+  if (result.allowed) attachLiveConnectionSocket(result.connId, req, res);
+  return result;
 }
 
 async function serveLiveForLine(req, res, { line, username, password, streamSpec }) {
@@ -1629,6 +1634,10 @@ async function serveLiveForLine(req, res, { line, username, password, streamSpec
     const workerKey = `ch247_${ch.id}`;
     const localManifest = getLocalHlsManifestPath(workerKey);
     if (localManifest) {
+      if (protocol === 'MPEG-TS') {
+        attachLiveConnectionSocket(conn.connId, req, res);
+        return pipeSlateContinuousMpegTs(req, res, workerKey);
+      }
       return serveLocalHlsManifest(req, res, localManifest, { username, password, workerKey });
     }
 
@@ -1771,6 +1780,7 @@ async function serveLiveForLine(req, res, { line, username, password, streamSpec
   );
 
   if (
+    protocol === 'MPEG-TS' ||
     isLoopbackUpstream ||
     proxySetting?.value === 'true' ||
     stream.source_url.startsWith('m4f') ||
@@ -1783,6 +1793,12 @@ async function serveLiveForLine(req, res, { line, username, password, streamSpec
       const isLikelyHls = cleanPath.endsWith('.m3u8');
       const isLikelyMnf = cleanPath.endsWith('.mnf') || /^mnfs?:\/\//i.test(stream.source_url);
 
+      if (isLikelyHls && protocol === 'MPEG-TS') {
+        if (!isFfmpegAvailable()) return res.status(503).send('FFmpeg necesario para convertir HLS a TS continuo');
+        return pipeContinuousTs(req, res, {
+          bin: getFfmpegBin(), url: upstreamUrl, userAgent: stream.user_agent || 'TVLister'
+        });
+      }
       if (isLikelyHls) {
         const ac = new AbortController();
         const timer = setTimeout(() => ac.abort(), 8000);
@@ -1821,8 +1837,13 @@ async function serveLiveForLine(req, res, { line, username, password, streamSpec
             signal: ac.signal
           });
           if (upRes.ok && upRes.body) {
-            attachLiveConnectionSocket(conn.connId, req, res, () => ac.abort());
             const upstreamType = (upRes.headers.get('content-type') || '').toLowerCase();
+            if (protocol === 'MPEG-TS' && (upstreamType.includes('mpegurl') || upstreamType.includes('m3u8'))) {
+              await upRes.body.cancel();
+              if (!isFfmpegAvailable()) return res.status(503).send('FFmpeg necesario para convertir HLS a TS continuo');
+              return pipeContinuousTs(req, res, { bin: getFfmpegBin(), url: upstreamUrl, userAgent: stream.user_agent || 'TVLister' });
+            }
+            attachLiveConnectionSocket(conn.connId, req, res, () => ac.abort());
 
             // If upstream is TVLister Media NanoFrame (MNF v1), remux on-the-fly to standard 188-byte MPEG-TS for legacy players!
             if (isLikelyMnf || upstreamType.includes('-mnf')) {
