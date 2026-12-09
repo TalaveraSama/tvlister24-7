@@ -45,7 +45,7 @@ export default function ServersSecurityPage() {
   const [settingsForm, setSettingsForm] = useState({
     panel_name: '',
     server_timezone: 'UTC',
-    default_output_format: 'hls',
+    default_output_format: 'ts',
     anti_restreaming: 'true',
     proxy_direct_ts: 'false',
     flood_limit_per_min: '240',
@@ -129,7 +129,7 @@ export default function ServersSecurityPage() {
     setSettingsForm({
       panel_name: data.settings?.panel_name || 'TVLister 24/7 Panel',
       server_timezone: data.settings?.server_timezone || 'UTC',
-      default_output_format: data.settings?.default_output_format || 'hls',
+      default_output_format: data.settings?.default_output_format || 'ts',
       anti_restreaming: data.settings?.anti_restreaming || 'true',
       proxy_direct_ts: data.settings?.proxy_direct_ts || 'false',
       flood_limit_per_min: data.settings?.flood_limit_per_min || '240',
@@ -672,8 +672,8 @@ export default function ServersSecurityPage() {
                       onChange={(e) => setSettingsForm({ ...settingsForm, default_output_format: e.target.value })}
                       className="w-full px-3 py-2 rounded-lg bg-[#0b121e] border border-slate-700 text-white"
                     >
-                      <option value="hls">HLS (.m3u8)</option>
-                      <option value="ts">MPEG-TS (.ts)</option>
+                      <option value="ts">MPEG-TS (.ts) — recomendado</option>
+                      <option value="hls">HLS (.m3u8) — secundario / pruebas</option>
                     </select>
                   </div>
                   <div>

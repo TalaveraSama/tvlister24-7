@@ -1,7 +1,7 @@
 import { pipeContinuousTs } from './continuousTs.js';
 import { waitForPlaybackSlot } from './sessionAdmission.js';
 import { playbackSessionId, tagHlsManifest } from './playbackSession.js';
-import { resolveLineOutput } from './lineOutput.js';
+import { resolveLineOutput, advertisedLineOutputs } from './lineOutput.js';
 import express from 'express';
 import crypto from 'node:crypto';
 import zlib from 'node:zlib';
@@ -717,7 +717,7 @@ iptvRouter.get('/get.php', (req, res) => {
     linesOut.push(
       `#EXTINF:-1 tvg-chno="${chNo++}" tvg-id="${ch.epg_channel_id || `ch247-${ch.id}`}" tvg-name="${ch.name}" tvg-logo="${ch.logo_url || ''}" group-title="${ch.category_name}",[24/7] ${ch.name}`
     );
-    linesOut.push(`${baseUrl}/live/${encodeURIComponent(username)}/${encodeURIComponent(password)}/${virtualId}.m3u8`);
+    linesOut.push(`${baseUrl}/live/${encodeURIComponent(username)}/${encodeURIComponent(password)}/${virtualId}.${ext === 'mnf' ? 'm3u8' : ext}`);
   }
 
   for (const v of vodItems) {
@@ -900,7 +900,7 @@ const handlePlayerApi = (req, res) => {
         active_cons: String(activeConns),
         created_at: String(Math.floor(new Date(line.created_at).getTime() / 1000 || Date.now() / 1000)),
         max_connections: String(line.max_connections),
-        allowed_output_formats: ['m3u8', 'ts', 'mnf']
+        allowed_output_formats: advertisedLineOutputs(line.preferred_output, db.prepare("SELECT value FROM settings WHERE key = 'default_output_format'").get()?.value)
       },
       server_info: {
         url: parsedUrl.hostname,

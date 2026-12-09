@@ -1,3 +1,4 @@
+import { migrateTsPrimary } from './lineOutput.js';
 import { DatabaseSync } from 'node:sqlite';
 import crypto from 'node:crypto';
 import fs from 'node:fs';
@@ -681,6 +682,8 @@ function runInitDbBody() {
     seedInitialData();
   }
 
+  migrateTsPrimary(db);
+
   // Automatic one-time cleanup of legacy demo seed data on existing installations
   const cleanV22 = db.prepare("SELECT value FROM settings WHERE key = 'clean_panel_v22'").get();
   if (cleanV22?.value !== 'true') {
@@ -1164,7 +1167,7 @@ function seedInitialData() {
   insertSetting.run('stalker_key', crypto.randomBytes(16).toString('hex'));
   insertSetting.run('anti_restreaming', 'true');
   insertSetting.run('proxy_direct_ts', 'true');
-  insertSetting.run('default_output_format', 'hls');
+  insertSetting.run('default_output_format', 'ts');
   insertSetting.run('flood_limit_per_min', '240');
   insertSetting.run('clean_panel_v22', 'true');
   insertSetting.run('demo_purged', 'true');
