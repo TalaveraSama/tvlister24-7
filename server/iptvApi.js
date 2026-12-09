@@ -1,3 +1,4 @@
+import { waitForPlaybackSlot } from './sessionAdmission.js';
 import { playbackSessionId, tagHlsManifest } from './playbackSession.js';
 import { resolveLineOutput } from './lineOutput.js';
 import express from 'express';
@@ -514,8 +515,12 @@ export function attachLiveConnectionSocket(connId, req, res, onForceClose = null
   }
   set.add(handle);
 
+  let cleaned = false;
   const cleanup = () => {
+    if (cleaned) return;
+    cleaned = true;
     clearInterval(hb);
+    try { if (typeof onForceClose === 'function') onForceClose(); } catch { /* cleanup best effort */ }
     const s = activeLiveSockets.get(connId);
     if (s) {
       s.delete(handle);
@@ -556,9 +561,6 @@ export function recordConnection(req, line, targetType, targetId, targetName, pr
 
   const ip = extractClientIp(req);
 
-  // Un reproductor HLS pide 1 manifiesto + 1 segmento cada 2 s: sin este throttle
-  // se hacía un UPDATE con datetime('now') por cada petición (miles de escrituras
-  // por minuto en SQLite, que es síncrono y bloquea el event loop -> tirones).
   const sessionKey = req.playbackSession || (req.playbackSession = playbackSessionId(req.query?._session));
   const ua = String(req.headers?.['user-agent'] || 'IPTV Player').trim().slice(0, 255) || 'IPTV Player';
   const geo = resolveIpGeoSync(ip, req);
@@ -1567,6 +1569,14 @@ iptvRouter.get('/hls_proxy/:username/:password/:streamId', async (req, res) => {
  * pueda reproducir con una URL FIRMADA (token) sin que el navegador vea nunca
  * las credenciales de la línea ni la URL del proveedor.
  */
+async function admitLiveConnection(req, res, line, targetType, targetId, targetName, protocol, serverId = 1) {
+  const attempt = () => recordConnection(req, line, targetType, targetId, targetName, protocol, serverId);
+  if (protocol !== 'MPEG-TS') return attempt();
+  return waitForPlaybackSlot(attempt, {
+    cancelled: () => res.destroyed || req.aborted
+  });
+}
+
 async function serveLiveForLine(req, res, { line, username, password, streamSpec }) {
   const auth = { line };
 
@@ -1593,13 +1603,13 @@ async function serveLiveForLine(req, res, { line, username, password, streamSpec
       const chId = rawId.startsWith('ch247_') ? Number(rawId.replace('ch247_', '')) : numericId - 10000;
       const ch = db.prepare('SELECT id, name FROM channels_247 WHERE id = ?').get(chId);
       if (ch) {
-        const c = recordConnection(req, auth.line, 'channel247', ch.id, ch.name, protocol, edgeTarget.serverId);
+        const c = await admitLiveConnection(req, res, auth.line, 'channel247', ch.id, ch.name, protocol, edgeTarget.serverId);
         if (!c.allowed) return res.status(429).send(c.error);
       }
     } else {
       const st = db.prepare('SELECT id, name FROM streams WHERE id = ?').get(numericId);
       if (st) {
-        const c = recordConnection(req, auth.line, 'live', st.id, st.name, protocol, edgeTarget.serverId);
+        const c = await admitLiveConnection(req, res, auth.line, 'live', st.id, st.name, protocol, edgeTarget.serverId);
         if (!c.allowed) return res.status(429).send(c.error);
       }
     }
@@ -1613,7 +1623,7 @@ async function serveLiveForLine(req, res, { line, username, password, streamSpec
     if (!ch || ch.status !== 'running') {
       return res.status(404).send('Canal 24/7 fuera del aire');
     }
-    const conn = recordConnection(req, auth.line, 'channel247', ch.id, ch.name, protocol);
+    const conn = await admitLiveConnection(req, res, auth.line, 'channel247', ch.id, ch.name, protocol);
     if (!conn.allowed) return res.status(429).send(conn.error);
 
     const workerKey = `ch247_${ch.id}`;
@@ -1677,7 +1687,7 @@ async function serveLiveForLine(req, res, { line, username, password, streamSpec
   const stream = db.prepare('SELECT * FROM streams WHERE id = ?').get(numericId);
   if (!stream) return res.status(404).send('Canal no encontrado');
   if (stream.status === 'stopped') {
-    const connStopped = recordConnection(req, auth.line, 'live', stream.id, `${stream.name} [Bucle Offline]`, protocol);
+    const connStopped = await admitLiveConnection(req, res, auth.line, 'live', stream.id, `${stream.name} [Bucle Offline]`, protocol);
     if (connStopped.allowed) {
       const servedSlate = await serveSubscriberOfflineSlate(
         req,
@@ -1700,7 +1710,7 @@ async function serveLiveForLine(req, res, { line, username, password, streamSpec
 
   const hasActiveWorker = wakeOnDemandTranscodeIfNeeded(stream);
 
-  const conn = recordConnection(req, auth.line, 'live', stream.id, stream.name, protocol);
+  const conn = await admitLiveConnection(req, res, auth.line, 'live', stream.id, stream.name, protocol);
   if (!conn.allowed) return res.status(429).send(conn.error);
 
   // 1) Local FFmpeg-transcoded / Copy-Remux / Audio-Leveled 24/7 Worker (Continuous RAM MPEG-TS for Flussonic tshttp:// & .ts apps + RAMDisk HLS)
@@ -1716,7 +1726,7 @@ async function serveLiveForLine(req, res, { line, username, password, streamSpec
     });
     if (unsub) {
       attachLiveConnectionSocket(conn.connId, req, res, unsub);
-      req.once('close', unsub);
+      res.once('close', unsub);
       return;
     }
   }
@@ -1739,7 +1749,7 @@ async function serveLiveForLine(req, res, { line, username, password, streamSpec
       });
       if (tsUnsub) {
         attachLiveConnectionSocket(conn.connId, req, res, tsUnsub);
-        req.once('close', tsUnsub);
+        res.once('close', tsUnsub);
         return;
       }
       attachLiveConnectionSocket(conn.connId, req, res);
