@@ -1,3 +1,5 @@
+import { playbackSessionId, tagHlsManifest } from './playbackSession.js';
+import { resolveLineOutput } from './lineOutput.js';
 import express from 'express';
 import crypto from 'node:crypto';
 import zlib from 'node:zlib';
@@ -58,6 +60,13 @@ import {
 } from './streamEngine.js';
 
 export const iptvRouter = express.Router();
+iptvRouter.use((req, res, next) => {
+  req.playbackSession = playbackSessionId(req.query._session);
+  const send = res.send.bind(res);
+  res.send = (body) => send(typeof body === 'string' && body.startsWith('#EXTM3U') && body.includes('#EXT-X-')
+    ? tagHlsManifest(body, req.playbackSession) : body);
+  next();
+});
 
 // Ensure CORS headers on all IPTV / WebTV / HLS player endpoints
 iptvRouter.use((req, res, next) => {
@@ -513,13 +522,13 @@ export function attachLiveConnectionSocket(connId, req, res, onForceClose = null
       if (s.size === 0) activeLiveSockets.delete(connId);
     }
     try {
-      db.prepare('DELETE FROM active_connections WHERE id = ?').run(connId);
+      if (!activeLiveSockets.has(connId)) db.prepare('DELETE FROM active_connections WHERE id = ?').run(connId);
     } catch {
       // ignore
     }
   };
 
-  if (req && typeof req.once === 'function') req.once('close', cleanup);
+  if (res && typeof res.once === 'function') res.once('close', cleanup);
 }
 
 export function kickConnectionSocket(connId) {
@@ -541,8 +550,6 @@ export function kickAllLineConnections(lineId) {
   }
 }
 
-const connTouchCache = new Map();
-const CONN_TOUCH_INTERVAL_MS = 20_000;
 
 export function recordConnection(req, line, targetType, targetId, targetName, protocol = 'HLS', serverId = 1) {
   pruneStaleConnections();
@@ -552,13 +559,7 @@ export function recordConnection(req, line, targetType, targetId, targetName, pr
   // Un reproductor HLS pide 1 manifiesto + 1 segmento cada 2 s: sin este throttle
   // se hacía un UPDATE con datetime('now') por cada petición (miles de escrituras
   // por minuto en SQLite, que es síncrono y bloquea el event loop -> tirones).
-  const touchKey = `${line.id}|${ip}|${targetType}|${targetId}`;
-  const cached = connTouchCache.get(touchKey);
-  if (cached && Date.now() - cached.at < CONN_TOUCH_INTERVAL_MS && cached.connId) {
-    return { allowed: true, connId: cached.connId };
-  }
-  if (connTouchCache.size > 5000) connTouchCache.clear();
-
+  const sessionKey = req.playbackSession || (req.playbackSession = playbackSessionId(req.query?._session));
   const ua = String(req.headers?.['user-agent'] || 'IPTV Player').trim().slice(0, 255) || 'IPTV Player';
   const geo = resolveIpGeoSync(ip, req);
   const country = geo.country || '--';
@@ -566,17 +567,16 @@ export function recordConnection(req, line, targetType, targetId, targetName, pr
 
   const existing = db
     .prepare(
-      'SELECT id, country, isp FROM active_connections WHERE line_id = ? AND ip_address = ? AND target_type = ? AND target_id = ?'
+      'SELECT id, country, isp FROM active_connections WHERE line_id = ? AND session_key = ?'
     )
-    .get(line.id, ip, targetType, targetId);
+    .get(line.id, sessionKey);
 
   if (existing) {
     const nextCountry = country !== '--' ? country : existing.country || '--';
     const nextIsp = isp !== 'Detectando ISP...' ? isp : existing.isp || isp;
     db.prepare(
-      "UPDATE active_connections SET last_ping_at = datetime('now'), target_name = ?, protocol = ?, user_agent = ?, country = ?, isp = ?, server_id = ? WHERE id = ?"
-    ).run(targetName, protocol, ua, nextCountry, nextIsp, serverId, existing.id);
-    connTouchCache.set(touchKey, { connId: existing.id, at: Date.now() });
+      "UPDATE active_connections SET last_ping_at = datetime('now'), target_name = ?, protocol = ?, user_agent = ?, country = ?, isp = ?, server_id = ?, target_type = ?, target_id = ?, ip_address = ? WHERE id = ?"
+    ).run(targetName, protocol, ua, nextCountry, nextIsp, serverId, targetType, targetId, ip, existing.id);
     return { allowed: true, connId: existing.id };
   }
 
@@ -590,27 +590,15 @@ export function recordConnection(req, line, targetType, targetId, targetName, pr
     .get(line.id, `-${CONNECTION_STALE_SECONDS} seconds`).c;
 
   if (activeCount >= line.max_connections) {
-    const sameIpOldest = db
-      .prepare('SELECT id, country, isp FROM active_connections WHERE line_id = ? AND ip_address = ? ORDER BY last_ping_at ASC LIMIT 1')
-      .get(line.id, ip);
-    if (sameIpOldest) {
-      const nextCountry = country !== '--' ? country : sameIpOldest.country || '--';
-      const nextIsp = isp !== 'Detectando ISP...' ? isp : sameIpOldest.isp || isp;
-      db.prepare(
-        "UPDATE active_connections SET target_type = ?, target_id = ?, target_name = ?, protocol = ?, user_agent = ?, country = ?, isp = ?, server_id = ?, last_ping_at = datetime('now') WHERE id = ?"
-      ).run(targetType, targetId, targetName, protocol, ua, nextCountry, nextIsp, serverId, sameIpOldest.id);
-      return { allowed: true, connId: sameIpOldest.id };
-    }
     return { allowed: false, error: 'Límite máximo de conexiones simultáneas alcanzado' };
   }
 
   const info = db.prepare(`
-    INSERT INTO active_connections (line_id, username, target_type, target_id, target_name, ip_address, country, isp, user_agent, protocol, server_id)
-    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
-  `).run(line.id, line.username, targetType, targetId, targetName, ip, country, isp, ua, protocol, serverId);
+    INSERT INTO active_connections (line_id, username, target_type, target_id, target_name, ip_address, country, isp, user_agent, protocol, server_id, session_key)
+    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+  `).run(line.id, line.username, targetType, targetId, targetName, ip, country, isp, ua, protocol, serverId, sessionKey);
 
   const newConnId = Number(info.lastInsertRowid);
-  connTouchCache.set(touchKey, { connId: newConnId, at: Date.now() });
   return { allowed: true, connId: newConnId };
 }
 
@@ -693,10 +681,11 @@ async function waitForFreshWorkerManifest(workerKey, maxWaitMs = 4200) {
 // 1. Standard M3U / M3U_Plus Playlist Generator (/get.php)
 iptvRouter.get('/get.php', (req, res) => {
   const defaultFmtRow = db.prepare("SELECT value FROM settings WHERE key = 'default_output_format'").get();
-  const { username, password, output = defaultFmtRow?.value || 'hls' } = req.query;
+  const { username, password } = req.query;
   const auth = authenticateLine(username, password, req);
   if (auth.error) return res.status(auth.code).type('text/plain').send(auth.error);
 
+  const output = resolveLineOutput(req.query.output, auth.line.preferred_output, defaultFmtRow?.value);
   const baseUrl = getStreamBaseUrl(req);
   const isMnfOutput = output === 'mnf';
   const ext = isMnfOutput ? 'mnf' : output === 'ts' ? 'ts' : 'm3u8';
@@ -1459,11 +1448,17 @@ iptvRouter.get('/hls_out/:username/:password/:workerKey/:fileName', (req, res) =
   if (safeKey.startsWith('stream_')) {
     const sid = Number(safeKey.replace('stream_', ''));
     const st = sid ? db.prepare('SELECT id, name FROM streams WHERE id = ?').get(sid) : null;
-    if (st) recordConnection(req, auth.line, 'live', st.id, st.name, 'HLS');
+    if (st) {
+      const connection = recordConnection(req, auth.line, 'live', st.id, st.name, 'HLS');
+      if (!connection.allowed) return res.status(403).send(connection.error);
+    }
   } else if (safeKey.startsWith('ch247_')) {
     const cid = Number(safeKey.replace('ch247_', ''));
     const ch = cid ? db.prepare('SELECT id, name FROM channels_247 WHERE id = ?').get(cid) : null;
-    if (ch) recordConnection(req, auth.line, 'channel247', ch.id, ch.name, 'HLS');
+    if (ch) {
+      const connection = recordConnection(req, auth.line, 'channel247', ch.id, ch.name, 'HLS');
+      if (!connection.allowed) return res.status(403).send(connection.error);
+    }
   }
 
   if (safeFile.endsWith('.m3u8')) {
@@ -1492,6 +1487,7 @@ iptvRouter.get('/hls_out/:username/:password/:workerKey/:fileName', (req, res) =
     res.setHeader('Cache-Control', 'no-store');
   }
 
+  if (safeFile.endsWith('.m3u8')) return res.send(fs.readFileSync(fullPath, 'utf8'));
   const stream = fs.createReadStream(fullPath);
   stream.on('error', () => {
     if (!res.headersSent) res.status(404).send('Segment not ready');
@@ -1522,7 +1518,8 @@ iptvRouter.get('/hls_proxy/:username/:password/:streamId', async (req, res) => {
 
   // Refresh viewer heartbeat while fetching HLS sub-playlists/segments
   if (stream) {
-    recordConnection(req, auth.line, 'live', stream.id, stream.name, 'HLS');
+    const connection = recordConnection(req, auth.line, 'live', stream.id, stream.name, 'HLS');
+    if (!connection.allowed) return res.status(403).send(connection.error);
   }
 
   const ac = new AbortController();

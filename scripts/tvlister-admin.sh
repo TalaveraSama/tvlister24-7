@@ -2531,21 +2531,13 @@ cmd_release() {
   fi
   # Antes de tocar nada: copia consistente de la base (si el release sale mal,
   # el panel vuelve con los datos de hace un minuto, no de ayer).
-  cmd_backup || echo "⚠️  No se pudo crear el respaldo previo; continúa la instalación."
-  PORT="$port" exec bash "$tmp_script" --tag "$tag"
+  cmd_backup || { echo "❌ No se pudo crear el respaldo previo; actualización cancelada."; rm -f "$tmp_script"; return 1; }
+  PORT="$port" exec bash "$tmp_script" --tag "$tag" --dir "$APP_DIR"
 }
 
 cmd_update() {
-  local port tmp_script
-  port=$(get_current_port)
-  echo "🔄 Actualizando TVLister 24/7 desde GitHub en tiempo real (conservando base de datos y puerto ${port})..."
-  tmp_script=$(mktemp /tmp/tvlister_update.XXXXXX.sh)
-  if ! curl -fsSL -H "Accept: application/vnd.github.raw" -H "Cache-Control: no-cache" \
-    "https://api.github.com/repos/TalaveraSama/tvlister24-7/contents/scripts/install_ubuntu.sh?ref=arena/85cc9902-tvlister24-7" -o "$tmp_script" 2>/dev/null; then
-    curl -fsSL "https://raw.githubusercontent.com/TalaveraSama/tvlister24-7/arena/85cc9902-tvlister24-7/scripts/install_ubuntu.sh" -o "$tmp_script"
-  fi
-  cmd_backup || echo "⚠️  No se pudo crear el respaldo previo; continúa la actualización."
-  PORT="$port" exec bash "$tmp_script"
+  # Both update entry points install the same published stable release.
+  cmd_release "${1:-latest}"
 }
 
 cmd_uninstall() {
@@ -3556,7 +3548,7 @@ case "$ACTION" in
     echo " 10) Cambiar puerto principal TCP (set-port)"
     echo " 11) Agregar puerto adicional simultáneo (add-port) · HTTPS 80/443 (tls) · Let's Encrypt (acme)"
     echo " 12) Activar Servidor Ingesta RTMP/SRT/RTSP (install-ingest)"
-    echo " 13) Actualizar panel desde GitHub sin perder datos (update)"
+    echo " 13) Actualizar al último release estable (update)"
     echo " 14) Reiniciar motor TVLister 24/7 (restart)"
     echo " 15) Ver logs en vivo (logs)"
     echo " 16) Motor FFmpeg: ver, elegir, instalar o copiar el de XUI.one (ffmpeg)"

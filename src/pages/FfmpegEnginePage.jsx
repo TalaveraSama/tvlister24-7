@@ -808,6 +808,16 @@ export default function FfmpegEnginePage() {
         ) : null}
       </div>
 
+      <section className="rounded-lg border border-emerald-800 bg-[#101824] p-4 space-y-2">
+        <h3 className="font-bold text-white">Qué elegir para tus canales</h3>
+        <p className="text-sm text-slate-300"><b>Copiar / remux:</b> recomendado si el canal ya reproduce bien. Conserva la calidad y consume menos CPU.</p>
+        <p className="text-sm text-slate-300"><b>Transcodificar:</b> solo si necesitas cambiar códec, resolución o bitrate. Consume más CPU.</p>
+        <p className="text-xs text-slate-400">El modo se elige en el perfil del canal. HLS y TS son salidas de reproducción, no motores distintos. No necesitas cambiar de compilación FFmpeg por elegir una de ellas.</p>
+        <p className="text-xs text-amber-300">Si los canales funcionan, conserva el binario actual. Esta pantalla no cambia nada automáticamente.</p>
+      </section>
+      <details className="rounded-lg border border-slate-700 p-4 space-y-4" open={dirty || undefined}>
+        <summary className="cursor-pointer font-semibold text-slate-200">Ajustes avanzados — binario, rendimiento y diagnóstico</summary>
+        <p className="text-xs text-amber-300">Cambiar estos ajustes puede reiniciar canales. Úsalos solo para resolver un problema identificado.</p>
       {/* ================= Binario (compacto) ================= */}
       <div className="rounded-lg border border-slate-800/80 bg-[#101824] p-4">
         <div className="flex flex-wrap items-start justify-between gap-2">
@@ -816,7 +826,7 @@ export default function FfmpegEnginePage() {
               <Binary className="h-4 w-4 text-emerald-400" /> Binario FFmpeg
             </h3>
             <p className="mt-1 max-w-2xl text-[11px] leading-relaxed text-slate-400">
-              Se reutilizan los binarios ya instalados (incluidas las tres compilaciones de XUI.one). Cambiar de binario
+              Selecciona una compilación disponible solo por compatibilidad. Cambiar de binario
               no altera los argumentos del motor.
             </p>
           </div>
@@ -837,7 +847,7 @@ export default function FfmpegEnginePage() {
               onChange={(e) => setField('binPreference', e.target.value)}
               className="w-full rounded-lg border border-slate-700 bg-[#0b121e] px-3 py-2 text-xs text-white"
             >
-              {binaries.map((b) => (
+              {binaries.filter((b) => b.ok || b.id === 'auto' || b.id === form?.binPreference).map((b) => (
                 <option key={b.id} value={b.id}>
                   {b.label} {b.ok ? `· ${b.version || 'ok'}` : '· no disponible'}
                 </option>
@@ -929,6 +939,8 @@ export default function FfmpegEnginePage() {
           los clientes reconectan solos en el siguiente segmento.
         </div>
       </div>
+
+      </details>
 
       {/* ============ Barra flotante: guardar sin bajar hasta el final ============ */}
       {dirty ? (

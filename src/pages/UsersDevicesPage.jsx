@@ -68,6 +68,7 @@ export default function UsersDevicesPage({ user, onRefreshUser, onOpenXuiImport 
   const [form, setForm] = useState({
     username: '',
     password: '',
+    preferred_output: 'inherit',
     package_id: 2,
     exp_date: '2027-12-31',
     max_connections: 2,
@@ -137,6 +138,7 @@ export default function UsersDevicesPage({ user, onRefreshUser, onOpenXuiImport 
     setForm({
       username: deviceType === 'mag' ? `mag_${randSuffix}` : `cliente_${randSuffix}`,
       password: Math.random().toString(36).slice(2, 10),
+      preferred_output: 'inherit',
       package_id: packages[1]?.id || packages[0]?.id || 1,
       exp_date: '2027-12-31',
       max_connections: 2,
@@ -155,6 +157,7 @@ export default function UsersDevicesPage({ user, onRefreshUser, onOpenXuiImport 
     setForm({
       username: l.username,
       password: l.password,
+      preferred_output: l.preferred_output || 'inherit',
       package_id: '',
       exp_date: l.exp_date ? l.exp_date.slice(0, 10) : '',
       max_connections: l.max_connections || 1,
@@ -1113,6 +1116,15 @@ export default function UsersDevicesPage({ user, onRefreshUser, onOpenXuiImport 
                 </div>
               )}
 
+              <div>
+                <label htmlFor="line-output" className="block text-slate-300 mb-1">Salida preferida de la línea</label>
+                <select id="line-output" value={form.preferred_output} onChange={(e) => setForm({ ...form, preferred_output: e.target.value })} className="w-full px-3 py-2 rounded-lg bg-[#0b121e] border border-slate-700 text-white">
+                  <option value="inherit">Heredar configuración global</option>
+                  <option value="hls">HLS (.m3u8)</option>
+                  <option value="ts">MPEG-TS (.ts)</option>
+                </select>
+                <p className="text-xs text-slate-400 mt-1">Para listas sin output explícito. No bloquea otros protocolos ni cambia el formato VOD. Las apps Xtream pueden elegir su propia salida.</p>
+              </div>
               <div>
                 <label className="block text-slate-300 mb-1.5 font-medium">Bouquets Asignados</label>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">

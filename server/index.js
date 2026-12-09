@@ -1,3 +1,4 @@
+import { validLineOutput } from './lineOutput.js';
 import http from 'node:http';
 import path from 'node:path';
 import fs from 'node:fs';
@@ -4220,6 +4221,9 @@ app.post('/api/devices/registry', requireAuth, requireAdmin, (req, res) => {
 });
 
 app.post('/api/lines', requireAuth, (req, res) => {
+  if (req.body?.preferred_output !== undefined && !validLineOutput(req.body.preferred_output)) {
+    return res.status(400).json({ error: 'Salida no válida: inherit, hls o ts.' });
+  }
   const b = req.body || {};
   if (!b.username || !b.password) {
     return res.status(400).json({ error: 'Usuario y contraseña de la línea son obligatorios.' });
@@ -4263,8 +4267,8 @@ app.post('/api/lines', requireAuth, (req, res) => {
 
   const info = db
     .prepare(
-      `INSERT INTO lines (username, password, owner_id, exp_date, max_connections, is_trial, status, device_type, mac_address, bouquet_ids_json, allowed_countries, notes)
-       VALUES (?, ?, ?, ?, ?, ?, 'active', ?, ?, ?, ?, ?)`
+      `INSERT INTO lines (username, password, owner_id, exp_date, max_connections, is_trial, status, device_type, mac_address, bouquet_ids_json, allowed_countries, notes, preferred_output)
+       VALUES (?, ?, ?, ?, ?, ?, 'active', ?, ?, ?, ?, ?, ?)`
     )
     .run(
       String(b.username).trim(),
@@ -4277,13 +4281,17 @@ app.post('/api/lines', requireAuth, (req, res) => {
       String(b.mac_address || ''),
       JSON.stringify(bouquetIds),
       String(b.allowed_countries || ''),
-      String(b.notes || '')
+      String(b.notes || ''),
+      b.preferred_output || 'inherit'
     );
 
   res.json({ id: Number(info.lastInsertRowid), ok: true });
 });
 
 app.put('/api/lines/:id', requireAuth, (req, res) => {
+  if (req.body?.preferred_output !== undefined && !validLineOutput(req.body.preferred_output)) {
+    return res.status(400).json({ error: 'Salida no válida: inherit, hls o ts.' });
+  }
   const id = Number(req.params.id);
   const line = db.prepare('SELECT * FROM lines WHERE id = ?').get(id);
   if (!line) return res.status(404).json({ error: 'Línea no encontrada.' });
@@ -4295,7 +4303,7 @@ app.put('/api/lines/:id', requireAuth, (req, res) => {
   db.prepare(
     `UPDATE lines SET
        password = ?, exp_date = ?, max_connections = ?, status = ?,
-       device_type = ?, mac_address = ?, bouquet_ids_json = ?, notes = ?
+       device_type = ?, mac_address = ?, bouquet_ids_json = ?, notes = ?, preferred_output = ?
      WHERE id = ?`
   ).run(
     String(b.password ?? line.password),
@@ -4306,6 +4314,7 @@ app.put('/api/lines/:id', requireAuth, (req, res) => {
     String(b.mac_address ?? line.mac_address),
     JSON.stringify(Array.isArray(b.bouquet_ids) ? b.bouquet_ids : JSON.parse(line.bouquet_ids_json || '[1]')),
     String(b.notes ?? line.notes),
+    b.preferred_output ?? line.preferred_output ?? 'inherit',
     id
   );
   if (b.status && b.status !== 'active') {

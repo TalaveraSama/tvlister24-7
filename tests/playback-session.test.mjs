@@ -1,0 +1,35 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import { DatabaseSync } from 'node:sqlite';
+import { playbackSessionId, tagHlsManifest } from '../server/playbackSession.js';
+test('five independent sessions regardless of IP, sixth rejected without replacing rows', () => {
+  const db = new DatabaseSync(':memory:');
+  db.exec(`CREATE TABLE active_connections (id INTEGER PRIMARY KEY, line_id, username, target_type, target_id, target_name, ip_address, country, isp, user_agent, protocol, server_id, session_key, last_ping_at DEFAULT (datetime('now')))`);
+  const source = fs.readFileSync(new URL('../server/iptvApi.js', import.meta.url), 'utf8');
+  const body = source.slice(source.indexOf('export function recordConnection('), source.indexOf('\nasync function serveSubscriberOfflineSlate')).replace('export ', '');
+  const record = new Function('db','pruneStaleConnections','extractClientIp','resolveIpGeoSync','playbackSessionId','CONNECTION_STALE_SECONDS', body + '; return recordConnection;')(db, () => {}, r => r.ip, () => ({}), playbackSessionId, 120);
+  const line = {id:1,username:'test',max_connections:5};
+  const requests = Array.from({length:5}, (_, i) => ({ip:i < 3 ? 'same-house' : `other-${i}`,query:{},headers:{}}));
+  for (const req of requests) assert.equal(record(req,line,'live',1,'Channel').allowed,true);
+  const before = db.prepare('SELECT * FROM active_connections').all();
+  for (const ip of ['same-house','new-ip']) assert.equal(record({ip,query:{},headers:{}},line,'live',2,'Other').allowed,false);
+  assert.deepEqual(db.prepare('SELECT * FROM active_connections').all(), before);
+  requests[0].ip = 'changed-ip';
+  assert.equal(record(requests[0],line,'live',2,'Other').allowed,true);
+  assert.equal(db.prepare('SELECT COUNT(*) AS n FROM active_connections').get().n,5);
+  db.prepare('DELETE FROM active_connections WHERE id = 2').run();
+  assert.equal(record({ip:'same-house',query:{},headers:{}},line,'live',1,'Channel').allowed,true);
+  db.close();
+});
+test('HLS session propagates through variants, segments and key URIs', () => {
+  const id = playbackSessionId();
+  assert.equal(playbackSessionId(id),id);
+  assert.notEqual(playbackSessionId(),id);
+  const manifest = '#EXTM3U\n#EXT-X-KEY:METHOD=AES-128,URI="key?sig=ok"\n#EXT-X-STREAM-INF:BANDWIDTH=1\nvariant.m3u8\nsegment.ts?sig=abc\n';
+  const tagged = tagHlsManifest(manifest,id);
+  assert.ok(tagged.includes(`key?sig=ok&_session=${id}`));
+  assert.ok(tagged.includes(`variant.m3u8?_session=${id}`));
+  assert.ok(tagged.includes(`segment.ts?sig=abc&_session=${id}`));
+  assert.equal(tagHlsManifest(tagged,id),tagged);
+});

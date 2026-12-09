@@ -14,7 +14,7 @@ RUNTIME_BIN="${RUNTIME_DIR}/bin"
 SERVICE_NAME="tvlister24-7"
 SERVICE_FILE="/etc/systemd/system/${SERVICE_NAME}.service"
 REPO_URL="https://github.com/TalaveraSama/tvlister24-7.git"
-FALLBACK_BRANCH="arena/85cc9902-tvlister24-7"
+FALLBACK_BRANCH="main"
 NODE_VERSION="v22.23.4"
 # Origen del código (el bootstrap scripts/install_release.sh rellena estas variables
 # para instalar desde un release publicado en GitHub, sin clonar ramas):

@@ -590,6 +590,8 @@ function runInitDbBody() {
   ensureColumn('bouquets', 'series_ids_json', "TEXT NOT NULL DEFAULT '[]'");
   ensureColumn('bouquets', 'xui_id', 'INTEGER');
   ensureColumn('lines', 'xui_id', 'INTEGER');
+  ensureColumn('active_connections', 'session_key', "TEXT NOT NULL DEFAULT ''");
+  ensureColumn('lines', 'preferred_output', "TEXT NOT NULL DEFAULT 'inherit'");
   // --- Anti-compartición: registro de aparatos por línea -------------------
   // device_lock = 0 (por defecto) => la lista M3U y la app siguen funcionando
   // como siempre, sin pedir token de aparato. Se activa por línea desde el
