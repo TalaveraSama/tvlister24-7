@@ -1,3 +1,4 @@
+import { liveTsOnly, blockedPublicLiveOutput } from './liveOutputPolicy.js';
 import { createTsResponseWriter, guardTsResponse } from './tsDelivery.js';
 import { pipeContinuousTs } from './continuousTs.js';
 import { waitForPlaybackSlot } from './sessionAdmission.js';
@@ -64,6 +65,13 @@ import {
 } from './streamEngine.js';
 
 export const iptvRouter = express.Router();
+iptvRouter.use((req, res, next) => {
+  if (liveTsOnly() && blockedPublicLiveOutput(req.path)) {
+    res.setHeader('Cache-Control', 'no-store');
+    return res.status(403).type('text/plain').send('LIVE_TS_ONLY: selecciona MPEG-TS en el reproductor');
+  }
+  next();
+});
 iptvRouter.use((req, res, next) => {
   req.playbackSession = playbackSessionId(req.query._session);
   const send = res.send.bind(res);
@@ -690,7 +698,7 @@ iptvRouter.get('/get.php', (req, res) => {
   const auth = authenticateLine(username, password, req);
   if (auth.error) return res.status(auth.code).type('text/plain').send(auth.error);
 
-  const output = resolveLineOutput(req.query.output, auth.line.preferred_output, defaultFmtRow?.value);
+  const output = liveTsOnly() ? 'ts' : resolveLineOutput(req.query.output, auth.line.preferred_output, defaultFmtRow?.value);
   const baseUrl = getStreamBaseUrl(req);
   const isMnfOutput = output === 'mnf';
   const ext = isMnfOutput ? 'mnf' : output === 'ts' ? 'ts' : 'm3u8';
@@ -901,7 +909,7 @@ const handlePlayerApi = (req, res) => {
         active_cons: String(activeConns),
         created_at: String(Math.floor(new Date(line.created_at).getTime() / 1000 || Date.now() / 1000)),
         max_connections: String(line.max_connections),
-        allowed_output_formats: advertisedLineOutputs(line.preferred_output, db.prepare("SELECT value FROM settings WHERE key = 'default_output_format'").get()?.value)
+        allowed_output_formats: liveTsOnly() ? ['ts'] : advertisedLineOutputs(line.preferred_output, db.prepare("SELECT value FROM settings WHERE key = 'default_output_format'").get()?.value)
       },
       server_info: {
         url: parsedUrl.hostname,
@@ -1590,7 +1598,10 @@ async function serveLiveForLine(req, res, { line, username, password, streamSpec
   const auth = { line };
 
   const rawId = streamSpec.replace(/\.(m3u8|ts)$/i, '');
-  const protocol = streamSpec.toLowerCase().endsWith('.ts') ? 'MPEG-TS' : 'HLS';
+  if (liveTsOnly() && /\.m3u8$/i.test(streamSpec)) {
+    return res.status(403).send('LIVE_TS_ONLY: selecciona MPEG-TS en el reproductor');
+  }
+  const protocol = liveTsOnly() || streamSpec.toLowerCase().endsWith('.ts') ? 'MPEG-TS' : 'HLS';
   const numericId = Number(rawId);
 
   // Enforce Bouquet Entitlement
