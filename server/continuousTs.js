@@ -1,9 +1,12 @@
+import { guardTsResponse } from './tsDelivery.js';
 import { spawn } from 'node:child_process';
 
 // Per-viewer copy/remux: owns its process until the HTTP response ends.
 export function pipeContinuousTs(req, res, { bin, url, userAgent = 'TVLister', spawnProcess = spawn }) {
   if (res.destroyed || req.aborted) return null;
+  guardTsResponse(req, res);
   const args = ['-nostdin', '-hide_banner', '-loglevel', 'error',
+    '-probesize', '5000000', '-analyzeduration', '4000000',
     '-fflags', '+genpts+discardcorrupt', '-rw_timeout', '10000000', '-user_agent', userAgent, '-i', url,
     '-map', '0:v:0?', '-map', '0:a:0?', '-c', 'copy',
     '-f', 'mpegts', '-mpegts_flags', '+resend_headers',
@@ -29,7 +32,7 @@ export function pipeContinuousTs(req, res, { bin, url, userAgent = 'TVLister', s
     }
     stop();
   });
-  child.once('exit', () => {
+  child.once('close', () => {
     ended = true;
     clearTimeout(killTimer);
     if (!res.destroyed && !res.writableEnded) {

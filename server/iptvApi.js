@@ -1,4 +1,4 @@
-import { createTsResponseWriter } from './tsDelivery.js';
+import { createTsResponseWriter, guardTsResponse } from './tsDelivery.js';
 import { pipeContinuousTs } from './continuousTs.js';
 import { waitForPlaybackSlot } from './sessionAdmission.js';
 import { playbackSessionId, tagHlsManifest } from './playbackSession.js';
@@ -1579,7 +1579,10 @@ async function admitLiveConnection(req, res, line, targetType, targetId, targetN
     cancelled: () => res.destroyed || req.aborted
   });
   // Reserve and release even during upstream startup/errors, not only after its first byte.
-  if (result.allowed) attachLiveConnectionSocket(result.connId, req, res);
+  if (result.allowed) {
+    attachLiveConnectionSocket(result.connId, req, res);
+    guardTsResponse(req, res);
+  }
   return result;
 }
 

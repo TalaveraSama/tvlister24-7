@@ -23,7 +23,7 @@ test('HLS source is remuxed to continuous TS; response closure terminates only i
  a.child.stdout.write(Buffer.from([0x47,0,0,0]));
  assert.equal(Buffer.concat(chunks)[0],0x47);
  a.res.emit('close'); assert.deepEqual(a.kills,['SIGTERM']); assert.deepEqual(b.kills,[]);
- a.child.emit('exit',0); b.res.emit('close'); b.child.emit('exit',0);
+ a.child.emit('close',0); b.res.emit('close'); b.child.emit('close',0);
 });
 test('startup failure ends response and cancelled client never spawns a process',()=>{
  const a=fixture();
@@ -38,5 +38,5 @@ test('live TS path forces proxy and handles both HLS extension and content type'
  assert.ok(source.includes("protocol === 'MPEG-TS' ||\n    isLoopbackUpstream"));
  assert.ok(source.includes("isLikelyHls && protocol === 'MPEG-TS'"));
  assert.ok(source.includes("upstreamType.includes('mpegurl')"));
- assert.ok(source.includes('if (result.allowed) attachLiveConnectionSocket(result.connId, req, res)'));
+ assert.ok(source.includes('attachLiveConnectionSocket(result.connId, req, res)'));
 });

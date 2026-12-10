@@ -23,3 +23,31 @@ test('closed viewer waiting for a segment cannot be promoted back into subscript
  assert.equal(state.tsSubscribers.size,0);
  assert.equal(onChunk.__promoteTimer,undefined);
 });
+
+test('TS guard times out only stalled response and clears listeners/timer', async () => {
+ const { EventEmitter } = await import('node:events');
+ const { guardTsResponse } = await import('../server/tsDelivery.js');
+ let time=0, tick, cancelled=0; const reasons=[];
+ const res=new EventEmitter(); res.write=()=>true; res.destroy=()=>{res.destroyed=true;res.emit('close');};
+ const original=res.write;
+ const options={now:()=>time,schedule:fn=>{tick=fn;return {unref(){}};},cancel:()=>cancelled++,onTimeout:r=>reasons.push(r)};
+ guardTsResponse({},res,options);
+ time=19000;tick();assert.equal(res.destroyed,undefined);
+ res.write(Buffer.alloc(188));time=38000;tick();assert.equal(res.destroyed,undefined);
+ time=39000;tick();assert.equal(res.destroyed,true);
+ assert.deepEqual(reasons,['source_idle']);assert.equal(cancelled,1);assert.equal(res.write,original);
+ assert.equal(res.listenerCount('drain'),0);
+});
+test('TS guard handles blocked clients, startup and normal completion', async () => {
+ const { EventEmitter } = await import('node:events');
+ const { guardTsResponse } = await import('../server/tsDelivery.js');
+ for (const mode of ['blocked','startup','finish']) {
+ let time=0,tick,cancelled=0;const reasons=[];
+ const res=new EventEmitter();res.write=()=>false;res.destroy=()=>{res.destroyed=true;res.emit('close');};
+ guardTsResponse({},res,{now:()=>time,schedule:fn=>{tick=fn;return {};},cancel:()=>cancelled++,onTimeout:r=>reasons.push(r)});
+ if(mode==='blocked') {res.write(Buffer.alloc(188));time=10000;tick();assert.deepEqual(reasons,['slow_client']);}
+ if(mode==='startup') {time=20000;tick();assert.deepEqual(reasons,['startup_timeout']);}
+ if(mode==='finish') {res.writableEnded=true;res.emit('finish');assert.deepEqual(reasons,[]);}
+ assert.equal(cancelled,1);
+ }
+});
